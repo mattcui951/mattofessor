@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2026-11-29
-Version: 1.0.33
+Version: 1.0.34
 
 ## In progress
 
@@ -128,6 +128,15 @@ Version: 1.0.33
 
 ## Recently done
 
+- Build editor item picker like the game's shop (2026-11-29, shipped in 1.0.34): a column of the
+  game's own stat icons (`public/stats/`, CommunityDragon's statsicon set; hover names the stat
+  and the items it leaves, a click filters, several combine), a Boots tab (chosen by itself when
+  the boots row is picked), results grouped into boots, finished items and the rest with prices
+  and item hover cards, and a search with a clear button (Esc too) that looks through every item
+  and matches nicknames and pinyin (Data Dragon `colloq`), stat names with their common short
+  words (魔抗, 穿甲, 攻速...) and the word for boots (鞋). A search or stat filter ignores the class
+  tabs. Items now carry Data Dragon `tags` and `colloq` (static data cache bumped to `-9`).
+  Checked in the dev app; not yet used for a saved build.
 - Build sets (2026-11-29, shipped in 1.0.33): a champion's hand-written Hextech ARAM build is now
   one or more named sets (styles named in every language: lethality, crit, AP, tank, bruiser...,
   or free text), each with starters, boots to choose from, item steps 1-5 (more can be added)

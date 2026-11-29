@@ -2,12 +2,17 @@
   /**
    * Writes a champion's Hextech ARAM builds (admin): one or more sets (lethality, crit, tank...),
    * each with starters, boots to choose from, the items in buying order (each step a few
-   * choices, best first) and situational items. Items come from a searchable list sorted into
-   * the shop's classes, by click or drag. A new build starts from `seed` (what the Builds page shows).
+   * choices, best first) and situational items. Items come from a list like the game's shop
+   * (boots apart, the shop's classes, stat filters, a search that knows nicknames, pinyin and
+   * stat names), by click or drag. A new build starts from `seed` (what the Builds page shows).
    */
   import Icon from './Icon.svelte';
   import Img from './Img.svelte';
   import Segmented from './Segmented.svelte';
+  import { untrack } from 'svelte';
+  import { tip } from '../lib/hover.svelte';
+  import { itemTip } from '../lib/tips.svelte';
+  import { hasStat, isBootsItem, rank, STATS, terms, type StatKey } from '../lib/itemFilter';
   import { champ, dd, ITEM_CLASSES, itemIcon, itemName } from '../lib/dd.svelte';
   import { t } from '../lib/i18n.svelte';
   import { editContent } from '../lib/content.svelte';
@@ -56,8 +61,8 @@
     { key: 'situational', label: t('mayhem.situational'), choice: false },
   ]);
 
-  // The shop's classes, starting on the champion's own (an item can be in several).
-  type Tab = 'all' | ItemClass;
+  // Boots, then the shop's classes, starting on the champion's own (an item can be in several).
+  type Tab = 'all' | 'boots' | ItemClass;
   let tab = $state<Tab>('all');
   $effect(() => {
     const own = champ(championId)?.tags.find((c) => (ITEM_CLASSES as string[]).includes(c));
@@ -67,21 +72,76 @@
   let target = $state<Key>('i0');
   let query = $state('');
   let saving = $state(false);
+  let searchBox = $state<HTMLInputElement>();
+  /** The stat filters on: an item needs every one. */
+  let stats = $state<StatKey[]>([]);
+  const statName = (k: StatKey) => t(`stat.${k}`);
+  /** What a search finds a stat or the boots by: the name and the other words players use. */
+  const statWords = (k: StatKey) => `${statName(k)} ${t(`statWords.${k}`)}`;
 
-  /** Items sold in Hextech ARAM (`aram`, its own ids only): finished items and boots first, then by price. */
-  const items = $derived.by(() => {
-    const q = query.trim().toLowerCase();
+  // Choosing the boots row shows the boots; leaving it goes back to the list it came from.
+  let before: Tab = 'all';
+  $effect(() => {
+    const boots = target === 'boots';
+    untrack(() => {
+      if (boots && tab !== 'boots') [before, tab] = [tab, 'boots'];
+      else if (!boots && tab === 'boots') tab = before;
+    });
+  });
+
+  type Found = { id: number; rank: number } & Item;
+  /** Items sold in Hextech ARAM (`aram`, its own ids only), one per name. */
+  const sold = $derived.by(() => {
     const byName = new Map<string, { id: number } & Item>();
     for (const [id, it] of Object.entries(dd.data?.items ?? {})) {
       if (!it.aram || it.gold <= 0) continue;
       const seen = byName.get(it.name);
       if (!seen || Number(id) < seen.id) byName.set(it.name, { id: Number(id), ...it });
     }
-    return [...byName.values()]
-      .filter((it) => !q || it.name.toLowerCase().includes(q) || String(it.id) === q)
-      .filter((it) => tab === 'all' || classOf(it).includes(tab))
-      .sort((a, b) => Number(b.aramLegendary || b.boots) - Number(a.aramLegendary || a.boots) || b.gold - a.gold);
+    return [...byName.values()];
   });
+  /** A search or a stat filter looks through every item, as in the game's shop (the tabs wait). */
+  const wide = $derived(Boolean(query.trim()) || stats.length > 0);
+  /** What the list shows, best match first, then the dearest. */
+  const found = $derived.by((): Found[] => {
+    const words = terms(query);
+    const out: Found[] = [];
+    for (const it of sold) {
+      if (stats.some((k) => !hasStat(it, k))) continue;
+      if (!wide && tab === 'boots' && !isBootsItem(it)) continue;
+      if (!wide && tab !== 'all' && tab !== 'boots' && !classOf(it).includes(tab)) continue;
+      const r = rank(it, words, statWords, `${t('builds.boots')} ${t('mayhem.bootsWords')}`);
+      if (r !== null) out.push({ ...it, rank: r });
+    }
+    return out.sort((a, b) => a.rank - b.rank || b.gold - a.gold);
+  });
+  /** In groups like the shop's: boots, finished items, the rest (components, starters...). */
+  const groups = $derived(
+    [
+      { key: 'boots', label: t('builds.boots'), items: found.filter((it) => isBootsItem(it)) },
+      { key: 'done', label: t('mayhem.finished'), items: found.filter((it) => !isBootsItem(it) && it.aramLegendary) },
+      { key: 'rest', label: t('mayhem.components'), items: found.filter((it) => !isBootsItem(it) && !it.aramLegendary) },
+    ].filter((g) => g.items.length),
+  );
+  function toggleStat(k: StatKey) {
+    stats = stats.includes(k) ? stats.filter((x) => x !== k) : [...stats, k];
+  }
+  /** A stat filter's hover card: its name and how many of the items it would leave. */
+  function statTip(k: StatKey) {
+    const left = sold.filter((it) => hasStat(it, k) && stats.every((x) => x === k || hasStat(it, x)));
+    const fin = left.filter((it) => it.aramLegendary || isBootsItem(it));
+    return {
+      icon: `/stats/${STATS.find((x) => x.key === k)?.icon}.png`,
+      title: statName(k),
+      sub: t('mayhem.statCount', left.length),
+      stats: [],
+      note: (fin.length ? fin : left).slice(0, 12).map((it) => it.name).join(' · '),
+    };
+  }
+  function clearSearch() {
+    query = '';
+    searchBox?.focus();
+  }
 
   /** Adds to the selected row. Filling an empty item step moves on to the next, so clicking
    *  items in turn writes the order; a step that has one gets choices added. */
@@ -295,33 +355,76 @@
   </div>
 
   <div class="pick">
-    <div class="tabs">
-      <Segmented
-        label={t('mayhem.search')}
-        value={tab}
-        options={(['all', ...ITEM_CLASSES] as Tab[]).map((c) => ({ value: c, label: c === 'all' ? t('meta.allClasses') : t(`itemClass.${c}`) }))}
-        onchange={(v) => (tab = v)}
-      />
-    </div>
-    <div class="search">
-      <Icon name="search" size={15} />
-      <input class="field" bind:value={query} placeholder={t('mayhem.search')} spellcheck="false" />
-      <span class="dim">{t('mayhem.addTo')} <b>{rows.find((r) => r.key === target)?.label}</b></span>
-    </div>
-    <div class="results">
-      {#each items as it (it.id)}
-        <button
-          class="res"
-          class:done={it.legendary || it.boots}
-          title={`${it.name} · ${it.gold}`}
-          onclick={() => pick(it.id)}
-          onpointerdown={(e) => grab(e, it.id, null)}
-          ondragstart={(e) => e.preventDefault()}
-        >
-          <Img src={itemIcon(it.id)} size={32} />
-          <span>{it.name}</span>
+    <!-- The shop's stat filters: hover names one, a click keeps the items that give it. -->
+    <div class="stats" role="group" aria-label={t('mayhem.statFilters')}>
+      {#each STATS as st (st.key)}
+        <button class="stat" class:on={stats.includes(st.key)} aria-pressed={stats.includes(st.key)} aria-label={statName(st.key)} onclick={() => toggleStat(st.key)} use:tip={() => statTip(st.key)}>
+          <img src="/stats/{st.icon}.png" alt="" width="20" height="20" draggable="false" />
         </button>
       {/each}
+      {#if stats.length}
+        <button class="stat clear" aria-label={t('mayhem.clearFilters')} title={t('mayhem.clearFilters')} onclick={() => (stats = [])}>×</button>
+      {/if}
+    </div>
+    <div class="main">
+      <div class="tabs">
+        <Segmented
+          label={t('mayhem.search')}
+          value={wide ? 'all' : tab}
+          disabled={wide}
+          options={(['all', 'boots', ...ITEM_CLASSES] as Tab[]).map((c) => ({
+            value: c,
+            label: c === 'all' ? t('meta.allClasses') : c === 'boots' ? t('builds.boots') : t(`itemClass.${c}`),
+          }))}
+          onchange={(v) => (tab = v)}
+        />
+      </div>
+      <div class="search">
+        <Icon name="search" size={15} />
+        <span class="box">
+          <input
+            bind:this={searchBox}
+            class="field"
+            bind:value={query}
+            placeholder={t('mayhem.searchHint')}
+            spellcheck="false"
+            autocomplete="off"
+            onkeydown={(e) => e.key === 'Escape' && query && (e.preventDefault(), (query = ''))}
+          />
+          {#if query}<button class="x" aria-label={t('mayhem.clearSearch')} title={t('mayhem.clearSearch')} onclick={clearSearch}>×</button>{/if}
+        </span>
+        <span class="dim to">{t('mayhem.addTo')} <b>{rows.find((r) => r.key === target)?.label}</b></span>
+      </div>
+      {#if stats.length}
+        <div class="on-filters">
+          {#each stats as k (k)}
+            <button class="filter" onclick={() => toggleStat(k)}>{statName(k)} ×</button>
+          {/each}
+        </div>
+      {/if}
+      <div class="results">
+        {#each groups as g (g.key)}
+          <div class="group">{g.label} <span>{g.items.length}</span></div>
+          <div class="grid">
+            {#each g.items as it (it.id)}
+              <button
+                class="res"
+                class:done={it.aramLegendary || isBootsItem(it)}
+                use:tip={() => (drag ? null : itemTip(it.id))}
+                onclick={() => pick(it.id)}
+                onpointerdown={(e) => grab(e, it.id, null)}
+                ondragstart={(e) => e.preventDefault()}
+              >
+                <Img src={itemIcon(it.id)} size={32} />
+                <span class="nm">{it.name}</span>
+                <span class="gold num">{it.gold}</span>
+              </button>
+            {/each}
+          </div>
+        {:else}
+          <p class="none nothing">{t('mayhem.noItems')}</p>
+        {/each}
+      </div>
     </div>
   </div>
 
@@ -356,9 +459,6 @@
     padding: 14px 16px;
     display: grid;
     gap: 10px;
-  }
-  .tabs {
-    padding: 8px 10px 0;
   }
   .head {
     display: flex;
@@ -564,9 +664,61 @@
     color: var(--text-3);
   }
   .pick {
+    display: grid;
+    grid-template-columns: auto 1fr;
     border: 1px solid var(--seam);
     border-radius: var(--r-md);
     overflow: hidden;
+  }
+  /* The stat filters, down the left like the game's shop. */
+  .stats {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    background: var(--bg-sunk);
+    border-right: 1px solid var(--seam);
+  }
+  .stat {
+    width: 30px;
+    height: 28px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: var(--r-sm);
+    opacity: 0.6;
+    transition: opacity 120ms, background 120ms;
+  }
+  .stat img {
+    display: block;
+  }
+  .stat:hover {
+    opacity: 1;
+    background: var(--panel-2);
+  }
+  .stat.on {
+    opacity: 1;
+    background: color-mix(in oklab, var(--you) 18%, var(--panel-2));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--you) 65%, transparent);
+  }
+  .stat.clear {
+    margin-top: 4px;
+    opacity: 1;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-3);
+  }
+  .stat.clear:hover {
+    color: var(--text);
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .tabs {
+    padding: 8px 10px 0;
+    overflow-x: auto;
   }
   .search {
     display: flex;
@@ -576,19 +728,85 @@
     color: var(--text-3);
     border-bottom: 1px solid var(--seam);
   }
-  .search .field {
+  .box {
+    position: relative;
     flex: 1;
+    display: flex;
+  }
+  .box .field {
+    flex: 1;
+    min-width: 0;
+    padding-right: 30px;
+  }
+  /* Clears the search. */
+  .x {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-3);
+  }
+  .x:hover {
+    color: var(--text);
+    background: var(--panel-3);
+  }
+  .to {
+    flex: none;
   }
   .search b {
     color: var(--you);
   }
+  .on-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 10px 0;
+  }
+  .filter {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--you);
+    background: color-mix(in oklab, var(--you) 12%, var(--panel-2));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--you) 50%, transparent);
+  }
+  /* As tall as the filters beside it, scrolling inside. */
   .results {
-    max-height: 260px;
+    flex: 1 1 0;
+    min-height: 0;
     overflow-y: auto;
+    padding: 2px 6px 6px;
+  }
+  .group {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 6px 4px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    background: var(--panel);
+  }
+  .group span {
+    font-weight: 500;
+    opacity: 0.8;
+  }
+  .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     gap: 2px;
-    padding: 6px;
+  }
+  .nothing {
+    display: block;
+    padding: 14px 6px;
   }
   .res {
     display: flex;
@@ -601,10 +819,17 @@
     text-align: left;
     min-width: 0;
   }
-  .res span {
+  .res .nm {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .gold {
+    flex: none;
+    font-size: 11px;
+    color: var(--text-3);
   }
   .res.done {
     color: var(--text);

@@ -50,6 +50,12 @@ pub struct Item {
     pub ad: f64,
     #[serde(default)]
     pub ap: f64,
+    /// Data Dragon's tags: what it gives (Damage, SpellBlock, Boots...), the shop's stat filters.
+    #[serde(default)]
+    pub tags: Vec<String>,
+    /// Other names players search it by (Data Dragon's `colloq`: nicknames, pinyin), `;` between.
+    #[serde(default)]
+    pub colloq: String,
 }
 
 /// The shop's item roles: bits of the game data's `mItemAttributes`.
@@ -239,7 +245,7 @@ fn parse(version: &str, locale: &str, champs: &Value, items: &Value, spells: &Va
             let aram_legendary = aram && upgrades_only && gold >= 2200 && !consumable && !boots;
             let stat = |k: &str| it.pointer(&format!("/stats/{k}")).and_then(Value::as_f64).unwrap_or(0.0);
             let (ad, ap) = (stat("FlatPhysicalDamageMod"), stat("FlatMagicDamageMod"));
-            item_map.insert(id, Item { name: s(it, "name"), gold, boots, legendary, aram, aram_legendary, classes: Vec::new(), desc: s(it, "description"), ad, ap });
+            item_map.insert(id, Item { name: s(it, "name"), gold, boots, legendary, aram, aram_legendary, classes: Vec::new(), desc: s(it, "description"), ad, ap, tags: tags.iter().map(|t| t.to_string()).collect(), colloq: s(it, "colloq") });
         }
     }
     let mut spell_map = BTreeMap::new();
@@ -317,7 +323,7 @@ pub async fn get(lang: &str) -> Result<Arc<StaticData>> {
         return Ok(d);
     }
     let dir = crate::paths::config_dir().join("dd");
-    let file = dir.join(format!("{version}-{locale}-8.json"));
+    let file = dir.join(format!("{version}-{locale}-9.json"));
     let data = match std::fs::read_to_string(&file).ok().and_then(|t| serde_json::from_str::<StaticData>(&t).ok()) {
         Some(d) => d,
         None => {
