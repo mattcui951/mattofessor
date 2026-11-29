@@ -63,7 +63,7 @@ Version: 1.0.29
   updated the WebView2 runtime (158.0.4370.45, 27 Nov 10:32) under an app running since 23 Nov,
   and from then on every new window failed with 0x80010108 ("disconnected from its clients").
   The card reader itself kept reading (log shows win rates computed). A manual restart fixes it.
-  Fixed (not released): `recover.rs` restarts the app when WebView2 fails to create any window
+  Fixed in 1.0.30 (2026-11-28): `recover.rs` restarts the app when WebView2 fails to create any window
   ("failed to create webview", any HRESULT), through the normal exit so the single-instance lock
   is freed, at most once per 30 minutes; the new copy starts in the tray (main window only if it
   was open). Verified with a mock game on a debug build pinned to a copied runtime
