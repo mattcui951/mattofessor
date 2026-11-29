@@ -302,6 +302,7 @@ export const ru: Dict = {
   'mayhem.addTo': "Добавление в",
   'mayhem.note': "Заметка (необязательно)",
   'mayhem.snippets': "Быстрые заметки",
+  'mayhem.dragHint': 'Перетаскивайте предметы в любой ряд или внутри ряда, чтобы изменить порядок',
   'mayhem.snipCore': "Ключевые предметы на урон: {0}",
   'mayhem.snipVsMagic': "Против магов: {0}",
   'mayhem.snipVsPhysical': "Против физ. урона: {0}",

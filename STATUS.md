@@ -1,7 +1,7 @@
 # Status
 
-Updated: 2026-11-28
-Version: 1.0.31
+Updated: 2026-11-29
+Version: 1.0.32
 
 ## In progress
 
@@ -128,6 +128,11 @@ Version: 1.0.31
 
 ## Recently done
 
+- Build editor drag and drop (2026-11-29, shipped in 1.0.32): items drag from the list into any
+  row at the pointer, and chips drag within a row or to another; a mark shows where it lands and
+  a click still adds to the selected row. Pointer events, not HTML drag (the window's file drop
+  takes that on Windows). Checked with real mouse drags in the browser preview; not yet in the
+  Tauri window itself or on macOS.
 - Shipped in 1.0.31 (2026-11-28), the four entries below.
 - In-game panel (2026-11-28): the zoom now also fits the game's height, so at the largest size on
   a 3440x1440 (125%) screen all five players per team show instead of four with the fifth

@@ -303,6 +303,7 @@ export const en = {
   'mayhem.addTo': 'Adding to',
   'mayhem.note': 'Note (optional)',
   'mayhem.snippets': 'Quick notes',
+  'mayhem.dragHint': 'Drag items into any row, or drag within a row to reorder',
   'mayhem.snipCore': 'Core damage items: {0}',
   'mayhem.snipVsMagic': 'Anti-mage: {0}',
   'mayhem.snipVsPhysical': 'Anti-physical: {0}',

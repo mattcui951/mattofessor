@@ -302,6 +302,7 @@ export const ko: Dict = {
   'mayhem.addTo': "추가할 곳",
   'mayhem.note': "메모 (선택)",
   'mayhem.snippets': "빠른 메모",
+  'mayhem.dragHint': '아이템을 원하는 줄로 끌어 놓거나 줄 안에서 끌어 순서를 바꾸세요',
   'mayhem.snipCore': "핵심 딜템: {0}",
   'mayhem.snipVsMagic': "마법 대응: {0}",
   'mayhem.snipVsPhysical': "물리 대응: {0}",

@@ -302,6 +302,7 @@ export const fr: Dict = {
   'mayhem.addTo': "Ajouter à",
   'mayhem.note': "Note (facultative)",
   'mayhem.snippets': "Notes rapides",
+  'mayhem.dragHint': 'Glissez des objets vers une ligne, ou dans une ligne pour les réordonner',
   'mayhem.snipCore': "Objets de dégâts clés : {0}",
   'mayhem.snipVsMagic': "Anti-mages : {0}",
   'mayhem.snipVsPhysical': "Anti-dégâts physiques : {0}",

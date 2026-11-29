@@ -71,6 +71,82 @@
     draft[list] = draft[list].filter((_, k) => k !== i);
   }
 
+  // Drag and drop with pointer events (the webview's own HTML drag is taken by the window's
+  // file drop on Windows): an item from the list goes into any row at the pointer, a chip moves
+  // within its row or to another. A press that does not move is still a click.
+  type Drag = { id: number; from: List | null; index: number; x: number; y: number; over: List | null; at: number };
+  let drag = $state<Drag | null>(null);
+  let press: { id: number; from: List | null; index: number; x: number; y: number } | null = null;
+  let dragged = false;
+
+  function grab(e: PointerEvent, id: number, from: List | null, index = -1) {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('.acts')) return;
+    press = { id, from, index, x: e.clientX, y: e.clientY };
+    dragged = false;
+    window.addEventListener('pointermove', follow);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+  }
+
+  function follow(e: PointerEvent) {
+    if (!press) return;
+    if (!drag) {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
+      drag = { ...press, over: null, at: 0 };
+      dragged = true;
+      document.documentElement.classList.add('dragging');
+    }
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    const row = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-list]');
+    drag.over = (row?.dataset.list as List | undefined) ?? null;
+    if (!row) return;
+    // Before the first chip the pointer is above, or left of the middle of on its own line.
+    const chips = [...row.querySelectorAll<HTMLElement>('[data-chip]')];
+    let at = chips.length;
+    for (let i = 0; i < chips.length; i++) {
+      const r = chips[i].getBoundingClientRect();
+      if (e.clientY < r.top || (e.clientY <= r.bottom && e.clientX < r.left + r.width / 2)) {
+        at = i;
+        break;
+      }
+    }
+    drag.at = at;
+  }
+
+  function release() {
+    window.removeEventListener('pointermove', follow);
+    window.removeEventListener('pointerup', release);
+    window.removeEventListener('pointercancel', release);
+    document.documentElement.classList.remove('dragging');
+    const d = drag;
+    drag = null;
+    press = null;
+    if (d?.over) drop(d.id, d.from, d.index, d.over, d.at);
+  }
+
+  function drop(id: number, from: List | null, index: number, to: List, at: number) {
+    if (from) {
+      draft[from] = draft[from].filter((_, k) => k !== index);
+      if (from === to && at > index) at--;
+    }
+    const a = [...draft[to]];
+    a.splice(at, 0, id);
+    draft[to] = a;
+    target = to;
+  }
+
+  /** A click on an item adds it, unless it ended a drag. */
+  function pick(id: number) {
+    if (dragged) {
+      dragged = false;
+      return;
+    }
+    add(id);
+  }
+
+  $effect(() => () => release());
+
   // Quick notes: lines added to the note with a click, in the app's language. The core line
   // names the order's items without boots; the counters are the defensive column's items.
   const snippets = $derived.by(() => {
@@ -102,15 +178,23 @@
 </script>
 
 <section class="card">
-  <div class="label">{t('mayhem.edit')}</div>
+  <div class="head"><span class="label">{t('mayhem.edit')}</span><span class="dim">{t('mayhem.dragHint')}</span></div>
   {#each LISTS as list (list)}
-    <div class="list" class:on={target === list}>
+    <div class="list" class:on={target === list} class:over={drag?.over === list} data-list={list}>
       <button class="name" onclick={() => (target = list)} title={t('mayhem.addTo')}>
         <span class="radio"></span>{t(`mayhem.${list}`)}
       </button>
       <div class="chips">
         {#each draft[list] as id, i (i)}
-          <span class="chip">
+          {#if drag?.over === list && drag.at === i}<span class="mark"></span>{/if}
+          <span
+            class="chip"
+            class:lifted={drag?.from === list && drag.index === i}
+            data-chip
+            role="listitem"
+            onpointerdown={(e) => grab(e, id, list, i)}
+            ondragstart={(e) => e.preventDefault()}
+          >
             {#if list === 'order'}<span class="n num">{i + 1}</span>{/if}
             <Img src={itemIcon(id)} size={30} title={itemName(id)} />
             <span class="acts">
@@ -120,8 +204,9 @@
             </span>
           </span>
         {:else}
-          <span class="none">{target === list ? t('mayhem.empty') : '-'}</span>
+          <span class="none">{target === list || drag?.over === list ? t('mayhem.empty') : '-'}</span>
         {/each}
+        {#if drag?.over === list && drag.at === draft[list].length && draft[list].length}<span class="mark"></span>{/if}
       </div>
     </div>
   {/each}
@@ -142,7 +227,14 @@
     </div>
     <div class="results">
       {#each items as it (it.id)}
-        <button class="res" class:done={it.legendary || it.boots} title={`${it.name} · ${it.gold}`} onclick={() => add(it.id)}>
+        <button
+          class="res"
+          class:done={it.legendary || it.boots}
+          title={`${it.name} · ${it.gold}`}
+          onclick={() => pick(it.id)}
+          onpointerdown={(e) => grab(e, it.id, null)}
+          ondragstart={(e) => e.preventDefault()}
+        >
           <Img src={itemIcon(it.id)} size={32} />
           <span>{it.name}</span>
         </button>
@@ -167,6 +259,12 @@
   </div>
 </section>
 
+{#if drag}
+  <div class="carry" style:left="{drag.x}px" style:top="{drag.y}px" aria-hidden="true">
+    <Img src={itemIcon(drag.id)} size={34} />
+  </div>
+{/if}
+
 <style>
   .card {
     background: var(--panel);
@@ -178,6 +276,46 @@
   }
   .tabs {
     padding: 8px 10px 0;
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .list.over {
+    background: color-mix(in oklab, var(--you) 10%, var(--panel-2));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--you) 40%, transparent);
+  }
+  .chip,
+  .res {
+    cursor: grab;
+    touch-action: none;
+  }
+  .chip.lifted {
+    opacity: 0.3;
+  }
+  /* Where the dragged item lands. */
+  .mark {
+    width: 3px;
+    height: 44px;
+    border-radius: 2px;
+    background: var(--you);
+  }
+  .carry {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    /* Above the pointer, so the landing mark under it stays in sight. */
+    transform: translate(-50%, calc(-100% - 10px)) rotate(-4deg);
+    padding: 3px;
+    border-radius: var(--r-md);
+    background: var(--panel-3);
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.45), 0 0 0 1px color-mix(in oklab, var(--you) 60%, transparent);
+  }
+  :global(html.dragging),
+  :global(html.dragging *) {
+    cursor: grabbing !important;
+    user-select: none !important;
   }
   .label {
     font-family: var(--font-score);

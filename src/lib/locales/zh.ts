@@ -294,6 +294,7 @@ export const zh: Dict = {
   'mayhem.addTo': '添加到',
   'mayhem.note': '备注（可选）',
   'mayhem.snippets': '快捷备注',
+  'mayhem.dragHint': '拖动装备到任一栏，或在栏内拖动调整顺序',
   'mayhem.snipCore': '核心输出装：{0}',
   'mayhem.snipVsMagic': '法师克星：{0}',
   'mayhem.snipVsPhysical': '物理克星：{0}',

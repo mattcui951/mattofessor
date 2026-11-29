@@ -302,6 +302,7 @@ export const ja: Dict = {
   'mayhem.addTo': "追加先",
   'mayhem.note': "メモ (任意)",
   'mayhem.snippets': "クイックメモ",
+  'mayhem.dragHint': 'アイテムを各欄へドラッグ、欄内のドラッグで並べ替え',
   'mayhem.snipCore': "コアのダメージアイテム：{0}",
   'mayhem.snipVsMagic': "対魔法：{0}",
   'mayhem.snipVsPhysical': "対物理：{0}",
