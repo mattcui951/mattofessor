@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aramStarters, draftFromStats, GUARDIANS_BLADE, isAdFighter, startersFor } from '../starters';
+import { aramStarters, GUARDIANS_BLADE, isAdFighter, setFromStats, startersFor } from '../starters';
 
 const cleaver = { ad: 45, ap: 0 };
 const trinity = { ad: 36 };
@@ -54,12 +54,13 @@ describe('a new hand-written build', () => {
       core: 3,
     };
     const items: Record<number, { ad?: number }> = { 3071: { ad: 45 }, 3078: { ad: 36 } };
-    expect(draftFromStats(stats, ['Fighter'], (id) => items[id])).toEqual({
+    expect(setFromStats(stats, ['Fighter'], (id) => items[id])).toEqual({
+      name: '',
       starters: [GUARDIANS_BLADE, 1036, 1083],
-      order: [3006, 3071, 3078, 6333],
-      situational: [3053, 3742, 6694, 3026],
+      boots: [3006, 3047],
+      items: [[3071], [3078], [6333], [3053], [3742]],
+      situational: [6694, 3026],
       note: '',
-      updated: '',
     });
   });
 });

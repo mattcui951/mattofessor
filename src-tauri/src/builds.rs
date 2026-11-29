@@ -260,9 +260,7 @@ pub async fn build(champion_id: i32, role: &str, mode: &str) -> Result<Option<Bu
         ("ranked", role)
     };
     let mine = if mode == "aram" { crate::content::build(champion_id) } else { None }.map(|mut m| {
-        for list in [&mut m.starters, &mut m.order, &mut m.situational] {
-            list.retain(|id| !junk(*id));
-        }
+        m.retain(|id| !junk(id));
         m
     });
     let mut b = match opgg::analysis(&champ.key, &role, game_mode).await {

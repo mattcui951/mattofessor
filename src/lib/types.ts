@@ -174,7 +174,10 @@ export type Champ = { key: string; name: string; alias: string; tags: string[] }
 export type Item = { name: string; gold: number; boots: boolean; legendary: boolean; aram: boolean; aramLegendary: boolean; classes: string[]; desc: string; ad?: number; ap?: number };
 /** The shop's item roles, and Other for everything else ranked. */
 export type ItemClass = 'Fighter' | 'Assassin' | 'Mage' | 'Tank' | 'Support' | 'Marksman' | 'Other';
-export type MayhemBuild = { starters: number[]; order: number[]; situational: number[]; note: string; updated: string };
+/** A champion's hand-written builds: `sets` (1.0.33 on), the flat lists being the first one for older apps. */
+export type MayhemBuild = { starters: number[]; order: number[]; situational: number[]; note: string; updated: string; sets?: BuildSet[] };
+/** One build: `name` is a style ("@crit", see src/lib/buildSets.ts) or free text; each of `items` is a step's choices, best first. */
+export type BuildSet = { name: string; starters: number[]; boots: number[]; items: number[][]; situational: number[]; note: string };
 export type Tier = 'S' | 'A' | 'B' | 'C' | 'D';
 /** Tier to ids, best first. */
 export type Tiers = Partial<Record<Tier, number[]>>;

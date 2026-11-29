@@ -25,7 +25,7 @@
   import { champIndex, loadChampSearch } from '../lib/champFind.svelte';
   import { shardName, champ, champIcon, dd, itemIcon, itemName, loadOtherNames, otherNames, rune, runeIcon, spell, spellIcon } from '../lib/dd.svelte';
   import { num, pct, roleName } from '../lib/format';
-  import { aramStarters, draftFromStats } from '../lib/starters';
+  import { aramStarters, setFromStats } from '../lib/starters';
   import { i18n, t } from '../lib/i18n.svelte';
   import { aramTier, bracket, pct1, setBracket, share } from '../lib/meta.svelte';
   import { app, errorText, go, toast } from '../lib/state.svelte';
@@ -283,7 +283,7 @@
       <MayhemEditor
         championId={selected}
         build={content.data.builds[selected] ?? null}
-        seed={showBuild && build ? draftFromStats(build, champ(selected)?.tags ?? [], (id) => dd.data?.items[String(id)]) : null}
+        seed={showBuild && build ? setFromStats(build, champ(selected)?.tags ?? [], (id) => dd.data?.items[String(id)]) : null}
         onclose={doneEditing}
       />
     {:else if !selected}

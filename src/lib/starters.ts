@@ -3,6 +3,9 @@
  * starter with attack damage, health and ability haste), whatever the statistics' starters say.
  */
 
+import { STEPS } from './buildSets';
+import type { BuildSet } from './types';
+
 /** Guardian's Blade (守护者之刃). */
 export const GUARDIANS_BLADE = 3177;
 
@@ -40,10 +43,11 @@ export function aramStarters(
 }
 
 /**
- * A new hand-written build started from what the Builds page shows: the starters (with the blade
- * for an AD fighter), boots then the core items in order, and the next picks as situational.
+ * A new hand-written build set started from what the Builds page shows: the starters (with the
+ * blade for an AD fighter), the boots picked most, the core items then the next picks up to
+ * `STEPS` items in order, and the picks after those as situational.
  */
-export function draftFromStats(
+export function setFromStats(
   build: {
     starters: readonly { value: readonly number[] }[];
     boots: readonly { value: number }[];
@@ -52,12 +56,14 @@ export function draftFromStats(
   },
   tags: readonly string[],
   item: (id: number) => Damage | undefined,
-): { starters: number[]; order: number[]; situational: number[]; note: string; updated: string } {
+): BuildSet {
+  const steps = Math.max(STEPS, build.core);
   return {
+    name: '',
     starters: aramStarters(build, tags, item),
-    order: [...build.boots.slice(0, 1).map((b) => b.value), ...build.items.slice(0, build.core).map((i) => i.value)],
-    situational: build.items.slice(build.core, build.core + 4).map((i) => i.value),
+    boots: build.boots.slice(0, 3).map((b) => b.value),
+    items: build.items.slice(0, steps).map((i) => [i.value]),
+    situational: build.items.slice(steps, steps + 4).map((i) => i.value),
     note: '',
-    updated: '',
   };
 }

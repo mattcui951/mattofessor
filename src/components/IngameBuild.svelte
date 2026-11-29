@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
    * The in-game panel's item build for your champion in Hextech ARAM, beside the augment picks: the
-   * hand-written build when there is one (starters, order, situational), else the statistics'
-   * starting items, boots, core items in order and other picks. One labelled row each.
+   * hand-written build when there is one (a tab per set; its starters, boots, items in order with
+   * each step's other choices, situational), else the statistics' starting items, boots, core
+   * items in order and other picks. One labelled row each.
    */
   import { tick, untrack } from 'svelte';
   import ItemIcon from './ItemIcon.svelte';
@@ -11,6 +12,7 @@
   import { content } from '../lib/content.svelte';
   import { champ as champion, dd, itemName } from '../lib/dd.svelte';
   import { aramStarters, GUARDIANS_BLADE } from '../lib/starters';
+  import { setName, setsOf } from '../lib/buildSets';
   import { t } from '../lib/i18n.svelte';
   import type { Build } from '../lib/types';
 
@@ -47,25 +49,35 @@
     );
   });
 
-  /** A row: its label, its items, their size, and whether they are bought in that order. */
-  type Row = { label: string; ids: number[]; size: number; order?: boolean; dim?: boolean };
+  /** A row: its label, its steps (an item, then any it can be swapped for), their size, and
+   *  whether they are bought in that order. */
+  type Row = { label: string; slots: number[][]; size: number; order?: boolean; dim?: boolean };
+  const each = (ids: number[]) => ids.map((id) => [id]);
+
+  const sets = $derived(build?.mine ? setsOf(build.mine, (id) => Boolean(dd.data?.items[String(id)]?.boots)) : []);
+  let cur = $state(0);
+  $effect(() => {
+    champ;
+    cur = 0;
+  });
 
   const rows = $derived.by((): Row[] => {
     if (!build) return [];
-    const mine = build.mine;
+    const mine = sets[Math.min(cur, sets.length - 1)];
     const all: Row[] = mine
       ? [
-          { label: t('mayhem.starters'), ids: mine.starters, size: 26 },
-          { label: t('mayhem.order'), ids: mine.order, size: 30, order: true },
-          { label: t('mayhem.situational'), ids: mine.situational, size: 26, dim: true },
+          { label: t('mayhem.starters'), slots: each(mine.starters), size: 26 },
+          { label: t('builds.boots'), slots: mine.boots.length ? [mine.boots] : [], size: 26 },
+          { label: t('mayhem.order'), slots: mine.items, size: 30, order: true },
+          { label: t('mayhem.situational'), slots: each(mine.situational), size: 26, dim: true },
         ]
       : [
-          { label: t('builds.starters'), ids: aramStarters(build, champion(championId)?.tags ?? [], (id) => dd.data?.items[String(id)]), size: 26 },
-          { label: t('builds.boots'), ids: build.boots.slice(0, 1).map((b) => b.value), size: 26 },
-          { label: t('builds.core'), ids: build.items.slice(0, build.core).map((i) => i.value), size: 30, order: true },
-          { label: t('builds.more'), ids: build.items.slice(build.core, build.core + 4).map((i) => i.value), size: 26, dim: true },
+          { label: t('builds.starters'), slots: each(aramStarters(build, champion(championId)?.tags ?? [], (id) => dd.data?.items[String(id)])), size: 26 },
+          { label: t('builds.boots'), slots: each(build.boots.slice(0, 1).map((b) => b.value)), size: 26 },
+          { label: t('builds.core'), slots: each(build.items.slice(0, build.core).map((i) => i.value)), size: 30, order: true },
+          { label: t('builds.more'), slots: each(build.items.slice(build.core, build.core + 4).map((i) => i.value)), size: 26, dim: true },
         ];
-    return all.filter((r) => r.ids.length);
+    return all.filter((r) => r.slots.length);
   });
 
   /** The same three defensive items for every champion, shown when the band has room for them. */
@@ -119,7 +131,14 @@
 
 <section class="build" bind:this={el} style:--gap="{GAP}px">
   <div class="main" bind:this={mainEl}>
-    <b class="title">{t('mayhem.short')}</b>
+    <div class="titles">
+      <b class="title">{t('mayhem.short')}</b>
+      {#if sets.length > 1}
+        {#each sets as s, i (i)}
+          <button class="set" class:on={i === cur} onclick={() => (cur = i)}>{setName(s.name, t, t('mayhem.untitled'))}</button>
+        {/each}
+      {/if}
+    </div>
     {#if !loaded}
       <div class="rows" aria-busy="true" aria-label={t('common.loading')}>
         {#each Array(4) as _, i (i)}<span class="skel lbl"></span><span class="skel line"></span>{/each}
@@ -131,9 +150,12 @@
         {#each rows as r (r.label)}
           <span class="k">{r.label}</span>
           <span class="v" class:alt={r.dim}>
-            {#each r.ids as id, i (i)}
+            {#each r.slots as [id, ...alts], i (i)}
               {#if r.order && i}<span class="arrow">›</span>{/if}
-              <span class="it" class:must={id === GUARDIANS_BLADE} title={itemName(id)}><ItemIcon {id} size={r.size} /><span class="nm">{itemName(id)}</span></span>
+              <span class="it" class:must={id === GUARDIANS_BLADE} title={itemName(id)}>
+                <ItemIcon {id} size={r.size} /><span class="nm">{itemName(id)}</span>
+                {#each alts as alt, j (j)}<span class="alt" title={itemName(alt)}><ItemIcon id={alt} size={18} /></span>{/each}
+              </span>
             {/each}
           </span>
         {/each}
@@ -204,6 +226,34 @@
   }
   .title {
     line-height: 20px;
+  }
+  .titles {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  /* The hand-written build's sets: pick one to show. */
+  .set {
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    line-height: 20px;
+    color: var(--text-3);
+    background: var(--panel-2);
+  }
+  .set.on {
+    color: var(--you);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--you) 55%, transparent);
+  }
+  /* A step's other choices, small after its pick (an outline sets them apart). */
+  .alt {
+    display: inline-flex;
+    opacity: 0.85;
+  }
+  .alt:first-of-type {
+    margin-left: 2px;
+    padding-left: 6px;
+    border-left: 1px solid var(--seam-strong);
   }
   .rows {
     flex: 1;

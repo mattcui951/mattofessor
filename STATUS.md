@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2026-11-29
-Version: 1.0.32
+Version: 1.0.33
 
 ## In progress
 
@@ -128,6 +128,15 @@ Version: 1.0.32
 
 ## Recently done
 
+- Build sets (2026-11-29, shipped in 1.0.33): a champion's hand-written Hextech ARAM build is now
+  one or more named sets (styles named in every language: lethality, crit, AP, tank, bruiser...,
+  or free text), each with starters, boots to choose from, item steps 1-5 (more can be added)
+  where each step lists choices best first, situational items and its own note. The first set is
+  recommended. Stored as `sets` in content.json; saving fills the old flat lists from the first
+  set so apps before 1.0.33 still show it. The Builds/Live card and the in-game panel have a tab
+  per set and show each step's other choices. The client item set import still writes the first
+  set only. Checked in the browser preview (editor, and the card and in-game panel mounted with
+  a sample); nothing published yet, so not seen with a saved build or in a game.
 - Build editor drag and drop (2026-11-29, shipped in 1.0.32): items drag from the list into any
   row at the pointer, and chips drag within a row or to another; a mark shows where it lands and
   a click still adds to the selected row. Pointer events, not HTML drag (the window's file drop

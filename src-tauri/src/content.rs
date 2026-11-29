@@ -29,6 +29,8 @@ pub const CLASSES: [&str; 6] = ["Fighter", "Assassin", "Mage", "Tank", "Support"
 /// Skill brackets with their own champion tiers: AramHex's 娱乐, 中分 and 前 5%.
 pub const BRACKETS: [&str; 3] = ["casual", "mid", "high"];
 
+/// A champion's hand-written Hextech ARAM builds. `sets` holds them (since 1.0.33); the flat
+/// lists are the first one in the shape older apps read, filled in when it is saved.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct MayhemBuild {
@@ -40,6 +42,69 @@ pub struct MayhemBuild {
     pub note: String,
     /// Day of the last edit (YYYY-MM-DD).
     pub updated: String,
+    /// The builds to choose from (lethality, crit, tank...), the first one recommended.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sets: Vec<BuildSet>,
+}
+
+/// One of a champion's builds.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct BuildSet {
+    /// A style the app names in each language ("@crit", "@tank"...) or the admin's own words.
+    pub name: String,
+    pub starters: Vec<i32>,
+    /// Boots to choose from, best first.
+    pub boots: Vec<i32>,
+    /// The first item to buy, the second, and so on: each a few choices, best first.
+    pub items: Vec<Vec<i32>>,
+    /// Swaps for some games.
+    pub situational: Vec<i32>,
+    pub note: String,
+}
+
+impl BuildSet {
+    fn retain(&mut self, keep: &impl Fn(i32) -> bool) {
+        for list in [&mut self.starters, &mut self.boots, &mut self.situational] {
+            list.retain(|id| keep(*id));
+        }
+        for slot in &mut self.items {
+            slot.retain(|id| keep(*id));
+        }
+        self.items.retain(|slot| !slot.is_empty());
+    }
+
+    fn is_empty(&self) -> bool {
+        self.starters.is_empty() && self.boots.is_empty() && self.items.is_empty()
+    }
+}
+
+impl MayhemBuild {
+    /// Keeps the items `keep` accepts, in the flat lists and every build.
+    pub fn retain(&mut self, keep: impl Fn(i32) -> bool) {
+        for list in [&mut self.starters, &mut self.order, &mut self.situational] {
+            list.retain(|id| keep(*id));
+        }
+        for set in &mut self.sets {
+            set.retain(&keep);
+        }
+    }
+
+    /// Drops empty choices and builds, and fills the flat lists from the first build: its
+    /// starters, its first boots then each item's first choice, and its other choices with the
+    /// situational items.
+    fn tidy(&mut self) {
+        self.retain(|_| true);
+        self.sets.retain(|s| !s.is_empty());
+        let Some(first) = self.sets.first() else { return };
+        self.starters = first.starters.clone();
+        self.order = first.boots.iter().take(1).chain(first.items.iter().filter_map(|slot| slot.first())).copied().collect();
+        let mut situational: Vec<i32> = first.items.iter().flat_map(|slot| slot.iter().skip(1)).chain(&first.situational).copied().collect();
+        let mut seen = std::collections::HashSet::new();
+        situational.retain(|id| !self.order.contains(id) && seen.insert(*id));
+        self.situational = situational;
+        self.note = first.note.clone();
+    }
 }
 
 /// Tier ("S" to "D") to ids, best first.
@@ -90,7 +155,13 @@ fn clean(tiers: Tiers) -> Tiers {
 impl Content {
     fn apply(&mut self, edit: Edit) -> Result<()> {
         match edit {
-            Edit::Build { champion_id, build } => match build.filter(|b| !(b.starters.is_empty() && b.order.is_empty())) {
+            Edit::Build { champion_id, build } => match build
+                .map(|mut b| {
+                    b.tidy();
+                    b
+                })
+                .filter(|b| !(b.starters.is_empty() && b.order.is_empty()))
+            {
                 Some(mut b) => {
                     b.updated = chrono::Local::now().format("%Y-%m-%d").to_string();
                     self.builds.insert(champion_id, b);
@@ -507,6 +578,41 @@ mod tests {
         assert!(!c.champion_tiers.contains_key("high"), "an empty bracket goes");
         assert!(c.apply(mage("all", Tiers::new())).is_err());
         assert!(c.apply(Edit::ChampionTiers { bracket: "mid".into(), class: "Jungler".into(), tiers: Tiers::new() }).is_err());
+    }
+
+    #[test]
+    fn builds_fill_the_lists_older_apps_read() {
+        let set = |name: &str, boots: Vec<i32>, items: Vec<Vec<i32>>| BuildSet {
+            name: name.into(),
+            starters: vec![1055],
+            boots,
+            items,
+            situational: vec![3026],
+            note: name.into(),
+        };
+        let b = MayhemBuild {
+            sets: vec![
+                BuildSet { name: "empty".into(), ..Default::default() },
+                set("@crit", vec![3006, 3047], vec![vec![3031, 6672], vec![], vec![3036], vec![3026, 6676]]),
+                set("@tank", vec![3047], vec![vec![3143]]),
+            ],
+            ..Default::default()
+        };
+        let mut c = Content::default();
+        c.apply(Edit::Build { champion_id: 1, build: Some(b) }).unwrap();
+        let b = &c.builds[&1];
+        assert_eq!(b.sets.len(), 2, "an empty build goes");
+        assert_eq!(b.sets[0].items, [vec![3031, 6672], vec![3036], vec![3026, 6676]], "so do empty choices");
+        assert_eq!(b.order, [3006, 3031, 3036, 3026], "first boots, then each first choice");
+        assert_eq!(b.situational, [6672, 6676], "the other choices and the situational items, each once");
+        assert_eq!((b.starters.as_slice(), b.note.as_str()), ([1055].as_slice(), "@crit"));
+
+        let mut c = Content::default();
+        let empty = MayhemBuild { sets: vec![BuildSet { name: "x".into(), ..Default::default() }], ..Default::default() };
+        c.apply(Edit::Build { champion_id: 1, build: Some(empty) }).unwrap();
+        assert!(c.builds.is_empty(), "a build with nothing in it is removed");
+        let old: MayhemBuild = serde_json::from_str(r#"{"order": [3031]}"#).unwrap();
+        assert!(old.sets.is_empty() && !serde_json::to_string(&old).unwrap().contains("sets"));
     }
 
     #[test]
