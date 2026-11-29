@@ -14,9 +14,18 @@ pub const PORT: u16 = 17431;
 
 pub fn start(core: Arc<Core>) {
     tauri::async_runtime::spawn(async move {
-        let listener = match tokio::net::TcpListener::bind(("127.0.0.1", PORT)).await {
-            Ok(l) => l,
-            Err(e) => return log::warn!("dev bridge: {e}"),
+        // After a restart (`recover`) the old copy can hold the port for a moment while it exits.
+        let mut tries = 0;
+        let listener = loop {
+            match tokio::net::TcpListener::bind(("127.0.0.1", PORT)).await {
+                Ok(l) => break l,
+                Err(e) if tries < 20 => {
+                    tries += 1;
+                    log::debug!("dev bridge: {e}; trying again");
+                    tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                }
+                Err(e) => return log::warn!("dev bridge: {e}"),
+            }
         };
         log::info!("dev bridge on http://127.0.0.1:{PORT}");
         while let Ok((stream, _)) = listener.accept().await {

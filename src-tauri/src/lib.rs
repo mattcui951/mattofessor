@@ -29,6 +29,7 @@ pub mod os;
 pub mod paths;
 pub mod players;
 pub mod positions;
+pub mod recover;
 pub mod riot;
 pub mod score;
 pub mod secret;
@@ -86,7 +87,13 @@ pub fn run() {
     init_logging();
     // After an update the installer restarts us with the old arguments; show the window anyway.
     let just_updated = update::take_marker();
-    let started_minimized = std::env::args().any(|a| a == "--minimized") && !just_updated;
+    // After losing WebView2 the app restarts itself with the old arguments; keep the main
+    // window as it was (closed during a game, so nothing covers it).
+    let webview_restart = recover::take_marker();
+    let started_minimized = match webview_restart {
+        Some(show_main) => !show_main,
+        None => std::env::args().any(|a| a == "--minimized") && !just_updated,
+    };
 
     let builder = tauri::Builder::default();
     // One copy at a time; a dev build may run beside the installed app.

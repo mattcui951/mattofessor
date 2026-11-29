@@ -59,6 +59,21 @@ Version: 1.0.29
   every 5 s until known, and the reader rebuilds its names and OCR language when it changes
   mid-game. Not verified in a real game yet.
 
+- In-game panel, card labels and gold window all failed (2026-11-27 and 28, 1.0.29): Windows
+  updated the WebView2 runtime (158.0.4370.45, 27 Nov 10:32) under an app running since 23 Nov,
+  and from then on every new window failed with 0x80010108 ("disconnected from its clients").
+  The card reader itself kept reading (log shows win rates computed). A manual restart fixes it.
+  Fixed (not released): `recover.rs` restarts the app when WebView2 fails to create any window
+  ("failed to create webview", any HRESULT), through the normal exit so the single-instance lock
+  is freed, at most once per 30 minutes; the new copy starts in the tray (main window only if it
+  was open). Verified with a mock game on a debug build pinned to a copied runtime
+  (`WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`): close the main window (WebView2's processes exit), hide
+  the copy's `msedgewebview2.exe`, the game's panel fails (0x80070002), the app restarts into the
+  tray, finds the game, and the panel opens. With the runtime still broken it did not restart
+  again. Killing `msedgewebview2` alone does not reproduce it (WebView2 relaunches). Not seen
+  with a real runtime update or the release build's single-instance path. Dev bridge now retries
+  its port while the old copy exits.
+
 ## Next
 
 - Code signing, so antivirus stops flagging the installer: apply to SignPath Foundation (free for OSI-licensed projects; the user applies with their own account). It also needs a "Code signing policy" section in README with their credit line, team roles and a privacy statement (the app contacts Riot, op.gg, Community Dragon, Tencent and GitHub; update checks can be turned off), and every release approved by hand in SignPath. Check first that nothing bundled is non-OSI (the CC BY-SA wiki lines in mayhem.json). Then sign in release.yml. Meanwhile: report the false positive to Huorong and Microsoft per version.

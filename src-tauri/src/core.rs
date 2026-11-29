@@ -193,6 +193,7 @@ impl Core {
             let built = built.build();
             if let Err(e) = built {
                 log::error!("main window: {e}");
+                crate::recover::restart_if_lost(&self.app, &e.to_string(), true);
             }
             return;
         }
@@ -230,7 +231,12 @@ impl Core {
             .visible(false)
             .inner_size(400.0, 300.0)
             .build()
-            .map_err(|e| log::error!("{label} window: {e}"))
+            .map_err(|e| {
+                log::error!("{label} window: {e}");
+                // Keep the main window open in the new copy if it is open now.
+                let main_open = self.visible("main");
+                crate::recover::restart_if_lost(&self.app, &e.to_string(), main_open);
+            })
             .ok()?;
         os::prepare_overlay(&w);
         Some(w)
