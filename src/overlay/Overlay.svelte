@@ -68,8 +68,11 @@
       {#if champSelect && isAramMode(app.live.mode)}
         <div class="picks"><AramPicks onpick={(id) => api.openBuild(id, 'aram')} /></div>
       {:else if hasTeams && app.live.mode === 'KIWI' && me && me.championId > 0}
-        <AugmentPicks championId={me.championId} compact />
-        <IngameBuild championId={me.championId} />
+        <!-- Augments, then the build beside them: one band across the panel's width. -->
+        <div class="top">
+          <AugmentPicks championId={me.championId} compact />
+          <IngameBuild championId={me.championId} />
+        </div>
       {/if}
       {#if hasTeams}
         <Teams live={app.live} onprofile={(puuid) => api.openProfile(puuid)} />
@@ -208,6 +211,14 @@
   }
   .picks {
     padding: 8px 8px 0;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    border-bottom: 1px solid var(--seam);
+  }
+  .top > :global(.build) {
+    border-left: 1px solid var(--seam);
   }
   .wait {
     padding: 40px;

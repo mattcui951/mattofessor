@@ -128,6 +128,30 @@ Version: 1.0.29
 
 ## Recently done
 
+- In-game panel (2026-11-28): the zoom now also fits the game's height, so at the largest size on
+  a 3440x1440 (125%) screen all five players per team show instead of four with the fifth
+  scrolled off. Hextech ARAM: the item build sits beside the augment columns as labelled rows
+  (starters, boots, core, other picks; or the hand-written build's starters, order, situational)
+  with item names, filling the empty right side and saving a row. MayhemBuild lost its unused
+  one-line `compact` form. A "Defense" column on the right lists the same three items for every
+  champion (Randuin's Omen vs physical, Kaenic Rookern vs magic, Zhonya's Hourglass vs both),
+  shown only when it fits beside the rows at their natural width. The panel ignores content
+  height changes of 2 px or less: with the height deciding the zoom, the page's pixel rounding
+  made it shake. Seen in a mock Hextech ARAM game with the mock window at 3440x1440 (125%),
+  "xlarge", Chinese: all ten players show, the panel holds still, the defense column shows; not
+  yet in a real game or in other languages (longer English names may hide the defense column).
+- Hextech ARAM starters (2026-11-28): an AD fighter (Data Dragon's Fighter tag, core items giving
+  more attack damage than ability power) always gets Guardian's Blade (3177) first in its
+  starters, highlighted in the in-game panel, also on the Builds page (`src/lib/starters.ts`).
+  Items now carry their AD and AP (static data cache file `-8`). Hand-written builds and the
+  item set import are unchanged. Seen in the mock (Rengar); not yet in a real game.
+- Build editor (2026-11-28): a new hand-written build starts from what the Builds page shows
+  (starters with the blade rule, boots then core items as the order, the next four as
+  situational). The item list has the shop's class tabs (an item under each of its classes, else
+  Other), opening on the champion's own class. Empty lists no longer stretch each row about 150 px
+  (the editor's `.empty` text picked up the app-wide empty state style). Settings now load from a
+  file with a byte order mark instead of silently resetting. Seen in the dev app (browser
+  preview); nothing saved or published from it.
 - README (2026-11-22): players only now, no code files. Developer material (layout, develop, mock game, build, release, data internals, adding a language) moved to `docs/DEVELOPMENT.md`.
 - README (2026-11-22): every language's feature list is now sections with screenshots
   (`docs/screenshots/`, Simplified Chinese ones in `zh/`), and lists the 1.0.28 features. Taken

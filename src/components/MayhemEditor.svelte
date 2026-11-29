@@ -1,14 +1,23 @@
 <script lang="ts">
-  /** Writes a champion's Hextech ARAM build (admin): items added from a searchable list. */
+  /**
+   * Writes a champion's Hextech ARAM build (admin): items added from a searchable list, sorted
+   * into the shop's classes. A new build starts from `seed` (what the Builds page shows).
+   */
   import Icon from './Icon.svelte';
   import Img from './Img.svelte';
-  import { dd, itemIcon, itemName } from '../lib/dd.svelte';
+  import Segmented from './Segmented.svelte';
+  import { champ, dd, ITEM_CLASSES, itemIcon, itemName } from '../lib/dd.svelte';
   import { t } from '../lib/i18n.svelte';
   import { editContent } from '../lib/content.svelte';
   import { errorText, toast } from '../lib/state.svelte';
-  import type { Item, MayhemBuild } from '../lib/types';
+  import type { Item, ItemClass, MayhemBuild } from '../lib/types';
 
-  let { championId, build, onclose }: { championId: number; build: MayhemBuild | null; onclose: () => void } = $props();
+  let {
+    championId,
+    build,
+    seed = null,
+    onclose,
+  }: { championId: number; build: MayhemBuild | null; seed?: MayhemBuild | null; onclose: () => void } = $props();
 
   type List = 'starters' | 'order' | 'situational';
   const LISTS: List[] = ['starters', 'order', 'situational'];
@@ -17,8 +26,18 @@
   let draft = $state<MayhemBuild>({ starters: [], order: [], situational: [], note: '', updated: '' });
   $effect(() => {
     championId;
-    draft = build ? structuredClone($state.snapshot(build)) : { starters: [], order: [], situational: [], note: '', updated: '' };
+    const from = build ?? seed;
+    draft = from ? structuredClone($state.snapshot(from)) : { starters: [], order: [], situational: [], note: '', updated: '' };
   });
+
+  // The shop's classes, starting on the champion's own (an item can be in several).
+  type Tab = 'all' | ItemClass;
+  let tab = $state<Tab>('all');
+  $effect(() => {
+    const own = champ(championId)?.tags.find((c) => (ITEM_CLASSES as string[]).includes(c));
+    tab = (own as ItemClass | undefined) ?? 'all';
+  });
+  const classOf = (it: Item): ItemClass[] => (it.classes?.length ? (it.classes as ItemClass[]) : ['Other']);
   let target = $state<List>('order');
   let query = $state('');
   let saving = $state(false);
@@ -34,6 +53,7 @@
     }
     return [...byName.values()]
       .filter((it) => !q || it.name.toLowerCase().includes(q) || String(it.id) === q)
+      .filter((it) => tab === 'all' || classOf(it).includes(tab))
       .sort((a, b) => Number(b.aramLegendary || b.boots) - Number(a.aramLegendary || a.boots) || b.gold - a.gold);
   });
 
@@ -49,6 +69,22 @@
   }
   function remove(list: List, i: number) {
     draft[list] = draft[list].filter((_, k) => k !== i);
+  }
+
+  // Quick notes: lines added to the note with a click, in the app's language. The core line
+  // names the order's items without boots; the counters are the defensive column's items.
+  const snippets = $derived.by(() => {
+    const core = draft.order.filter((id) => !dd.data?.items[String(id)]?.boots).map(itemName).filter(Boolean);
+    return [
+      { key: 'core', text: t('mayhem.snipCore', core.join(' › ')), off: !core.length },
+      { key: 'magic', text: t('mayhem.snipVsMagic', itemName(2504)), off: !itemName(2504) },
+      { key: 'physical', text: t('mayhem.snipVsPhysical', itemName(3143)), off: !itemName(3143) },
+    ];
+  });
+  function addNote(text: string) {
+    const note = draft.note.trimEnd();
+    if (note.split('\n').includes(text)) return;
+    draft.note = note ? `${note}\n${text}` : text;
   }
 
   async function save(b: MayhemBuild | null) {
@@ -84,13 +120,21 @@
             </span>
           </span>
         {:else}
-          <span class="empty">{target === list ? t('mayhem.empty') : '-'}</span>
+          <span class="none">{target === list ? t('mayhem.empty') : '-'}</span>
         {/each}
       </div>
     </div>
   {/each}
 
   <div class="pick">
+    <div class="tabs">
+      <Segmented
+        label={t('mayhem.search')}
+        value={tab}
+        options={(['all', ...ITEM_CLASSES] as Tab[]).map((c) => ({ value: c, label: c === 'all' ? t('meta.allClasses') : t(`itemClass.${c}`) }))}
+        onchange={(v) => (tab = v)}
+      />
+    </div>
     <div class="search">
       <Icon name="search" size={15} />
       <input class="field" bind:value={query} placeholder={t('mayhem.search')} spellcheck="false" />
@@ -106,7 +150,15 @@
     </div>
   </div>
 
-  <textarea class="field note" rows="2" bind:value={draft.note} placeholder={t('mayhem.note')}></textarea>
+  <div class="notes">
+    <div class="snips" role="group" aria-label={t('mayhem.snippets')}>
+      <span class="dim">{t('mayhem.snippets')}</span>
+      {#each snippets as s (s.key)}
+        <button class="snip" disabled={s.off} title={s.text} onclick={() => addNote(s.text)}>+ {s.text}</button>
+      {/each}
+    </div>
+    <textarea class="field note" rows="3" bind:value={draft.note} placeholder={t('mayhem.note')}></textarea>
+  </div>
   <div class="buttons">
     {#if build}<button class="btn sm ghost danger" disabled={saving} onclick={() => save(null)}>{t('mayhem.delete')}</button>{/if}
     <span class="grow"></span>
@@ -123,6 +175,9 @@
     padding: 14px 16px;
     display: grid;
     gap: 10px;
+  }
+  .tabs {
+    padding: 8px 10px 0;
   }
   .label {
     font-family: var(--font-score);
@@ -208,7 +263,8 @@
   .acts button:disabled {
     opacity: 0.25;
   }
-  .empty {
+  /* Not `.empty`: that is the app-wide empty state (a tall padded block). */
+  .none {
     font-size: 12.5px;
     color: var(--text-3);
   }
@@ -260,6 +316,35 @@
   }
   .res:hover {
     background: var(--panel-2);
+  }
+  .notes {
+    display: grid;
+    gap: 6px;
+  }
+  .snips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .snip {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    background: var(--panel-2);
+    box-shadow: inset 0 0 0 1px var(--seam);
+  }
+  .snip:hover:not(:disabled) {
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--you) 55%, transparent);
+  }
+  .snip:disabled {
+    opacity: 0.4;
   }
   .note {
     height: auto;

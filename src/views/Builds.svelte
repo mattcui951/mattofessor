@@ -23,8 +23,9 @@
   import { cached, OPGG_TTL, peek, show } from '../lib/cache';
   import { searchChamps } from '../lib/champSearch';
   import { champIndex, loadChampSearch } from '../lib/champFind.svelte';
-  import { shardName, champIcon, dd, itemIcon, itemName, loadOtherNames, otherNames, rune, runeIcon, spell, spellIcon } from '../lib/dd.svelte';
+  import { shardName, champ, champIcon, dd, itemIcon, itemName, loadOtherNames, otherNames, rune, runeIcon, spell, spellIcon } from '../lib/dd.svelte';
   import { num, pct, roleName } from '../lib/format';
+  import { aramStarters, draftFromStats } from '../lib/starters';
   import { i18n, t } from '../lib/i18n.svelte';
   import { aramTier, bracket, pct1, setBracket, share } from '../lib/meta.svelte';
   import { app, errorText, go, toast } from '../lib/state.svelte';
@@ -279,7 +280,12 @@
         <Img src={champIcon(selected)} size={56} />
         <h2>{dd.data?.champions[String(selected)]?.name}</h2>
       </header>
-      <MayhemEditor championId={selected} build={content.data.builds[selected] ?? null} onclose={doneEditing} />
+      <MayhemEditor
+        championId={selected}
+        build={content.data.builds[selected] ?? null}
+        seed={showBuild && build ? draftFromStats(build, champ(selected)?.tags ?? [], (id) => dd.data?.items[String(id)]) : null}
+        onclose={doneEditing}
+      />
     {:else if !selected}
       <div class="empty"><Icon name="builds" size={30} /><p>{t('builds.pickChamp')}</p></div>
     {:else if loading && !showBuild}
@@ -354,7 +360,7 @@
             {#if build.starters.length && !build.mine}
               <div>
                 <div class="label">{t('builds.starters')}</div>
-                <div class="opt">{#each build.starters[0].value as id, i (i)}<ItemIcon id={id} size={32} />{/each}</div>
+                <div class="opt">{#each aramStarters(build, champ(build.championId)?.tags ?? [], (id) => dd.data?.items[String(id)]) as id, i (i)}<ItemIcon id={id} size={32} />{/each}</div>
               </div>
             {/if}
             <p class="note src-note">{t('hex.opggNote')}</p>

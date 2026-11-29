@@ -154,7 +154,6 @@
   .recs.compact {
     background: transparent;
     border: 0;
-    border-bottom: 1px solid var(--seam);
     border-radius: 0;
     padding: 8px 12px 10px;
     gap: 8px;

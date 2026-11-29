@@ -91,7 +91,13 @@ impl Settings {
     }
 
     pub fn load() -> Self {
-        std::fs::read_to_string(Self::path()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+        std::fs::read_to_string(Self::path()).ok().and_then(|t| Self::parse(&t)).unwrap_or_default()
+    }
+
+    /// The file's text as settings. A byte order mark (some editors add one) would otherwise
+    /// make it unreadable and reset every setting.
+    fn parse(text: &str) -> Option<Self> {
+        serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()
     }
 
     pub fn save(&self) -> anyhow::Result<()> {
@@ -106,6 +112,14 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_a_file_with_a_byte_order_mark() {
+        let s = Settings::parse("\u{feff}{\"language\":\"zh\",\"admin\":true}").expect("readable");
+        assert!(s.admin);
+        assert_eq!(s.language, "zh");
+        assert!(Settings::parse("not json").is_none());
+    }
 
     #[test]
     fn missing_fields_take_defaults() {

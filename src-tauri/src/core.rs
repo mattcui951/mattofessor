@@ -281,10 +281,11 @@ impl Core {
     fn overlay_layout(&self) -> (os::Rect, f64) {
         let area = self.game_area();
         let dpi = self.scale_at(area);
-        let zoom = overlay_zoom(&self.settings.read().overlay_size, area.w as f64 / dpi);
-        let width = ((OVERLAY_WIDTH * zoom * dpi) as i32).min(area.w);
         let content = self.overlay_content.load(Ordering::Relaxed) as f64;
-        let height = ((content * zoom * dpi) as i32).min(area.h - (40.0 * dpi) as i32);
+        let room = area.h as f64 / dpi - OVERLAY_MARGIN;
+        let zoom = overlay_zoom(&self.settings.read().overlay_size, area.w as f64 / dpi, room, content);
+        let width = ((OVERLAY_WIDTH * zoom * dpi) as i32).min(area.w);
+        let height = ((content * zoom * dpi) as i32).min(((room * dpi) as i32).max(0));
         (os::Rect { x: area.x + (area.w - width) / 2, y: area.y + (area.h - height) / 2, w: width, h: height }, zoom)
     }
 
@@ -334,7 +335,15 @@ impl Core {
     /// when it changed.
     pub fn fit_overlay(&self, css_height: f64) {
         let h = css_height.clamp(120.0, 2400.0).round() as u32;
-        if self.overlay_content.swap(h, Ordering::Relaxed) == h || !self.overlay_visible() {
+        // The zoom follows the content's height when the game is short, and the page measures
+        // that height in whole pixels at its zoom: a pixel's rounding would change the zoom,
+        // which changes the rounding again, and the panel would shake. Small changes wait.
+        let old = self.overlay_content.load(Ordering::Relaxed);
+        if h.abs_diff(old) <= OVERLAY_SETTLE {
+            return;
+        }
+        self.overlay_content.store(h, Ordering::Relaxed);
+        if !self.overlay_visible() {
             return;
         }
         if let Some(w) = self.app.get_webview_window("overlay") {
@@ -528,10 +537,20 @@ fn dev_data<'a>(b: WebviewWindowBuilder<'a, tauri::Wry, AppHandle>) -> WebviewWi
 /// games. The size setting zooms it as a whole, so nothing stretches or leaves gaps.
 const OVERLAY_WIDTH: f64 = 1520.0;
 
-/// The panel's zoom for a size setting, for a game `game_width` CSS pixels wide. A game too
-/// narrow for the size gets a smaller zoom instead of a squeezed layout; "xlarge" fills the width.
-pub fn overlay_zoom(size: &str, game_width: f64) -> f64 {
-    let fits = (game_width - 24.0) / OVERLAY_WIDTH;
+/// Room the panel leaves above and below it in the game (CSS pixels, both together).
+const OVERLAY_MARGIN: f64 = 40.0;
+/// Content height changes (CSS pixels) too small to resize the panel for: the page's bottom
+/// padding takes them, and resizing for them can loop (see `fit_overlay`).
+const OVERLAY_SETTLE: u32 = 2;
+
+/// The panel's zoom for a size setting, for a game `game_width` CSS pixels wide with `room` CSS
+/// pixels of height for a panel whose content is `content` high (before zoom). A game too narrow
+/// or too short for the size gets a smaller zoom instead of a squeezed or cut-off layout, so every
+/// player stays on screen; "xlarge" is as big as the game allows.
+pub fn overlay_zoom(size: &str, game_width: f64, room: f64, content: f64) -> f64 {
+    let wide = (game_width - 24.0) / OVERLAY_WIDTH;
+    let tall = if content > 0.0 { room / content } else { f64::INFINITY };
+    let fits = wide.min(tall);
     let wanted = match size {
         "small" => 0.75,
         "medium" => 0.875,
@@ -561,7 +580,7 @@ pub fn gold_rect(game: os::Rect) -> os::Rect {
 
 #[cfg(test)]
 mod tests {
-    use super::{gold_rect, overlay_zoom};
+    use super::{gold_rect, overlay_zoom, OVERLAY_MARGIN};
     use crate::os::Rect;
 
     #[test]
@@ -577,14 +596,29 @@ mod tests {
     #[test]
     fn panel_zoom_follows_the_size_and_fits_the_game() {
         // A 2560-wide game has room for every size.
-        assert_eq!(overlay_zoom("small", 2560.0), 0.75);
-        assert_eq!(overlay_zoom("regular", 2560.0), 1.0);
-        assert_eq!(overlay_zoom("large", 2560.0), 1.15);
-        assert!((overlay_zoom("xlarge", 2560.0) * 1520.0 - (2560.0 - 24.0)).abs() < 1e-6);
+        assert_eq!(overlay_zoom("small", 2560.0, 1400.0, 640.0), 0.75);
+        assert_eq!(overlay_zoom("regular", 2560.0, 1400.0, 640.0), 1.0);
+        assert_eq!(overlay_zoom("large", 2560.0, 1400.0, 640.0), 1.15);
+        assert!((overlay_zoom("xlarge", 2560.0, 2000.0, 640.0) * 1520.0 - (2560.0 - 24.0)).abs() < 1e-6);
         // Unknown sizes are regular.
-        assert_eq!(overlay_zoom("huge", 2560.0), 1.0);
+        assert_eq!(overlay_zoom("huge", 2560.0, 1400.0, 640.0), 1.0);
         // A 1366-wide laptop: even "regular" shrinks to fit rather than squeezing the layout.
-        assert!(overlay_zoom("regular", 1366.0) < 0.95);
-        assert!(overlay_zoom("large", 1366.0) <= overlay_zoom("xlarge", 1366.0) + 1e-9);
+        assert!(overlay_zoom("regular", 1366.0, 728.0, 640.0) < 0.95);
+        assert!(overlay_zoom("large", 1366.0, 728.0, 640.0) <= overlay_zoom("xlarge", 1366.0, 728.0, 640.0) + 1e-9);
+    }
+
+    #[test]
+    fn panel_zoom_keeps_every_player_on_screen() {
+        // A 3440x1440 ultrawide at 125% (2752x1152 CSS): filling the width would zoom 1.79x and
+        // cut off a tall Hextech ARAM panel; the height decides instead.
+        let room = 1152.0 - OVERLAY_MARGIN;
+        let z = overlay_zoom("xlarge", 2752.0, room, 820.0);
+        assert!((z * 820.0 - room).abs() < 1e-6, "as big as the height allows");
+        // A short panel still fills the width.
+        assert!((overlay_zoom("xlarge", 2752.0, room, 500.0) * 1520.0 - (2752.0 - 24.0)).abs() < 1e-6);
+        // Smaller sizes shrink too rather than scroll.
+        assert!(overlay_zoom("large", 2752.0, room, 1100.0) * 1100.0 <= room + 1e-9);
+        // Content not reported yet: the width alone.
+        assert_eq!(overlay_zoom("regular", 2560.0, 1400.0, 0.0), 1.0);
     }
 }

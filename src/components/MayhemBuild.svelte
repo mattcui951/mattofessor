@@ -1,58 +1,42 @@
 <script lang="ts">
-  /** A hand-written Hextech ARAM build: a card (Builds page) or one line (`compact`, in game). */
+  /** A hand-written Hextech ARAM build as a card (Builds page, Live page). */
   import ItemIcon from './ItemIcon.svelte';
-  import Img from './Img.svelte';
-  import { itemIcon, itemName } from '../lib/dd.svelte';
+  import { itemName } from '../lib/dd.svelte';
   import { t } from '../lib/i18n.svelte';
   import type { MayhemBuild } from '../lib/types';
 
-  let { build, compact = false }: { build: MayhemBuild; compact?: boolean } = $props();
+  let { build }: { build: MayhemBuild } = $props();
 </script>
 
-{#if compact}
-  <div class="line">
-    <b class="lbl">{t('mayhem.short')}</b>
-    {#each build.starters as id, i (i)}<ItemIcon id={id} size={22} />{/each}
-    {#if build.starters.length && build.order.length}<span class="sep"></span>{/if}
-    {#each build.order as id, i (i)}
-      {#if i}<span class="arrow">›</span>{/if}<ItemIcon id={id} size={26} />
-    {/each}
-    {#if build.situational.length}
-      <span class="sep"></span><span class="dim">{t('mayhem.situational')}</span>
-      {#each build.situational as id, i (i)}<span class="alt"><ItemIcon id={id} size={22} /></span>{/each}
-    {/if}
+<section class="card">
+  <div class="head">
+    <div class="label">{t('mayhem.title')}</div>
+    {#if build.updated}<span class="dim">{t('mayhem.updated', build.updated)}</span>{/if}
   </div>
-{:else}
-  <section class="card">
-    <div class="head">
-      <div class="label">{t('mayhem.title')}</div>
-      {#if build.updated}<span class="dim">{t('mayhem.updated', build.updated)}</span>{/if}
+  {#if build.starters.length}
+    <div class="sub">{t('mayhem.starters')}</div>
+    <div class="row">{#each build.starters as id, i (i)}<ItemIcon id={id} size={36} />{/each}</div>
+  {/if}
+  {#if build.order.length}
+    <div class="sub">{t('mayhem.order')}</div>
+    <div class="order">
+      {#each build.order as id, i (i)}
+        <div class="it">
+          <span class="step num">{i + 1}</span>
+          <ItemIcon id={id} size={44} />
+          <span class="iname">{itemName(id)}</span>
+        </div>
+      {/each}
     </div>
-    {#if build.starters.length}
-      <div class="sub">{t('mayhem.starters')}</div>
-      <div class="row">{#each build.starters as id, i (i)}<ItemIcon id={id} size={36} />{/each}</div>
-    {/if}
-    {#if build.order.length}
-      <div class="sub">{t('mayhem.order')}</div>
-      <div class="order">
-        {#each build.order as id, i (i)}
-          <div class="it">
-            <span class="step num">{i + 1}</span>
-            <ItemIcon id={id} size={44} />
-            <span class="iname">{itemName(id)}</span>
-          </div>
-        {/each}
-      </div>
-    {/if}
-    {#if build.situational.length}
-      <div class="sub">{t('mayhem.situational')}</div>
-      <div class="row">
-        {#each build.situational as id, i (i)}<span class="opt"><ItemIcon id={id} size={30} /><span>{itemName(id)}</span></span>{/each}
-      </div>
-    {/if}
-    {#if build.note.trim()}<p class="note">{build.note}</p>{/if}
-  </section>
-{/if}
+  {/if}
+  {#if build.situational.length}
+    <div class="sub">{t('mayhem.situational')}</div>
+    <div class="row">
+      {#each build.situational as id, i (i)}<span class="opt"><ItemIcon id={id} size={30} /><span>{itemName(id)}</span></span>{/each}
+    </div>
+  {/if}
+  {#if build.note.trim()}<p class="note">{build.note}</p>{/if}
+</section>
 
 <style>
   .card {
@@ -131,31 +115,5 @@
   .dim {
     color: var(--text-3);
     font-size: 12px;
-  }
-  .line {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .lbl {
-    margin-right: 6px;
-    font: 700 11.5px var(--font-score);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--you);
-  }
-  .arrow {
-    color: var(--text-3);
-    font-size: 12px;
-  }
-  .sep {
-    width: 1px;
-    height: 18px;
-    margin: 0 6px;
-    background: var(--seam-strong);
-  }
-  .alt {
-    opacity: 0.75;
   }
 </style>

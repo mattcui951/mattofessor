@@ -44,6 +44,12 @@ pub struct Item {
     /// (`<stats>`, `<passive>`...).
     #[serde(default)]
     pub desc: String,
+    /// Attack damage and ability power it gives (Data Dragon's flat stats): whether a build is
+    /// physical or magic.
+    #[serde(default)]
+    pub ad: f64,
+    #[serde(default)]
+    pub ap: f64,
 }
 
 /// The shop's item roles: bits of the game data's `mItemAttributes`.
@@ -231,7 +237,9 @@ fn parse(version: &str, locale: &str, champs: &Value, items: &Value, spells: &Va
                 a.iter().filter_map(Value::as_str).all(|i| m.get(i).and_then(|x| x.pointer("/gold/purchasable")).and_then(Value::as_bool) != Some(true))
             });
             let aram_legendary = aram && upgrades_only && gold >= 2200 && !consumable && !boots;
-            item_map.insert(id, Item { name: s(it, "name"), gold, boots, legendary, aram, aram_legendary, classes: Vec::new(), desc: s(it, "description") });
+            let stat = |k: &str| it.pointer(&format!("/stats/{k}")).and_then(Value::as_f64).unwrap_or(0.0);
+            let (ad, ap) = (stat("FlatPhysicalDamageMod"), stat("FlatMagicDamageMod"));
+            item_map.insert(id, Item { name: s(it, "name"), gold, boots, legendary, aram, aram_legendary, classes: Vec::new(), desc: s(it, "description"), ad, ap });
         }
     }
     let mut spell_map = BTreeMap::new();
@@ -309,7 +317,7 @@ pub async fn get(lang: &str) -> Result<Arc<StaticData>> {
         return Ok(d);
     }
     let dir = crate::paths::config_dir().join("dd");
-    let file = dir.join(format!("{version}-{locale}-7.json"));
+    let file = dir.join(format!("{version}-{locale}-8.json"));
     let data = match std::fs::read_to_string(&file).ok().and_then(|t| serde_json::from_str::<StaticData>(&t).ok()) {
         Some(d) => d,
         None => {
@@ -366,7 +374,7 @@ mod tests {
     #[test]
     fn classifies_items() {
         let items = json!({"data": {
-            "3071": {"name": "Black Cleaver", "gold": {"total": 3000, "purchasable": true}, "maps": {"11": true}, "tags": ["Damage"]},
+            "3071": {"name": "Black Cleaver", "gold": {"total": 3000, "purchasable": true}, "maps": {"11": true}, "tags": ["Damage"], "stats": {"FlatHPPoolMod": 400, "FlatPhysicalDamageMod": 45}},
             "3047": {"name": "Plated Steelcaps", "gold": {"total": 1200, "purchasable": true}, "maps": {"11": true}, "tags": ["Boots"], "into": ["3174"]},
             "1001": {"name": "Boots", "gold": {"total": 300, "purchasable": true}, "maps": {"11": true}, "tags": ["Boots"], "into": ["3047"]},
             "3044": {"name": "Phage", "gold": {"total": 1100, "purchasable": true}, "maps": {"11": true}, "into": ["3071"]},
@@ -385,6 +393,8 @@ mod tests {
         assert_eq!(zh.champions[&81].alias, "探险家");
         let d = parse("1", "en_US", &json!({}), &items, &json!({}), &json!([]));
         assert!(d.items[&3071].legendary);
+        assert_eq!((d.items[&3071].ad, d.items[&3071].ap), (45.0, 0.0), "its damage stats");
+        assert_eq!((d.items[&3044].ad, d.items[&3044].ap), (0.0, 0.0), "no stats given");
         assert!(d.items[&3047].boots && !d.items[&3047].legendary);
         assert!(!d.items[&1001].boots);
         assert!(!d.items[&3044].legendary);
