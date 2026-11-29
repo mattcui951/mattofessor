@@ -1,7 +1,7 @@
 # Status
 
-Updated: 2026-11-21
-Version: 1.0.29
+Updated: 2026-11-28
+Version: 1.0.31
 
 ## In progress
 
@@ -128,6 +128,7 @@ Version: 1.0.29
 
 ## Recently done
 
+- Shipped in 1.0.31 (2026-11-28), the four entries below.
 - In-game panel (2026-11-28): the zoom now also fits the game's height, so at the largest size on
   a 3440x1440 (125%) screen all five players per team show instead of four with the fifth
   scrolled off. Hextech ARAM: the item build sits beside the augment columns as labelled rows
@@ -148,7 +149,9 @@ Version: 1.0.29
 - Build editor (2026-11-28): a new hand-written build starts from what the Builds page shows
   (starters with the blade rule, boots then core items as the order, the next four as
   situational). The item list has the shop's class tabs (an item under each of its classes, else
-  Other), opening on the champion's own class. Empty lists no longer stretch each row about 150 px
+  Other), opening on the champion's own class. Quick notes under the note (core damage items
+  from the order, anti-mage Kaenic Rookern, anti-physical Randuin's Omen) add a line in the app's
+  language, once each. Empty lists no longer stretch each row about 150 px
   (the editor's `.empty` text picked up the app-wide empty state style). Settings now load from a
   file with a byte order mark instead of silently resetting. Seen in the dev app (browser
   preview); nothing saved or published from it.
