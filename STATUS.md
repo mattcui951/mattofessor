@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2026-11-29
-Version: 1.0.34
+Version: 1.0.35
 
 ## In progress
 
@@ -128,6 +128,17 @@ Version: 1.0.34
 
 ## Recently done
 
+- Build templates (2026-11-29, shipped in 1.0.35): a set can be saved as a template ("坦克通用",
+  any number, `templates` in content.json) and added to a champion by Link (the set follows it,
+  marked with a link icon) or Copy (the champion's own). A template change (save under its title,
+  or "更新模板" on a changed linked set) rewrites every linked set; a linked set edited for its
+  champion becomes that champion's own when saved (content.rs `check_links`; the editor says so
+  and offers revert or update). "选英雄" ticks the champions using a template in one go (class
+  tabs, search, tick all shown), adding or removing the linked set. Deleting a template keeps its
+  sets as their champions' own. The editor no longer resets its edits when the content changes
+  while it is open. The dev bridge takes `edit_content` (and decodes `+` as a space), and the
+  Builds page's written count no longer divides by the search's matches. Checked end to end in
+  the dev app with publishing pointed at a branch that does not exist; nothing was published.
 - Build editor item picker like the game's shop (2026-11-29, shipped in 1.0.34): a column of the
   game's own stat icons (`public/stats/`, CommunityDragon's statsicon set; hover names the stat
   and the items it leaves, a click filters, several combine), a Boots tab (chosen by itself when

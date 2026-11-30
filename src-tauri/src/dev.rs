@@ -37,7 +37,8 @@ pub fn start(core: Arc<Core>) {
 fn query(q: &str) -> HashMap<String, String> {
     q.split('&')
         .filter_map(|kv| kv.split_once('='))
-        .map(|(k, v)| (k.to_string(), urlencoding::decode(v).map(|s| s.into_owned()).unwrap_or_default()))
+        // Form encoding: a space is a plus.
+        .map(|(k, v)| (k.to_string(), urlencoding::decode(&v.replace('+', " ")).map(|s| s.into_owned()).unwrap_or_default()))
         .collect()
 }
 
@@ -98,6 +99,14 @@ async fn route(core: &Core, path: &str, p: &HashMap<String, String>) -> Result<V
             .map_err(e),
         "/set_riot_key" => crate::riot::set_key(&arg("key"), core.region().as_deref()).await.map(|v| json!(v)).map_err(e),
         "/check_update" => Ok(json!(crate::update::check(core).await)),
+        // An admin edit (JSON in `edit`), as `commands::edit_content` takes it.
+        "/edit_content" => {
+            if !core.settings().admin {
+                return Err("Admin mode is off".into());
+            }
+            let edit: crate::content::Edit = serde_json::from_str(&arg("edit")).map_err(|x| x.to_string())?;
+            crate::content::edit(edit).map(|c| json!(c)).map_err(e)
+        }
         "/toggle_overlay" => {
             core.toggle_overlay();
             Ok(Value::Null)

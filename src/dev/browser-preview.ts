@@ -79,6 +79,8 @@ mockIPC(
         return call(cmd, { championId: a.championId, role: a.role, mode: a.mode, runes: a.runes, items: a.items });
       case 'check_update':
         return call(cmd);
+      case 'edit_content':
+        return call(cmd, { edit: JSON.stringify(a.edit) });
       case 'set_riot_key':
         return call(cmd, { key: a.key });
       case 'fit_overlay':

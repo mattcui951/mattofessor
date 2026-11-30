@@ -61,6 +61,9 @@ pub struct BuildSet {
     /// Swaps for some games.
     pub situational: Vec<i32>,
     pub note: String,
+    /// The template it follows (its id), changing with it. Empty: the champion's own.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub template: String,
 }
 
 impl BuildSet {
@@ -77,6 +80,17 @@ impl BuildSet {
     fn is_empty(&self) -> bool {
         self.starters.is_empty() && self.boots.is_empty() && self.items.is_empty()
     }
+
+    /// The same name, items and note, whatever template either follows.
+    fn same(&self, other: &BuildSet) -> bool {
+        let plain = |s: &BuildSet| {
+            let mut s = s.clone();
+            s.template.clear();
+            s.retain(&|_| true);
+            s
+        };
+        plain(self) == plain(other)
+    }
 }
 
 impl MayhemBuild {
@@ -87,6 +101,19 @@ impl MayhemBuild {
         }
         for set in &mut self.sets {
             set.retain(&keep);
+        }
+    }
+
+    /// A build written before sets gets one made from its lists, so a set can join it.
+    fn own_sets(&mut self) {
+        if self.sets.is_empty() && !(self.starters.is_empty() && self.order.is_empty()) {
+            self.sets.push(BuildSet {
+                starters: self.starters.clone(),
+                items: self.order.iter().map(|id| vec![*id]).collect(),
+                situational: self.situational.clone(),
+                note: self.note.clone(),
+                ..Default::default()
+            });
         }
     }
 
@@ -107,6 +134,20 @@ impl MayhemBuild {
     }
 }
 
+/// A build set saved under a title ("坦克通用") for many champions. Their sets that follow it
+/// (`BuildSet::template`) change with it; one edited for its champion becomes that champion's own.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Template {
+    pub id: String,
+    pub title: String,
+    pub set: BuildSet,
+}
+
+fn today() -> String {
+    chrono::Local::now().format("%Y-%m-%d").to_string()
+}
+
 /// Tier ("S" to "D") to ids, best first.
 pub type Tiers = BTreeMap<String, Vec<i32>>;
 
@@ -124,6 +165,9 @@ pub struct Content {
     /// What apps before 1.0.13 read: class to tiers for all players. Passed on unchanged.
     #[serde(rename = "championTiers", skip_serializing_if = "serde_json::Value::is_null")]
     pub old_champion_tiers: serde_json::Value,
+    /// The admin's build templates, in the order saved.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub templates: Vec<Template>,
     /// Fields a newer app version added: passed on as they are, so an older copy publishing an
     /// edit never drops them (1.0.12 dropped the per-bracket champion tiers that way).
     #[serde(flatten)]
@@ -138,6 +182,14 @@ pub enum Edit {
     Build { champion_id: i32, build: Option<MayhemBuild> },
     ItemTiers { tiers: Tiers },
     ChampionTiers { bracket: String, class: String, tiers: Tiers },
+    /// Saves a template: `id` is the one to change (every set following it changes too), empty
+    /// for a new one (or the one of that title).
+    SaveTemplate { id: String, title: String, set: BuildSet },
+    /// Removes a template; the sets that followed it stay, as their champions' own.
+    DeleteTemplate { id: String },
+    /// Gives exactly these champions a set following the template: adds it where missing and
+    /// removes it from the others (a build left with nothing goes).
+    LinkTemplate { id: String, champions: Vec<i32> },
 }
 
 /// Keeps known tiers only, each id once (the first place wins), and drops empty tiers.
@@ -153,6 +205,40 @@ fn clean(tiers: Tiers) -> Tiers {
 }
 
 impl Content {
+    /// The template's set, following it.
+    fn template_set(&self, id: &str) -> Option<BuildSet> {
+        let t = self.templates.iter().find(|t| t.id == id)?;
+        Some(BuildSet { template: id.into(), ..t.set.clone() })
+    }
+
+    /// A set that no longer matches its template (edited for this champion) becomes the
+    /// champion's own; so does one whose template is gone.
+    fn check_links(&self, b: &mut MayhemBuild) {
+        for s in &mut b.sets {
+            if !s.template.is_empty() && !self.templates.iter().any(|t| t.id == s.template && t.set.same(s)) {
+                s.template.clear();
+            }
+        }
+    }
+
+    /// Puts the template's set in every set following it.
+    fn sync(&mut self, id: &str) {
+        let Some(set) = self.template_set(id) else { return };
+        for b in self.builds.values_mut() {
+            let mut changed = false;
+            for s in b.sets.iter_mut().filter(|s| s.template == id) {
+                if *s != set {
+                    *s = set.clone();
+                    changed = true;
+                }
+            }
+            if changed {
+                b.tidy();
+                b.updated = today();
+            }
+        }
+    }
+
     fn apply(&mut self, edit: Edit) -> Result<()> {
         match edit {
             Edit::Build { champion_id, build } => match build
@@ -163,7 +249,8 @@ impl Content {
                 .filter(|b| !(b.starters.is_empty() && b.order.is_empty()))
             {
                 Some(mut b) => {
-                    b.updated = chrono::Local::now().format("%Y-%m-%d").to_string();
+                    self.check_links(&mut b);
+                    b.updated = today();
                     self.builds.insert(champion_id, b);
                 }
                 None => {
@@ -171,6 +258,70 @@ impl Content {
                 }
             },
             Edit::ItemTiers { tiers } => self.item_tiers = clean(tiers),
+            Edit::SaveTemplate { id, title, mut set } => {
+                let title = title.trim().to_string();
+                if title.is_empty() {
+                    bail!("a template needs a title");
+                }
+                set.template.clear();
+                set.retain(&|_| true);
+                if set.is_empty() {
+                    bail!("a template needs items");
+                }
+                let at = if id.is_empty() {
+                    self.templates.iter().position(|t| t.title == title)
+                } else {
+                    Some(self.templates.iter().position(|t| t.id == id).ok_or_else(|| anyhow!("unknown template {id}"))?)
+                };
+                if self.templates.iter().enumerate().any(|(i, t)| t.title == title && Some(i) != at) {
+                    bail!("a template named {title} exists");
+                }
+                let id = match at {
+                    Some(i) => {
+                        let t = &mut self.templates[i];
+                        t.title = title;
+                        t.set = set;
+                        t.id.clone()
+                    }
+                    None => {
+                        let base = chrono::Utc::now().timestamp_millis();
+                        let id = (0..).map(|n| format!("t{:x}", base + n)).find(|id| !self.templates.iter().any(|t| &t.id == id)).unwrap_or_default();
+                        self.templates.push(Template { id: id.clone(), title, set });
+                        id
+                    }
+                };
+                self.sync(&id);
+            }
+            Edit::DeleteTemplate { id } => {
+                self.templates.retain(|t| t.id != id);
+                for s in self.builds.values_mut().flat_map(|b| &mut b.sets) {
+                    if s.template == id {
+                        s.template.clear();
+                    }
+                }
+            }
+            Edit::LinkTemplate { id, champions } => {
+                let Some(set) = self.template_set(&id) else { bail!("unknown template {id}") };
+                let all: std::collections::BTreeSet<i32> = self.builds.keys().chain(&champions).copied().collect();
+                for champion in all {
+                    let want = champions.contains(&champion);
+                    let b = self.builds.entry(champion).or_default();
+                    let has = b.sets.iter().any(|s| s.template == id);
+                    if want && !has {
+                        b.own_sets();
+                        b.sets.push(set.clone());
+                    } else if !want && has {
+                        b.sets.retain(|s| s.template != id);
+                    } else {
+                        continue;
+                    }
+                    b.tidy();
+                    b.updated = today();
+                    if b.sets.is_empty() {
+                        self.builds.remove(&champion);
+                    }
+                }
+            }
             Edit::ChampionTiers { bracket, class, tiers } => {
                 if !BRACKETS.contains(&bracket.as_str()) {
                     bail!("unknown bracket {bracket}");
@@ -589,6 +740,7 @@ mod tests {
             items,
             situational: vec![3026],
             note: name.into(),
+            ..Default::default()
         };
         let b = MayhemBuild {
             sets: vec![
@@ -613,6 +765,59 @@ mod tests {
         assert!(c.builds.is_empty(), "a build with nothing in it is removed");
         let old: MayhemBuild = serde_json::from_str(r#"{"order": [3031]}"#).unwrap();
         assert!(old.sets.is_empty() && !serde_json::to_string(&old).unwrap().contains("sets"));
+    }
+
+    #[test]
+    fn templates_follow_their_champions() {
+        let mut c = Content::default();
+        let tank = |ids: &[i32]| BuildSet { name: "@tank".into(), boots: vec![3047], items: ids.iter().map(|id| vec![*id]).collect(), ..Default::default() };
+        let save = |c: &mut Content, id: &str, title: &str, s: BuildSet| c.apply(Edit::SaveTemplate { id: id.into(), title: title.into(), set: s });
+        save(&mut c, "", " 坦克通用 ", tank(&[3143, 3075])).unwrap();
+        let id = c.templates[0].id.clone();
+        assert_eq!(c.templates[0].title, "坦克通用");
+        assert!(save(&mut c, "", "空", BuildSet::default()).is_err(), "a template needs items");
+
+        // A champion with its own build gets the template as one more set; one without gets a build.
+        let own = BuildSet { name: "mine".into(), items: vec![vec![3068]], ..Default::default() };
+        c.apply(Edit::Build { champion_id: 1, build: Some(MayhemBuild { sets: vec![own], ..Default::default() }) }).unwrap();
+        c.apply(Edit::LinkTemplate { id: id.clone(), champions: vec![1, 2, 3] }).unwrap();
+        assert_eq!(c.builds[&1].sets.len(), 2);
+        assert_eq!(c.builds[&2].order, [3047, 3143, 3075], "the flat lists are filled");
+
+        // Changing the template changes every set that follows it.
+        save(&mut c, &id, "坦克通用", tank(&[3143, 3065])).unwrap();
+        for champion in [1, 2, 3] {
+            let s = c.builds[&champion].sets.iter().find(|s| s.template == id).unwrap();
+            assert_eq!(s.items, [vec![3143], vec![3065]]);
+        }
+        assert_eq!(c.builds[&2].order, [3047, 3143, 3065]);
+
+        // Saved unchanged, a set stays linked; edited for its champion, it becomes its own.
+        let mut b = c.builds[&2].clone();
+        c.apply(Edit::Build { champion_id: 2, build: Some(b.clone()) }).unwrap();
+        assert_eq!(c.builds[&2].sets[0].template, id);
+        b.sets[0].items.push(vec![3068]);
+        c.apply(Edit::Build { champion_id: 2, build: Some(b) }).unwrap();
+        assert_eq!(c.builds[&2].sets[0].template, "");
+        save(&mut c, &id, "坦克通用", tank(&[3075])).unwrap();
+        assert_eq!(c.builds[&2].sets[0].items.len(), 3, "its own set no longer changes");
+
+        // Unlinking removes the template's set, and a build left with nothing.
+        c.apply(Edit::LinkTemplate { id: id.clone(), champions: vec![1] }).unwrap();
+        assert!(!c.builds.contains_key(&3));
+        assert!(c.builds.contains_key(&2), "champion 2's set is its own now");
+        assert_eq!(c.builds[&1].sets.len(), 2);
+
+        // A second template cannot take a used title; removing one leaves its sets as own.
+        assert!(save(&mut c, "", "爆穿通用", tank(&[3142])).is_ok());
+        let other = c.templates[1].id.clone();
+        assert!(save(&mut c, &other, "坦克通用", tank(&[3142])).is_err());
+        c.apply(Edit::DeleteTemplate { id: id.clone() }).unwrap();
+        assert_eq!(c.templates.len(), 1);
+        assert!(c.builds[&1].sets.iter().all(|s| s.template.is_empty()) && c.builds[&1].sets.len() == 2);
+
+        let e: Edit = serde_json::from_str(r#"{"kind": "linkTemplate", "id": "t1", "champions": [1]}"#).unwrap();
+        assert!(matches!(e, Edit::LinkTemplate { champions, .. } if champions == [1]));
     }
 
     #[test]

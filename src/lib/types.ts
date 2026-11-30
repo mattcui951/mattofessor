@@ -177,7 +177,8 @@ export type ItemClass = 'Fighter' | 'Assassin' | 'Mage' | 'Tank' | 'Support' | '
 /** A champion's hand-written builds: `sets` (1.0.33 on), the flat lists being the first one for older apps. */
 export type MayhemBuild = { starters: number[]; order: number[]; situational: number[]; note: string; updated: string; sets?: BuildSet[] };
 /** One build: `name` is a style ("@crit", see src/lib/buildSets.ts) or free text; each of `items` is a step's choices, best first. */
-export type BuildSet = { name: string; starters: number[]; boots: number[]; items: number[][]; situational: number[]; note: string };
+/** `template`: the template it follows (src/lib/templates.ts), changing with it. */
+export type BuildSet = { name: string; starters: number[]; boots: number[]; items: number[][]; situational: number[]; note: string; template?: string };
 export type Tier = 'S' | 'A' | 'B' | 'C' | 'D';
 /** Tier to ids, best first. */
 export type Tiers = Partial<Record<Tier, number[]>>;
@@ -190,11 +191,17 @@ export type Content = {
   builds: Record<string, MayhemBuild>;
   itemTiers: Tiers;
   championTiersByBracket: Partial<Record<TierBracket, Partial<Record<ChampClass, Tiers>>>>;
+  /** The admin's build templates ("坦克通用"), to start other champions' builds from. */
+  templates?: BuildTemplate[];
 };
+export type BuildTemplate = { id: string; title: string; set: BuildSet };
 export type ContentEdit =
   | { kind: 'build'; championId: number; build: MayhemBuild | null }
   | { kind: 'itemTiers'; tiers: Tiers }
-  | { kind: 'championTiers'; bracket: TierBracket; class: ChampClass; tiers: Tiers };
+  | { kind: 'championTiers'; bracket: TierBracket; class: ChampClass; tiers: Tiers }
+  | { kind: 'saveTemplate'; id: string; title: string; set: BuildSet }
+  | { kind: 'deleteTemplate'; id: string }
+  | { kind: 'linkTemplate'; id: string; champions: number[] };
 /** `canEdit`: this copy is the admin's (its GitHub CLI account can push to the repository). */
 export type ContentStatus = { publish: 'done' | 'waiting' | 'publishing' | 'failed'; error: string; canEdit: boolean };
 export type Spell = { key: string; name: string; cooldown: number };

@@ -5,20 +5,25 @@
    * choices, best first) and situational items. Items come from a list like the game's shop
    * (boots apart, the shop's classes, stat filters, a search that knows nicknames, pinyin and
    * stat names), by click or drag. A new build starts from `seed` (what the Builds page shows).
+   * A set can be saved as a template ("坦克通用") and a template added to other champions, as a
+   * set that follows it (changing when it does) or as their own copy (src/lib/templates.ts).
    */
   import Icon from './Icon.svelte';
   import Img from './Img.svelte';
+  import Popover from './Popover.svelte';
   import Segmented from './Segmented.svelte';
+  import TemplateChampions from './TemplateChampions.svelte';
   import { untrack } from 'svelte';
   import { tip } from '../lib/hover.svelte';
   import { itemTip } from '../lib/tips.svelte';
   import { hasStat, isBootsItem, rank, STATS, terms, type StatKey } from '../lib/itemFilter';
   import { champ, dd, ITEM_CLASSES, itemIcon, itemName } from '../lib/dd.svelte';
   import { t } from '../lib/i18n.svelte';
-  import { editContent } from '../lib/content.svelte';
+  import { content, editContent } from '../lib/content.svelte';
   import { errorText, toast } from '../lib/state.svelte';
   import { coreLine, emptySet, setName, setsOf, STEPS, STYLES } from '../lib/buildSets';
-  import type { BuildSet, Item, ItemClass, MayhemBuild } from '../lib/types';
+  import { followSet, linkedChampions, preview, sameSet } from '../lib/templates';
+  import type { BuildSet, BuildTemplate, Item, ItemClass, MayhemBuild } from '../lib/types';
 
   let {
     championId,
@@ -38,11 +43,22 @@
   // Editable copies; the saved build changes only on Save.
   let sets = $state<BuildSet[]>([emptySet()]);
   let cur = $state(0);
+  // Filled when a champion opens, not again when the content changes (a template saved meanwhile
+  // would drop the edits).
   $effect(() => {
     championId;
-    const from = build ? setsOf($state.snapshot(build) as MayhemBuild, isBoots) : seed ? [$state.snapshot(seed) as BuildSet] : [emptySet()];
-    sets = from.map((s) => padded(structuredClone(s)));
-    cur = 0;
+    untrack(() => {
+      const from = build ? setsOf($state.snapshot(build) as MayhemBuild, isBoots) : seed ? [$state.snapshot(seed) as BuildSet] : [emptySet()];
+      sets = from.map((s) => padded(structuredClone(s)));
+      cur = 0;
+    });
+  });
+  // A suggestion that arrives after opening fills a new build nothing was put in yet.
+  $effect(() => {
+    const s = seed;
+    untrack(() => {
+      if (s && !build && sets.length === 1 && isEmpty(sets[0]) && !sets[0].name) sets = [padded(structuredClone($state.snapshot(s) as BuildSet))];
+    });
   });
   const set = $derived(sets[Math.min(cur, sets.length - 1)]);
   const untitled = $derived(t('mayhem.untitled'));
@@ -172,7 +188,7 @@
     target = 'i0';
   }
   function copySet() {
-    sets.push({ ...structuredClone($state.snapshot(set) as BuildSet), name: '' });
+    sets.push({ ...structuredClone($state.snapshot(set) as BuildSet), name: '', template: '' });
     cur = sets.length - 1;
   }
   function firstSet() {
@@ -186,6 +202,112 @@
     cur = Math.max(0, cur - 1);
   }
   const custom = $derived(set.name.startsWith('@') ? '' : set.name);
+  const isEmpty = (s: BuildSet) => !s.starters.length && !s.boots.length && !s.items.some((x) => x.length);
+
+  // Templates: saved, changed and given to champions at once (published like a build), added to
+  // this build as a set that follows one or as a copy.
+  const templates = $derived(content.data.templates ?? []);
+  const tplOf = (s: BuildSet) => (s.template ? templates.find((x) => x.id === s.template) : undefined);
+  const tpl = $derived(tplOf(set));
+  const tplEdited = $derived(Boolean(tpl && !sameSet(set, tpl.set)));
+  const usedBy = (id: string) => linkedChampions(content.data, id).length;
+  /** The champions a template change reaches: the ones following it, and this one. */
+  const reach = (id: string) => new Set([...linkedChampions(content.data, id), championId]).size;
+  const snap = (tp: BuildTemplate) => $state.snapshot(tp) as BuildTemplate;
+  let saveOpen = $state(false);
+  let useOpen = $state(false);
+  let title = $state('');
+  let tplQuery = $state('');
+  let removing = $state<string | null>(null);
+  let managing = $state<BuildTemplate | null>(null);
+  let tplBusy = $state(false);
+  const titled = $derived(templates.find((x) => x.title === title.trim()));
+  const listed = $derived(tplQuery.trim() ? templates.filter((x) => x.title.toLowerCase().includes(tplQuery.trim().toLowerCase())) : templates);
+  $effect(() => {
+    if (saveOpen) title = untrack(() => tpl?.title ?? (set.name ? setName(set.name, t, '') : ''));
+  });
+  $effect(() => {
+    if (!useOpen) {
+      removing = null;
+      tplQuery = '';
+    }
+  });
+
+  /** Saves the set as a template: a new one, or `id`'s (changing every set that follows it). The set then follows it. */
+  async function saveTemplate(id: string, name: string): Promise<boolean> {
+    if (!name || isEmpty(set)) return false;
+    tplBusy = true;
+    try {
+      await editContent({ kind: 'saveTemplate', id, title: name, set: { ...($state.snapshot(set) as BuildSet), template: '' } });
+      const saved = (content.data.templates ?? []).find((x) => x.title === name);
+      if (saved) set.template = saved.id;
+      toast(t('mayhem.templateSaved', name), 'good');
+      return true;
+    } catch (e) {
+      toast(errorText(e), 'error');
+      return false;
+    } finally {
+      tplBusy = false;
+    }
+  }
+  async function saveAs(close: () => void) {
+    if (await saveTemplate(titled?.id ?? '', title.trim())) close();
+  }
+  /** This set's changes go into its template, and so to every champion following it. */
+  function updateTemplate() {
+    if (tpl) saveTemplate(tpl.id, tpl.title);
+  }
+  /** Back to the template's set. */
+  function revert() {
+    if (tpl) sets[cur] = padded(followSet(snap(tpl)));
+  }
+
+  /**
+   * Adds a template, following it (`link`) or as this champion's own copy: into the set on
+   * show when it is empty, else as one more set.
+   */
+  function useTemplate(tp: BuildTemplate, link: boolean, close: () => void) {
+    const have = sets.findIndex((x) => x.template === tp.id);
+    close();
+    if (link && have >= 0) {
+      cur = have;
+      toast(t('mayhem.tplAlready', tp.title));
+      return;
+    }
+    const copy = followSet(snap(tp));
+    const s = padded(link ? copy : { ...copy, template: '' });
+    if (isEmpty(set)) sets[cur] = s;
+    else {
+      sets.push(s);
+      cur = sets.length - 1;
+    }
+    target = 'i0';
+    toast(t(link ? 'mayhem.tplLinked' : 'mayhem.tplCopied', tp.title), 'good');
+  }
+  /** The first click asks, the second removes; the sets that followed it stay as their own. */
+  async function removeTemplate(tp: BuildTemplate) {
+    if (removing !== tp.id) {
+      removing = tp.id;
+      return;
+    }
+    removing = null;
+    try {
+      await editContent({ kind: 'deleteTemplate', id: tp.id });
+      for (const x of sets) if (x.template === tp.id) x.template = '';
+    } catch (e) {
+      toast(errorText(e), 'error');
+    }
+  }
+  /** After champions were given or taken a template: this champion's sets do the same. */
+  function linked(tp: BuildTemplate, added: number[], removed: number[]) {
+    managing = null;
+    if (added.includes(championId) && !sets.some((x) => x.template === tp.id)) sets.push(padded(followSet(snap(tp))));
+    if (removed.includes(championId)) {
+      sets = sets.filter((x) => x.template !== tp.id);
+      if (!sets.length) sets = [emptySet()];
+      cur = Math.min(cur, sets.length - 1);
+    }
+  }
 
   // Drag and drop with pointer events (the webview's own HTML drag is taken by the window's
   // file drop on Windows): an item from the list goes into any row at the pointer, a chip moves
@@ -314,12 +436,65 @@
   <div class="sets" role="tablist" aria-label={t('mayhem.sets')}>
     {#each sets as s, i (i)}
       <button class="set" class:on={i === cur} role="tab" aria-selected={i === cur} onclick={() => (cur = i)}>
-        {#if i === 0}<span class="star" title={t('mayhem.firstSet')}>★</span>{/if}{setName(s.name, t, untitled)}
+        {#if i === 0}<span class="star" title={t('mayhem.firstSet')}>★</span>{/if}{setName(s.name, t, untitled)}{#if tplOf(s)}<span class="linked" title={t('mayhem.tplFollows', tplOf(s)!.title)}><Icon name="link" size={12} /></span>{/if}
       </button>
     {/each}
     <button class="set add" onclick={addSet}>+ {t('mayhem.newSet')}</button>
     <span class="grow"></span>
     {#if cur > 0}<button class="btn sm ghost" onclick={firstSet}>★ {t('mayhem.makeFirst')}</button>{/if}
+    <Popover bind:open={useOpen} width={440}>
+      {#snippet anchor(toggle)}
+        <button class="btn sm ghost" aria-expanded={useOpen} onclick={toggle}>{t('mayhem.useTemplate')}</button>
+      {/snippet}
+      {#snippet children(close)}
+        <div class="tpl">
+          <p class="dim">{t('mayhem.useTemplateHint')}</p>
+          {#if templates.length > 6}
+            <input class="field" bind:value={tplQuery} placeholder={t('mayhem.tplFilter')} spellcheck="false" autocomplete="off" />
+          {/if}
+          {#each listed as tp (tp.id)}
+            <div class="tpl-row">
+              <div class="tpl-info">
+                <span class="tpl-name">{tp.title} <span class="dim n">{t('mayhem.tplUsedBy', usedBy(tp.id))}</span></span>
+                <span class="tpl-items">
+                  {#each preview(tp.set).slice(0, 7) as id, i (i)}<Img src={itemIcon(id)} size={22} title={itemName(id)} />{/each}
+                </span>
+              </div>
+              <div class="tpl-acts">
+                <button class="btn sm primary" title={t('mayhem.tplLinkHint')} onclick={() => useTemplate(tp, true, close)}>{t('mayhem.tplLink')}</button>
+                <button class="btn sm ghost" title={t('mayhem.tplCopyHint')} onclick={() => useTemplate(tp, false, close)}>{t('mayhem.tplCopy')}</button>
+                <button class="btn sm ghost" title={t('mayhem.tplChampsTitle', tp.title)} onclick={() => (close(), (managing = tp))}>{t('mayhem.tplChamps')}</button>
+                <button class="tpl-del" class:ask={removing === tp.id} aria-label={t('mayhem.templateDelete')} title={t('mayhem.templateDelete')} onclick={() => removeTemplate(tp)}
+                  >{removing === tp.id ? t('mayhem.templateConfirm') : '×'}</button
+                >
+              </div>
+            </div>
+          {:else}
+            <p class="none">{templates.length ? t('mayhem.noItems') : t('mayhem.noTemplates')}</p>
+          {/each}
+        </div>
+      {/snippet}
+    </Popover>
+    <Popover bind:open={saveOpen} width={320}>
+      {#snippet anchor(toggle)}
+        <button class="btn sm ghost" aria-expanded={saveOpen} disabled={isEmpty(set)} onclick={toggle}>{t('mayhem.saveTemplate')}</button>
+      {/snippet}
+      {#snippet children(close)}
+        <form class="tpl" onsubmit={(e) => (e.preventDefault(), saveAs(close))}>
+          <p class="dim">{t('mayhem.saveTemplateHint')}</p>
+          <!-- svelte-ignore a11y_autofocus -->
+          <input class="field" bind:value={title} placeholder={t('mayhem.templateTitle')} spellcheck="false" autocomplete="off" autofocus />
+          {#if templates.length}
+            <div class="tpl-titles">
+              {#each templates as tp (tp.id)}
+                <button type="button" class="style" class:on={tp.title === title.trim()} onclick={() => (title = tp.title)}>{tp.title}</button>
+              {/each}
+            </div>
+          {/if}
+          <button class="btn sm primary" disabled={!title.trim() || tplBusy}>{titled ? t('mayhem.templateReplace', reach(titled.id)) : t('mayhem.templateSave')}</button>
+        </form>
+      {/snippet}
+    </Popover>
     <button class="btn sm ghost" onclick={copySet}>{t('mayhem.copySet')}</button>
     {#if sets.length > 1}<button class="btn sm ghost danger" onclick={deleteSet}>{t('mayhem.deleteSet')}</button>{/if}
   </div>
@@ -330,6 +505,24 @@
     {/each}
     <input class="field own" value={custom} placeholder={t('mayhem.customName')} oninput={(e) => (set.name = e.currentTarget.value)} spellcheck="false" />
   </div>
+
+  {#if tpl}
+    <div class="follow" class:edited={tplEdited}>
+      <Icon name="link" size={14} />
+      {#if tplEdited}
+        <span>{t('mayhem.tplEdited', tpl.title)}</span>
+        <span class="grow"></span>
+        <button class="btn sm ghost" disabled={tplBusy} onclick={revert}>{t('mayhem.tplRevert')}</button>
+        <button class="btn sm primary" disabled={tplBusy} onclick={updateTemplate}>{t('mayhem.tplUpdate', reach(tpl.id))}</button>
+      {:else}
+        <span>{t('mayhem.tplFollows', tpl.title)}</span>
+        <span class="dim">{t('mayhem.tplUsedBy', reach(tpl.id))}</span>
+        <span class="grow"></span>
+        <button class="btn sm ghost" onclick={() => (managing = tpl ?? null)}>{t('mayhem.tplChamps')}</button>
+        <button class="btn sm ghost" onclick={() => (set.template = '')}>{t('mayhem.tplDetach')}</button>
+      {/if}
+    </div>
+  {/if}
 
   <div class="rows">
     {#each rows as r (r.key)}
@@ -445,6 +638,11 @@
   </div>
 </section>
 
+{#if managing}
+  {@const tp = managing}
+  <TemplateChampions template={tp} onclose={(added, removed) => linked(tp, added, removed)} />
+{/if}
+
 {#if drag}
   <div class="carry" style:left="{drag.x}px" style:top="{drag.y}px" aria-hidden="true">
     <Img src={itemIcon(drag.id)} size={34} />
@@ -507,6 +705,115 @@
   .star {
     margin-right: 4px;
     color: var(--you);
+  }
+  /* Templates. */
+  .tpl {
+    display: grid;
+    gap: 8px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .tpl p {
+    margin: 0;
+    font-size: 12.5px;
+  }
+  .tpl .btn {
+    justify-self: end;
+  }
+  .tpl-titles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tpl-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 4px 6px 8px;
+    border-radius: var(--r-md);
+  }
+  .tpl-row:hover {
+    background: var(--panel-2);
+  }
+  .tpl-info {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+  }
+  .tpl-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .tpl-name .n {
+    margin-left: 4px;
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+  .tpl-items {
+    display: flex;
+    gap: 3px;
+  }
+  .tpl-acts {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tpl .tpl-acts .btn {
+    justify-self: auto;
+  }
+  .tpl-del {
+    flex: none;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: var(--r-sm);
+    font-size: 14px;
+    color: var(--text-3);
+  }
+  .tpl-del:hover {
+    color: var(--text);
+    background: var(--panel-3);
+  }
+  .tpl-del.ask {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--death);
+    background: color-mix(in oklab, var(--death) 14%, transparent);
+  }
+  .linked {
+    display: inline-flex;
+    margin-left: 5px;
+    vertical-align: -1px;
+    color: var(--you);
+  }
+  /* The template the set follows, or that it was changed from it. */
+  .follow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--r-md);
+    font-size: 12.5px;
+    color: var(--text-2);
+    background: color-mix(in oklab, var(--you) 8%, var(--panel-2));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--you) 30%, transparent);
+  }
+  .follow :global(svg) {
+    color: var(--you);
+  }
+  .follow.edited {
+    background: color-mix(in oklab, var(--warn) 9%, var(--panel-2));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--warn) 40%, transparent);
+  }
+  .follow.edited :global(svg) {
+    color: var(--warn);
+  }
+  .follow .grow {
+    flex: 1;
   }
   .naming {
     display: flex;

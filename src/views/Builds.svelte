@@ -51,7 +51,9 @@
   let hexPage = $state<ChampionPage | null>(null);
   const hexChamp = $derived(hexPage && hexPage.champion?.championId === selected ? hexPage : null);
   loadContent();
-  const written = $derived(Object.keys(content.data.builds).length);
+  // Of every champion, whatever the search or class shows.
+  const allChamps = $derived(Object.keys(dd.data?.champions ?? {}).length);
+  const written = $derived(Object.keys(content.data.builds).filter((id) => dd.data?.champions[id]).length);
   let error = $state<string | null>(null);
   let query = $state('');
   let importing = $state(false);
@@ -234,7 +236,7 @@
         {/each}
       </div>
     {/if}
-    {#if admin}<p class="written"><span>{t('mayhem.done', written, champs.length)}</span><PublishState /></p>{/if}
+    {#if admin}<p class="written"><span>{t('mayhem.done', written, allChamps)}</span><PublishState /></p>{/if}
     {#if recent.length > 1 && !query.trim()}
       <div class="recent" aria-label={t('builds.recent')}>
         <span class="rlabel">{t('builds.recent')}</span>
