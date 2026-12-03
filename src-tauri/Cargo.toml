@@ -1,6 +1,6 @@
 [package]
 name = "mattofessor"
-version = "1.0.35"
+version = "1.0.36"
 description = "Mattofessor - League of Legends player stats and in-game scouting"
 authors = ["Matt"]
 license = "MIT"
