@@ -5,6 +5,19 @@ Version: 1.0.35
 
 ## In progress
 
+- Card reader load (2026-12-02, not released): a friend's PC (i7-13700KF, RTX 4070 Ti SUPER, Win11,
+  Chinese client, ARAM Mayhem) had frame drops in teamfights that went away with Mattofessor and
+  Matt Game Recorder closed. Measured a read on a saved 3440 px sample (`examples/read_cost.rs`):
+  the copy ~15 ms, Windows OCR ~21 ms (en) / ~27 ms (zh) of CPU, single threaded on Windows' own
+  worker threads. A non-English game ran both languages on every read without cards, every
+  350 ms all game: ~19% of one core. Now, while no cards are shown, it reads every 700 ms
+  (`SEARCH_EVERY`) and tries English only every 4th read (`OTHER_LANG_EVERY`); with cards shown it
+  is as before. Estimated ~7% of a core on a Chinese game, ~5% on English. Tried and dropped:
+  Windows Graphics Capture of the game window instead of the GDI screen copy, no measurable FPS
+  difference in a stand-in game (GPU- or CPU-bound). Not verified: the mock game (needs the real
+  client running), a real Mayhem game (labels within a second of the cards opening), and whether
+  the friend's drops go with it (the recorder may be the larger part).
+
 - macOS support (2026-11-20, released in 1.0.27). The system code is split per system: `os/`
   (processes via libproc, other windows via the Quartz window list, the in-game windows as
   non-activating AppKit panels at pop-up-menu level on every space, screen captures via

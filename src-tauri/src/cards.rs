@@ -26,9 +26,17 @@ const TITLE_TO_TOP: f64 = 0.683;
 /// Height of the window with the win rates, and the gap below it, in card spacings.
 const STRIP: f64 = 0.2;
 const GAP: f64 = 0.012;
-/// How often the screen is read while a Hextech game runs (or twice the time a read takes, on a
-/// slow PC: the reader never takes more than about a third of one core).
+/// How often the screen is read while cards are shown (or twice the time a read takes, on a slow
+/// PC: the reader never takes more than about a third of one core).
 const EVERY: Duration = Duration::from_millis(350);
+/// How often the screen is read while no cards are on it, most of a Hextech game. A read costs
+/// 35-50 ms of CPU (the copy, then Windows OCR of the band per language): reading every
+/// `EVERY` all game took a fifth of a core from the game, and players saw frame drops in
+/// teamfights (2026-12-02). Cards still get their win rates within a second of opening.
+const SEARCH_EVERY: Duration = Duration::from_millis(700);
+/// While no cards are on screen, English is tried after the game's own language only every
+/// this many reads (on an English game there is one language to try anyway).
+const OTHER_LANG_EVERY: u32 = 4;
 /// A read that found new cards is confirmed this soon (`SETTLED`).
 const CONFIRM: Duration = Duration::from_millis(150);
 const IDLE: Duration = Duration::from_secs(2);
@@ -573,6 +581,8 @@ struct Reader {
     read_time: Duration,
     /// How long to wait before the next read.
     next: Duration,
+    /// Reads this game (for `OTHER_LANG_EVERY`).
+    reads: u32,
 }
 
 impl Reader {
@@ -590,6 +600,7 @@ impl Reader {
             seen_at: None,
             read_time: Duration::ZERO,
             next: EVERY,
+            reads: 0,
         }
     }
 }
@@ -759,6 +770,10 @@ async fn step(core: &Arc<Core>, r: &mut Reader) -> bool {
         }
     }
     let first = r.lang;
+    // Cards on screen (or just seen): every language every read, so a reroll is read at once.
+    let tracking = !r.last.is_empty() || OFFER.lock().is_some();
+    let other_lang = first != "en" && (tracking || r.reads.is_multiple_of(OTHER_LANG_EVERY));
+    r.reads += 1;
     let tell_black = !r.told_black;
     let read_started = std::time::Instant::now();
     let read = tauri::async_runtime::spawn_blocking(move || {
@@ -768,7 +783,7 @@ async fn step(core: &Arc<Core>, r: &mut Reader) -> bool {
             return Some(Err(()));
         }
         let mut langs = vec![first];
-        if first != "en" {
+        if other_lang {
             langs.push("en");
         }
         for lang in langs {
@@ -803,6 +818,9 @@ async fn step(core: &Arc<Core>, r: &mut Reader) -> bool {
         r.misses += 1;
         if r.misses >= MISSES_TO_HIDE {
             clear(core);
+        }
+        if OFFER.lock().is_none() {
+            r.next = SEARCH_EVERY;
         }
         return true;
     };
