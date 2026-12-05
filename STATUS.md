@@ -1,9 +1,31 @@
 # Status
 
-Updated: 2026-11-29
-Version: 1.0.35
+Updated: 2026-12-04
+Version: 1.0.37
 
 ## In progress
+
+- Card reader rework (2026-12-04, released in 1.0.37): in the 2026-12-03 games the reader often showed
+  2 of 3 cards, hid the win rates mid-pick, or showed nothing for a whole pick. Causes, from the
+  saved samples (`augment-captures/`, six games replayed by `cards::scan::replay_game`):
+  - HUD numbers at the band's left edge cut the titles' row in two ("屹立不倒" read as "屹立倒" +
+    "不"). `phrases()` now joins neighbouring words pair by pair.
+  - Windows' Chinese OCR drops short titles ("大力", "豪猪", "溢流") in a wide read, and alone it
+    reads each only at some sizes. While cards are known the reader now reads each title on its
+    own, smoothly enlarged in a black border (`TITLE_SIZES`, `TITLE_BORDER`), and keeps a card
+    whose title one read missed.
+  - A search reads only the middle of the window (one OCR tile, not two), gives a layout
+    (`Layout`: the titles' row, a place per card, the missed ones too), then title reads follow it
+    every 300 ms (about 30 ms of CPU). Searches come every 500 ms while a pick is owed at your
+    level (3, 7, 11, 15, minus offers closed), every 2 s otherwise (extra theme cards), 700 ms with
+    the level unknown. Hidden after 3 reads without cards (each a title read, then a search).
+  - Replayed result, frames with all 3 cards (old -> new): 29->52, 29->31, 36->42, 20->21,
+    30->43, 32->36. Every frame left with fewer is Mattofessor's own panel (skipped live), and
+    the old reader's 1-card matches (chat text, stat-forge shards) are gone.
+  - Not verified: a live Hextech game (pacing, hiding after a pick, the click watch), macOS
+    (Vision reads the larger title images in 1024 px tiles), other window sizes and HUD scales.
+  - The game's "new augment" notification cannot be listened to: the Live Client API has no
+    augment events. The level is used instead.
 
 - Card reader load (2026-12-02, not released): a friend's PC (i7-13700KF, RTX 4070 Ti SUPER, Win11,
   Chinese client, ARAM Mayhem) had frame drops in teamfights that went away with Mattofessor and

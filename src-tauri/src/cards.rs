@@ -1,10 +1,13 @@
 //! The augment card reader: during Hextech ARAM, finds the augment cards on screen and shows your
 //! champion's win rate with each one in a small click-through window above the cards.
 //!
-//! Every `EVERY` it captures the band of the game window where card titles sit, reads it with
-//! Windows' own OCR (the game's language first), joins the words that sit together into titles
-//! and matches each title to an augment name. Two or more titles on one row mean the cards are
-//! open. Nothing is saved and nothing leaves the PC.
+//! While no cards are known it searches: it captures the middle of the game window where card
+//! titles sit, reads it with the system's own OCR (the game's language first), joins the words
+//! that sit together into titles and matches each title to an augment name. Titles on one row
+//! give the layout: where each card's title is. While cards are open it reads only those titles,
+//! each enlarged on its own (a short title like "大力" is missed in a wide read), which is far
+//! cheaper and more reliable. How often it searches follows your level: a pick is owed at levels
+//! 3, 7, 11 and 15. Nothing is saved and nothing leaves the PC.
 
 use crate::aramhex::{self, AugRow};
 use crate::core::Core;
@@ -18,30 +21,40 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tauri::Emitter;
 
-/// The band of the game window that is read (fractions of its height). Card titles sit at 41% of
-/// a 3440x1440 window; the cards are sized by the HUD scale, so other setups may move them.
+/// The band of the game window that is searched (fractions of its height). Card titles sit at 41%
+/// of a 3440x1440 window; the cards are sized by the HUD scale, so other setups may move them.
 const BAND: (f64, f64) = (0.30, 0.62);
 /// From a card title's middle up to the card's top edge, in card spacings (334 px for 489 px).
 const TITLE_TO_TOP: f64 = 0.683;
 /// Height of the window with the win rates, and the gap below it, in card spacings.
 const STRIP: f64 = 0.2;
 const GAP: f64 = 0.012;
-/// How often the screen is read while cards are shown (or twice the time a read takes, on a slow
-/// PC: the reader never takes more than about a third of one core).
-const EVERY: Duration = Duration::from_millis(350);
-/// How often the screen is read while no cards are on it, most of a Hextech game. A read costs
-/// 35-50 ms of CPU (the copy, then Windows OCR of the band per language): reading every
-/// `EVERY` all game took a fifth of a core from the game, and players saw frame drops in
-/// teamfights (2026-12-02). Cards still get their win rates within a second of opening.
+/// How often the card titles are read while cards are known. A read of three titles costs about
+/// 30 ms of CPU (each a small image; the whole band read twice a language took 100).
+const TRACK_EVERY: Duration = Duration::from_millis(300);
+/// How often the screen is searched while a pick is owed (your level reached 3, 7, 11 or 15 and
+/// fewer cards closed since). A search costs 30-50 ms of CPU, mostly Windows OCR. Searching the
+/// whole band every 350 ms all game took a fifth of a core from the game, and players saw frame
+/// drops in teamfights (2026-12-02).
+const OWED_EVERY: Duration = Duration::from_millis(500);
+/// How often the screen is searched while your level is not known.
 const SEARCH_EVERY: Duration = Duration::from_millis(700);
+/// How often the screen is searched while no pick is owed: some Hextech rules give extra cards
+/// (a theme's card, a level past 15), found within a few seconds still.
+const QUIET_EVERY: Duration = Duration::from_secs(2);
+/// The levels a pick comes at.
+const PICK_LEVELS: [u32; 4] = [3, 7, 11, 15];
+/// A read never comes sooner than this many times the last read took (a slow PC reads less).
+const READ_SHARE: u32 = 3;
 /// While no cards are on screen, English is tried after the game's own language only every
-/// this many reads (on an English game there is one language to try anyway).
+/// this many searches (on an English game there is one language to try anyway).
 const OTHER_LANG_EVERY: u32 = 4;
 /// A read that found new cards is confirmed this soon (`SETTLED`).
 const CONFIRM: Duration = Duration::from_millis(150);
 const IDLE: Duration = Duration::from_secs(2);
-/// Reads without cards before the win rates are hidden.
-const MISSES_TO_HIDE: u32 = 2;
+/// Reads without cards before the win rates are hidden (a read without cards reads the titles,
+/// then searches: a miss is not a title read the OCR fumbled).
+const MISSES_TO_HIDE: u32 = 3;
 /// How far (fraction of the window width) a card may move between two reads and still count as
 /// settled. The cards fly in when they open: a read during that shows them in the wrong places.
 const SETTLED: f64 = 0.01;
@@ -121,14 +134,15 @@ pub fn new_game() {
     }
 }
 
-/// Where each card is clicked (screen units), from where its title is.
-pub fn card_rects(band: os::Rect, found: &[(i32, Line)]) -> Vec<(i32, os::Rect)> {
-    let unit = spacing(found);
-    found
+/// Where each card is clicked (screen units), from the cards' layout and each card's place (a
+/// fraction of the window's width).
+pub fn card_rects(game: os::Rect, layout: &Layout, cards: &[(i32, f64)]) -> Vec<(i32, os::Rect)> {
+    let unit = layout.unit;
+    cards
         .iter()
-        .map(|(id, l)| {
-            let x = band.x as f64 + (l.x + l.w / 2.0) as f64;
-            let title = band.y as f64 + (l.y + l.h / 2.0) as f64;
+        .map(|(id, x)| {
+            let x = game.x as f64 + x * game.w as f64;
+            let title = game.y as f64 + layout.title_y;
             let top = title - TITLE_TO_TOP * unit;
             let rect = os::Rect {
                 x: (x - CARD_W * unit / 2.0).round() as i32,
@@ -218,7 +232,7 @@ pub fn demo_click(x: i32, y: i32) {
 #[cfg(debug_assertions)]
 pub fn demo_close(core: &Core) {
     DEMO.store(false, Ordering::Relaxed);
-    clear(core);
+    let _ = clear(core);
 }
 
 /// Watches the left button while cards are shown.
@@ -375,32 +389,49 @@ fn phrases(lines: &[Line]) -> Vec<Vec<Word>> {
             words.push(w.clone());
         }
     }
+    // Two words are neighbours when they sit on one line (middles within half the taller one's
+    // height) close together (`WORD_GAP`); a phrase is a chain of neighbours. Each pair is judged
+    // on its own: rows anchored on one word let a HUD number at the screen's edge, a few pixels
+    // higher, cut the card titles' row in two ("屹立倒" and "不", 2026-12-03).
     let mid = |w: &Word| w.y + w.h / 2.0;
-    words.sort_by(|a, b| mid(a).total_cmp(&mid(b)));
-    // Rows: words whose middles are within half a word height of the row's first word.
-    let mut rows: Vec<Vec<Word>> = Vec::new();
-    for w in words {
-        match rows.last_mut() {
-            Some(row) if (mid(&w) - mid(&row[0])).abs() < row[0].h.max(w.h) / 2.0 => row.push(w),
-            _ => rows.push(vec![w]),
+    let near = |a: &Word, b: &Word| {
+        let h = a.h.max(b.h);
+        let gap = a.x.max(b.x) - (a.x + a.w).min(b.x + b.w);
+        (mid(a) - mid(b)).abs() < h / 2.0 && gap <= WORD_GAP * h
+    };
+    let mut group: Vec<usize> = (0..words.len()).collect();
+    fn root(group: &mut [usize], mut i: usize) -> usize {
+        while group[i] != i {
+            group[i] = group[group[i]];
+            i = group[i];
         }
+        i
     }
-    let mut out = Vec::new();
-    for mut row in rows {
-        row.sort_by(|a, b| a.x.total_cmp(&b.x));
-        let mut phrase: Vec<Word> = Vec::new();
-        for w in row {
-            if let Some(last) = phrase.last() {
-                if w.x - (last.x + last.w) > WORD_GAP * last.h.max(w.h) {
-                    out.push(std::mem::take(&mut phrase));
-                }
+    for i in 0..words.len() {
+        for j in i + 1..words.len() {
+            if near(&words[i], &words[j]) {
+                let (a, b) = (root(&mut group, i), root(&mut group, j));
+                group[a.max(b)] = a.min(b);
             }
-            phrase.push(w);
-        }
-        if !phrase.is_empty() {
-            out.push(phrase);
         }
     }
+    let mut out: Vec<Vec<Word>> = Vec::new();
+    let mut slot: Vec<Option<usize>> = vec![None; words.len()];
+    for (i, w) in words.iter().enumerate() {
+        let r = root(&mut group, i);
+        match slot[r] {
+            Some(k) => out[k].push(w.clone()),
+            None => {
+                slot[r] = Some(out.len());
+                out.push(vec![w.clone()]);
+            }
+        }
+    }
+    for phrase in &mut out {
+        phrase.sort_by(|a, b| a.x.total_cmp(&b.x));
+    }
+    // Top to bottom, then left to right.
+    out.sort_by(|a, b| mid(&a[0]).total_cmp(&mid(&b[0])).then(a[0].x.total_cmp(&b[0].x)));
     out
 }
 
@@ -536,14 +567,9 @@ fn spacing(found: &[(i32, Line)]) -> f64 {
 }
 
 /// Where the win rates go (physical pixels): across the game, just above the cards.
-pub fn strip(game: os::Rect, band_y: i32, found: &[(i32, Line)]) -> os::Rect {
-    let unit = spacing(found);
-    let title_mid = found
-        .iter()
-        .map(|(_, l)| (l.y + l.h / 2.0) as f64)
-        .sum::<f64>()
-        / found.len() as f64;
-    let card_top = band_y as f64 + title_mid - TITLE_TO_TOP * unit;
+pub fn strip(game: os::Rect, layout: &Layout) -> os::Rect {
+    let unit = layout.unit;
+    let card_top = game.y as f64 + layout.title_y - TITLE_TO_TOP * unit;
     let h = (STRIP * unit).round() as i32;
     let y = ((card_top - GAP * unit) as i32 - h).max(game.y);
     os::Rect {
@@ -551,6 +577,353 @@ pub fn strip(game: os::Rect, band_y: i32, found: &[(i32, Line)]) -> os::Rect {
         y,
         w: game.w,
         h,
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Where the cards are
+
+/// Card spacing per window height (489 px on a 1440 px high window), for when one card is all a
+/// search found.
+const UNIT_PER_HEIGHT: f64 = 489.0 / 1440.0;
+/// A search covers this many card spacings each side of the window's middle (five cards): on a
+/// 3440x1440 window 2542 px, one OCR tile (a whole 21:9 band is two).
+const SEARCH_HALF: f64 = 2.6;
+/// A title read covers this many card spacings each side of a card's middle (cards are 0.89 wide).
+const SLOT_HALF: f64 = 0.46;
+/// ...and this many above and below the title's middle (or 1.5 title heights, if more).
+const TITLE_HALF: f64 = 0.08;
+/// A title read finds its card's title this near the card's middle (card spacings).
+const SLOT_NEAR: f64 = 0.3;
+/// Heights (pixels) titles are enlarged to for the OCR, smoothly, in a black border: the first
+/// on every read, the others in turn while a title is not read. Windows' OCR reads short Chinese
+/// titles at some sizes only, at random: "大力" not at its own 26 px nor at 1.5 times, "溢流"
+/// at 3 times only, "豪猪" at 1.5 and 3 times (2026-12-03); without a border no two-letter title.
+const TITLE_SIZES: [f64; 4] = [78.0, 39.0, 52.0, 65.0];
+const TITLE_BORDER: u32 = 60;
+/// Reads in a row that know fewer than two cards before a layout is dropped (one augment name
+/// on screen is not an offer).
+const WEAK_READS: u32 = 2;
+
+/// Where the cards are (pixels of the game window): their titles' row, the spacing between
+/// cards, and the middle of each place a card can be in (an offer is centred in the window).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Layout {
+    pub title_y: f64,
+    pub title_h: f64,
+    pub unit: f64,
+    pub slots: Vec<f64>,
+}
+
+fn mid_x(l: &Line) -> f64 {
+    (l.x + l.w / 2.0) as f64
+}
+
+/// The part of the game window a search reads (pixels of the window).
+pub fn search_rect(game_w: f64, game_h: f64) -> os::Rect {
+    let half = (SEARCH_HALF * UNIT_PER_HEIGHT * game_h).min(game_w / 2.0);
+    os::Rect {
+        x: (game_w / 2.0 - half).round() as i32,
+        y: (game_h * BAND.0).round() as i32,
+        w: (2.0 * half).round() as i32,
+        h: (game_h * (BAND.1 - BAND.0)).round() as i32,
+    }
+}
+
+/// The layout of cards found (titles in pixels of the window): one place per card of an offer
+/// centred in the window, those not read too.
+pub fn layout(found: &[(i32, Line)], game_w: f64, game_h: f64) -> Layout {
+    let unit = if found.len() >= 2 { spacing(found) } else { UNIT_PER_HEIGHT * game_h };
+    let title_y = found.iter().map(|(_, l)| (l.y + l.h / 2.0) as f64).sum::<f64>() / found.len().max(1) as f64;
+    let title_h = found.iter().map(|(_, l)| l.h as f64).fold(0.0, f64::max);
+    let cx = game_w / 2.0;
+    let ks: Vec<f64> = found.iter().map(|(_, l)| (mid_x(l) - cx) / unit).collect();
+    // Cards sit a whole spacing from the middle (an odd count) or a half (an even count).
+    let on = |shift: f64| ks.iter().all(|k| ((k - shift) - (k - shift).round()).abs() < 0.15);
+    let reach = ks.iter().fold(0.0_f64, |m, k| m.max(k.abs()));
+    let n = if on(0.0) {
+        Some(((2.0 * reach).round() as usize + 1).clamp(3, MAX_CARDS))
+    } else if on(0.5) {
+        Some(((2.0 * reach).round() as usize + 1).clamp(4, MAX_CARDS - 1))
+    } else {
+        None
+    };
+    let slots = match n {
+        Some(n) => (0..n)
+            .map(|i| {
+                let x = cx + (i as f64 - (n - 1) as f64 / 2.0) * unit;
+                // A card read there gives its own place (more exact).
+                found.iter().map(|(_, l)| mid_x(l)).find(|f| (f - x).abs() < SLOT_NEAR * unit).unwrap_or(x)
+            })
+            .filter(|x| *x > 0.0 && *x < game_w)
+            .collect(),
+        // Not centred (a layout this reader does not know): the cards read are all there is.
+        None => found.iter().map(|(_, l)| mid_x(l)).collect(),
+    };
+    Layout { title_y, title_h, unit, slots }
+}
+
+/// The part of the window a title read captures: the row of titles across every place.
+pub fn titles_rect(l: &Layout, game_w: f64, game_h: f64) -> os::Rect {
+    let half_h = (TITLE_HALF * l.unit).max(1.5 * l.title_h);
+    let first = l.slots.iter().copied().fold(f64::MAX, f64::min);
+    let last = l.slots.iter().copied().fold(f64::MIN, f64::max);
+    let x0 = (first - SLOT_HALF * l.unit).max(0.0);
+    let x1 = (last + SLOT_HALF * l.unit).min(game_w);
+    let y0 = (l.title_y - half_h).max(0.0);
+    let y1 = (l.title_y + half_h).min(game_h);
+    os::Rect { x: x0.round() as i32, y: y0.round() as i32, w: (x1 - x0).round().max(0.0) as i32, h: (y1 - y0).round().max(0.0) as i32 }
+}
+
+/// A line read in an image placed in the window: its pixels `f` window pixels each, the image's
+/// corner at `dx`, `dy`.
+fn placed(l: Line, f: f32, dx: f32, dy: f32) -> Line {
+    let mut l = l.scaled(f);
+    l.x += dx;
+    l.y += dy;
+    for w in &mut l.words {
+        w.x += dx;
+        w.y += dy;
+    }
+    l
+}
+
+/// Part of an image, each pixel made `k` by `k`.
+#[cfg(test)]
+fn crop(img: &os::Image, x: u32, y: u32, w: u32, h: u32, k: u32) -> os::Image {
+    let (w, h) = (w.min(img.w.saturating_sub(x)), h.min(img.h.saturating_sub(y)));
+    let mut rgba = Vec::with_capacity((w * k * h * k * 4) as usize);
+    for oy in 0..h * k {
+        let row = ((y + oy / k) * img.w) as usize;
+        for ox in 0..w * k {
+            let i = (row + (x + ox / k) as usize) * 4;
+            rgba.extend_from_slice(&img.rgba[i..i + 4]);
+        }
+    }
+    os::Image { w: w * k, h: h * k, rgba }
+}
+
+/// The cards a search of `img` finds (it shows the window's `at`, `f` window pixels a pixel),
+/// titles in pixels of the window, and the language that read them: the first language that
+/// finds two or more cards, else the one that found most.
+pub fn search(img: &os::Image, at: os::Rect, f: f32, langs: &[&'static str], names: &Names) -> Option<(&'static str, Vec<(i32, Line)>)> {
+    let mut best: Option<(&'static str, Vec<(i32, Line)>)> = None;
+    for &lang in langs {
+        if !ocr::available(lang) {
+            continue;
+        }
+        match ocr::read(&img.rgba, img.w, img.h, lang) {
+            Ok(lines) => {
+                let lines: Vec<Line> = lines.into_iter().map(|l| placed(l, f, at.x as f32, at.y as f32)).collect();
+                let found = cards(&lines, names);
+                if found.len() >= 2 {
+                    return Some((lang, found));
+                }
+                if !found.is_empty() && best.as_ref().is_none_or(|(_, b)| b.is_empty()) {
+                    best = Some((lang, found));
+                }
+            }
+            Err(e) => log::warn!("card reader OCR: {e:#}"),
+        }
+    }
+    best
+}
+
+/// Part of an image (`x`..`x + w` across, all of it down) enlarged `k` times, smoothly (bilinear),
+/// in a black border `m` pixels wide.
+fn enlarged(img: &os::Image, x: u32, w: u32, k: f64, m: u32) -> os::Image {
+    let (ow, oh) = ((w as f64 * k).round() as u32, (img.h as f64 * k).round() as u32);
+    let (bw, bh) = (ow + 2 * m, oh + 2 * m);
+    let mut rgba = [0, 0, 0, 255].repeat((bw * bh) as usize);
+    let px = |x: u32, y: u32, c: usize| img.rgba[((y * img.w + x) * 4) as usize + c] as f64;
+    let (last_x, last_y) = (x + w - 1, img.h - 1);
+    for oy in 0..oh {
+        let fy = ((oy as f64 + 0.5) / k - 0.5).max(0.0);
+        let y0 = (fy as u32).min(last_y);
+        let (y1, ay) = ((y0 + 1).min(last_y), fy - y0 as f64);
+        for ox in 0..ow {
+            let fx = x as f64 + ((ox as f64 + 0.5) / k - 0.5).max(0.0);
+            let x0 = (fx as u32).min(last_x);
+            let (x1, ax) = ((x0 + 1).min(last_x), fx - x0 as f64);
+            let at = (((oy + m) * bw + ox + m) * 4) as usize;
+            for c in 0..3 {
+                let v = px(x0, y0, c) * (1.0 - ax) * (1.0 - ay) + px(x1, y0, c) * ax * (1.0 - ay) + px(x0, y1, c) * (1.0 - ax) * ay + px(x1, y1, c) * ax * ay;
+                rgba[at + c] = v.round() as u8;
+            }
+        }
+    }
+    os::Image { w: bw, h: bh, rgba }
+}
+
+/// Each place's card in a title read of `img` (it shows the window's `at`, `f` window pixels a
+/// pixel): the augment and where its title's middle is (pixels of the window). Each title is read
+/// on its own, enlarged to each of its `sizes` (`TITLE_SIZES`) in turn until one reads, in the
+/// game's language (and English at the first size).
+pub fn read_titles(img: &os::Image, at: os::Rect, f: f32, l: &Layout, sizes: &[Vec<f64>], langs: &[&'static str], names: &Names) -> Vec<Option<(i32, f64, f64)>> {
+    let f64_ = f as f64;
+    let own = (l.title_h / f64_).max(4.0);
+    l.slots
+        .iter()
+        .zip(sizes)
+        .map(|(&slot, sizes)| {
+            let x0 = ((slot - SLOT_HALF * l.unit - at.x as f64) / f64_).max(0.0) as u32;
+            let x1 = (((slot + SLOT_HALF * l.unit - at.x as f64) / f64_).max(0.0) as u32).min(img.w);
+            if x1 <= x0 + 4 || img.h < 2 {
+                return None;
+            }
+            for (i, size) in sizes.iter().enumerate() {
+                let k = (size / own).clamp(1.0, 6.0);
+                let part = enlarged(img, x0, x1 - x0, k, TITLE_BORDER);
+                let langs = if i == 0 { langs } else { &langs[..1] };
+                for &lang in langs {
+                    if !ocr::available(lang) {
+                        continue;
+                    }
+                    let lines = match ocr::read(&part.rgba, part.w, part.h, lang) {
+                        Ok(lines) => lines,
+                        Err(e) => {
+                            log::warn!("card reader OCR: {e:#}");
+                            continue;
+                        }
+                    };
+                    // Pixels of the enlarged image to the window.
+                    let g = (f64_ / k) as f32;
+                    let border = TITLE_BORDER as f32 * g;
+                    let dx = at.x as f32 + x0 as f32 * f - border;
+                    let lines: Vec<Line> = lines.into_iter().map(|ln| placed(ln, g, dx, at.y as f32 - border)).collect();
+                    let near = phrases(&lines)
+                        .iter()
+                        .filter_map(|p| title(p, names))
+                        .map(|(id, ln)| (id, mid_x(&ln), (ln.y + ln.h / 2.0) as f64))
+                        .filter(|(_, x, _)| (x - slot).abs() < SLOT_NEAR * l.unit)
+                        .min_by(|a, b| (a.1 - slot).abs().total_cmp(&(b.1 - slot).abs()));
+                    if near.is_some() {
+                        return near;
+                    }
+                }
+            }
+            None
+        })
+        .collect()
+}
+
+/// What one look at the screen saw.
+#[derive(Debug, PartialEq)]
+pub enum Seen {
+    /// Cards: each one's augment and the middle of its place (pixels of the window), left to
+    /// right; the language a search read them in.
+    Cards { cards: Vec<(i32, f64)>, layout: Layout, lang: Option<&'static str> },
+    /// The cards moved since the layout was made (they fly in when they open): look again soon.
+    Moving,
+    Nothing,
+}
+
+/// Follows the cards from one look to the next: their layout and each place's card. A place
+/// whose title is not read keeps the card it had (the OCR fumbles a title now and then, the mouse
+/// covers one); one read in a new card shows it (a reroll).
+#[derive(Clone, Debug, Default)]
+pub struct Tracker {
+    pub layout: Option<Layout>,
+    ids: Vec<Option<i32>>,
+    weak: u32,
+    /// Title reads made (which of the other `TITLE_SIZES` a known card's title is tried at).
+    turn: usize,
+}
+
+impl Tracker {
+    /// One look. `grab` captures a part of the game window (pixels of the window): the image and
+    /// how many window pixels each of its pixels is. `search_langs` are tried by a search, the
+    /// game's language `lang` then English by a title read.
+    pub fn look(
+        &mut self,
+        grab: &mut dyn FnMut(os::Rect, bool) -> Option<(os::Image, f32)>,
+        game_w: f64,
+        game_h: f64,
+        names: &Names,
+        lang: &'static str,
+        search_langs: &[&'static str],
+    ) -> Seen {
+        if let Some(l) = self.layout.clone() {
+            let at = titles_rect(&l, game_w, game_h);
+            let langs: &[&'static str] = if lang == "en" { &["en"] } else { &[lang, "en"] };
+            if let Some((img, f)) = grab(at, false) {
+                // A card not known yet is tried at every size; a known one (to see a reroll) at
+                // the first and one other, in turn.
+                self.turn += 1;
+                let other = TITLE_SIZES[1 + self.turn % (TITLE_SIZES.len() - 1)];
+                let sizes: Vec<Vec<f64>> = (0..l.slots.len())
+                    .map(|i| if self.ids.get(i).copied().flatten().is_some() { vec![TITLE_SIZES[0], other] } else { TITLE_SIZES.to_vec() })
+                    .collect();
+                let read = read_titles(&img, at, f, &l, &sizes, langs, names);
+                if read.iter().any(Option::is_some) {
+                    // Off the row: the cards moved (a title's middle across is no sign: words
+                    // beside it can be read as part of it).
+                    let moved = read.iter().any(|r| r.is_some_and(|(_, _, ry)| (ry - l.title_y).abs() > l.title_h.max(4.0)));
+                    if moved {
+                        *self = Tracker::default();
+                        return Seen::Moving;
+                    }
+                    for (i, r) in read.iter().enumerate() {
+                        if let Some((id, _, _)) = r {
+                            // A card read in another place too (a reroll moved it? never): the
+                            // newest place wins.
+                            for (j, other) in self.ids.iter_mut().enumerate() {
+                                if j != i && *other == Some(*id) {
+                                    *other = None;
+                                }
+                            }
+                            self.ids[i] = Some(*id);
+                        }
+                    }
+                    return self.seen(None);
+                }
+            }
+        }
+        // No layout, or none of its titles read: search.
+        let at = search_rect(game_w, game_h);
+        let Some((img, f)) = grab(at, true) else {
+            return Seen::Nothing;
+        };
+        let Some((found_lang, found)) = search(&img, at, f, search_langs, names) else {
+            return Seen::Nothing;
+        };
+        let l = layout(&found, game_w, game_h);
+        let mut ids: Vec<Option<i32>> = l
+            .slots
+            .iter()
+            .map(|x| found.iter().find(|(_, t)| (mid_x(t) - x).abs() < SLOT_NEAR * l.unit).map(|(id, _)| *id))
+            .collect();
+        match &self.layout {
+            // The same places: a card the search missed keeps the one it had.
+            Some(old) if old.slots.len() == l.slots.len() && old.slots.iter().zip(&l.slots).all(|(a, b)| (a - b).abs() < SETTLED * game_w) => {
+                for (id, old) in ids.iter_mut().zip(&self.ids) {
+                    if id.is_none() && !found.iter().any(|(f, _)| Some(*f) == *old) {
+                        *id = *old;
+                    }
+                }
+            }
+            Some(_) => {}
+            None => self.weak = 0,
+        }
+        self.ids = ids;
+        self.layout = Some(l);
+        self.seen(Some(found_lang))
+    }
+
+    fn seen(&mut self, lang: Option<&'static str>) -> Seen {
+        let Some(l) = self.layout.clone() else {
+            return Seen::Nothing;
+        };
+        let cards: Vec<(i32, f64)> = self.ids.iter().zip(&l.slots).filter_map(|(id, x)| id.map(|id| (id, *x))).collect();
+        if cards.len() < 2 {
+            self.weak += 1;
+            if self.weak >= WEAK_READS {
+                *self = Tracker::default();
+            }
+            return Seen::Nothing;
+        }
+        self.weak = 0;
+        Seen::Cards { cards, layout: l, lang }
     }
 }
 
@@ -581,8 +954,12 @@ struct Reader {
     read_time: Duration,
     /// How long to wait before the next read.
     next: Duration,
-    /// Reads this game (for `OTHER_LANG_EVERY`).
+    /// Searches this game (for `OTHER_LANG_EVERY`).
     reads: u32,
+    /// Where the cards are and which they are.
+    track: Tracker,
+    /// Offers closed this game: picks made (for how often to search).
+    picks: u32,
 }
 
 impl Reader {
@@ -599,10 +976,44 @@ impl Reader {
             prepared: false,
             seen_at: None,
             read_time: Duration::ZERO,
-            next: EVERY,
+            next: SEARCH_EVERY,
             reads: 0,
+            track: Tracker::default(),
+            picks: 0,
         }
     }
+
+    /// The win rates are hidden: the cards closed (a pick made) or were lost.
+    fn hide(&mut self, core: &Core) {
+        self.track = Tracker::default();
+        self.last.clear();
+        if clear(core) {
+            self.picks += 1;
+        }
+    }
+
+    /// How soon to look again with no new cards in sight: often while cards are known or a pick
+    /// is owed at your level, seldom otherwise.
+    fn pace(&self, level: Option<u32>) -> Duration {
+        if self.track.layout.is_some() || OFFER.lock().is_some() {
+            return TRACK_EVERY;
+        }
+        match level {
+            Some(level) if owed(level, self.picks) => OWED_EVERY,
+            Some(_) => QUIET_EVERY,
+            None => SEARCH_EVERY,
+        }
+    }
+}
+
+/// Whether a pick is owed at a level with this many picks made.
+fn owed(level: u32, picks: u32) -> bool {
+    PICK_LEVELS.iter().filter(|l| level >= **l).count() as u32 > picks
+}
+
+/// Your level in the game, from the game's own data.
+fn my_level(core: &Core) -> Option<u32> {
+    core.ingame.lock().as_ref()?.players.iter().find(|p| p.me).map(|p| p.level).filter(|l| *l > 0)
 }
 
 /// Ready for the first pick of a game: the card window made (hidden; a new web view takes a
@@ -695,11 +1106,14 @@ fn my_hextech_champion(core: &Core) -> Option<i32> {
     me.map(|p| p.champion_id).filter(|c| *c > 0)
 }
 
-fn clear(core: &Core) {
-    if OFFER.lock().take().is_some() {
+/// Hides the win rates; whether they were shown.
+fn clear(core: &Core) -> bool {
+    let was = OFFER.lock().take().is_some();
+    if was {
         core.hide_cards();
         closed(core);
     }
+    was
 }
 
 /// One look at the screen. Returns false when there is nothing to watch (no game, not Hextech).
@@ -743,20 +1157,16 @@ async fn step(core: &Arc<Core>, r: &mut Reader) -> bool {
     }
     // Mattofessor's own panel covers the cards and lists augments by name in columns: read
     // through it, its names look like cards in the wrong places. Wait until it closes.
+    let level = my_level(core);
     if core.overlay_visible() {
         r.last.clear();
         r.misses += 1;
         if r.misses >= MISSES_TO_HIDE {
-            clear(core);
+            r.hide(core);
         }
+        r.next = r.pace(level);
         return true;
     }
-    let band = os::Rect {
-        x: game.x,
-        y: game.y + (game.h as f64 * BAND.0) as i32,
-        w: game.w,
-        h: (game.h as f64 * (BAND.1 - BAND.0)) as i32,
-    };
     if !r.told {
         r.told = true;
         let st = status(core);
@@ -770,68 +1180,72 @@ async fn step(core: &Arc<Core>, r: &mut Reader) -> bool {
         }
     }
     let first = r.lang;
-    // Cards on screen (or just seen): every language every read, so a reroll is read at once.
-    let tracking = !r.last.is_empty() || OFFER.lock().is_some();
+    // Cards on screen (or just seen): every language every search, so a reroll is read at once.
+    let tracking = r.track.layout.is_some() || OFFER.lock().is_some();
     let other_lang = first != "en" && (tracking || r.reads.is_multiple_of(OTHER_LANG_EVERY));
-    r.reads += 1;
+    if r.track.layout.is_none() {
+        r.reads += 1;
+    }
     let tell_black = !r.told_black;
     let read_started = std::time::Instant::now();
-    let read = tauri::async_runtime::spawn_blocking(move || {
-        let img = os::capture(band)?;
-        if tell_black && black(&img.rgba) {
-            log::warn!("card reader: the game screen captures as black (League in Full screen?)");
-            return Some(Err(()));
-        }
-        let mut langs = vec![first];
-        if other_lang {
-            langs.push("en");
-        }
-        for lang in langs {
-            if !ocr::available(lang) {
-                continue;
+    let mut track = std::mem::take(&mut r.track);
+    let (game_w, game_h) = (game.w as f64, game.h as f64);
+    let looked = tauri::async_runtime::spawn_blocking(move || {
+        let mut was_black = false;
+        let mut grab = |at: os::Rect, search: bool| -> Option<(os::Image, f32)> {
+            let img = os::capture(os::Rect { x: game.x + at.x, y: game.y + at.y, ..at })?;
+            if search && tell_black && black(&img.rgba) {
+                was_black = true;
+                return None;
             }
-            match ocr::read(&img.rgba, img.w, img.h, lang) {
-                Ok(lines) => {
-                    // A Retina capture has more pixels than the band has points.
-                    let f = band.w as f32 / img.w as f32;
-                    let lines: Vec<Line> = lines.into_iter().map(|l| l.scaled(f)).collect();
-                    let found = cards(&lines, &names);
-                    if found.len() >= 2 {
-                        return Some(Ok((lang, found)));
-                    }
-                }
-                Err(e) => log::warn!("card reader OCR: {e:#}"),
-            }
-        }
-        None
+            // A Retina capture has more pixels than the window has points.
+            let f = at.w as f32 / img.w.max(1) as f32;
+            Some((img, f))
+        };
+        let langs: &[&'static str] = if other_lang { &[first, "en"] } else { &[first] };
+        let seen = track.look(&mut grab, game_w, game_h, &names, first, langs);
+        (track, seen, was_black)
     })
-    .await
-    .ok()
-    .flatten();
-
+    .await;
     r.read_time = read_started.elapsed();
-    if matches!(read, Some(Err(()))) {
-        r.told_black = true;
-    }
-    let Some(Ok((lang, found))) = read else {
-        r.last.clear();
-        r.misses += 1;
-        if r.misses >= MISSES_TO_HIDE {
-            clear(core);
+    let seen = match looked {
+        Ok((track, seen, was_black)) => {
+            r.track = track;
+            if was_black {
+                r.told_black = true;
+                log::warn!("card reader: the game screen captures as black (League in Full screen?)");
+            }
+            seen
         }
-        if OFFER.lock().is_none() {
-            r.next = SEARCH_EVERY;
+        Err(e) => {
+            log::warn!("card reader: {e}");
+            Seen::Nothing
         }
-        return true;
+    };
+    let (cards, layout, lang) = match seen {
+        Seen::Cards { cards, layout, lang } => (cards, layout, lang),
+        Seen::Moving => {
+            r.last.clear();
+            r.next = CONFIRM;
+            return true;
+        }
+        Seen::Nothing => {
+            r.last.clear();
+            r.misses += 1;
+            if r.misses >= MISSES_TO_HIDE {
+                r.hide(core);
+            }
+            r.next = r.pace(level);
+            return true;
+        }
     };
     r.misses = 0;
-    r.lang = lang;
-    let xs: Vec<(i32, f64)> = found
-        .iter()
-        .map(|(id, l)| (*id, (l.x + l.w / 2.0) as f64 / band.w as f64))
-        .collect();
+    if let Some(lang) = lang {
+        r.lang = lang;
+    }
+    let xs: Vec<(i32, f64)> = cards.iter().map(|(id, x)| (*id, x / game_w)).collect();
     if cfg!(debug_assertions) {
-        log::info!("card read ({lang}): {}", describe(&xs));
+        log::info!("card read ({}): {}", lang.unwrap_or("titles"), describe(&xs));
     }
     let previous = std::mem::replace(&mut r.last, xs.clone());
     let same_cards = previous.len() == xs.len() && previous.iter().zip(&xs).all(|(a, b)| a.0 == b.0);
@@ -839,10 +1253,11 @@ async fn step(core: &Arc<Core>, r: &mut Reader) -> bool {
         r.seen_at = Some(read_started);
     }
     if !settled(&previous, &xs) {
-        // Still moving (opening, or a card just rerolled): look again soon.
+        // New cards (opening, or one just rerolled): look again soon.
         r.next = CONFIRM;
         return true;
     }
+    r.next = TRACK_EVERY;
 
     let bracket_name = core.settings().aram_bracket;
     let champ = match aramhex::bracket(&bracket_name).await {
@@ -853,14 +1268,13 @@ async fn step(core: &Arc<Core>, r: &mut Reader) -> bool {
         }
     };
     let o = offer(champion_id, &champ, &xs);
-    let rect = strip(game, band.y, &found);
     let changed = OFFER.lock().as_ref() != Some(&o);
     if changed {
         let after = r.seen_at.take().map(|t| t.elapsed().as_millis()).unwrap_or(0);
         log::info!("card win rates shown: {} ({after} ms after the cards were first seen; a read takes {} ms)", describe(&xs), r.read_time.as_millis());
         *OFFER.lock() = Some(o.clone());
-        core.show_cards(rect, &o);
-        shown(core, card_rects(band, &found));
+        core.show_cards(strip(game, &layout), &o);
+        shown(core, card_rects(game, &layout, &xs));
     }
     true
 }
@@ -870,14 +1284,14 @@ pub fn spawn(core: Arc<Core>) {
     tauri::async_runtime::spawn(async move {
         let mut r = Reader::new();
         loop {
-            r.next = EVERY;
+            r.next = SEARCH_EVERY;
             if DEMO.load(Ordering::Relaxed) {
                 tokio::time::sleep(IDLE).await;
                 continue;
             }
             let active = core.settings().card_reader && step(&core, &mut r).await;
             if !active {
-                clear(&core);
+                let _ = clear(&core);
                 // A new game starts over (its window, language and data are prepared again).
                 if r.prepared || r.told {
                     let names = r.names.take();
@@ -887,7 +1301,7 @@ pub fn spawn(core: Arc<Core>) {
                     r.names_lang = names_lang;
                 }
             }
-            let wait = if active { r.next.max(r.read_time * 2) } else { IDLE };
+            let wait = if active { r.next.max(r.read_time * READ_SHARE) } else { IDLE };
             tokio::time::sleep(wait).await;
         }
     });
@@ -967,6 +1381,38 @@ mod tests {
         let wide = [line("Infinite", 2103.0), line("Recursion", 2233.0), line("Clown College", 2425.0)];
         let ids: Vec<i32> = cards(&wide, &n).iter().map(|(id, _)| *id).collect();
         assert_eq!(ids, [1388, 1310]);
+    }
+
+    /// A zh_CN pick (2026-12-03, level 15): HUD numbers at the band's left edge sat a few pixels
+    /// higher than the titles. Rows anchored on them cut "屹立不倒" into "屹立倒" and "不", and
+    /// "灵魂虹吸" likewise: one card of three was shown.
+    #[test]
+    fn hud_text_beside_does_not_cut_titles() {
+        let n = Names::new([(227, "属性叠属性！"), (3131, "屹立不倒"), (77, "灵魂虹吸")], &HashSet::new());
+        let w = |text: &str, x: f32, y: f32, w: f32, h: f32| Word { text: text.into(), x, y, w, h };
+        let words = vec![
+            w("卜", 84.0, 149.0, 2.0, 12.0),
+            w("04", 139.0, 139.0, 35.0, 21.0),
+            w("。", 172.0, 153.0, 7.0, 7.0),
+            w("0", 180.0, 140.0, 21.0, 23.0),
+            w("属", 1156.0, 149.0, 25.0, 25.0),
+            w("性", 1184.0, 148.0, 26.0, 26.0),
+            w("叠", 1213.0, 148.0, 24.0, 25.0),
+            w("属", 1240.0, 149.0, 25.0, 25.0),
+            w("性", 1268.0, 148.0, 26.0, 26.0),
+            w("！", 1300.0, 153.0, 4.0, 20.0),
+            w("屹", 1665.0, 149.0, 25.0, 25.0),
+            w("立", 1692.0, 149.0, 26.0, 23.0),
+            w("不", 1720.0, 150.0, 26.0, 24.0),
+            w("倒", 1748.0, 148.0, 25.0, 26.0),
+            w("灵", 2154.0, 149.0, 26.0, 25.0),
+            w("魂", 2182.0, 148.0, 26.0, 26.0),
+            w("虹", 2210.0, 148.0, 26.0, 25.0),
+            w("吸", 2239.0, 150.0, 25.0, 24.0),
+        ];
+        let lines = [Line { text: String::new(), x: 0.0, y: 0.0, w: 0.0, h: 0.0, words }];
+        let ids: Vec<i32> = cards(&lines, &n).iter().map(|(id, _)| *id).collect();
+        assert_eq!(ids, [227, 3131, 77]);
     }
 
     #[test]
@@ -1130,51 +1576,60 @@ mod tests {
         );
     }
 
+    /// Titles 489 px apart with their middles at y 593 of a 3440x1440 window.
+    fn titles(xs: &[(i32, f64)]) -> Vec<(i32, Line)> {
+        xs.iter().map(|(id, x)| (*id, Line { text: String::new(), x: *x as f32 - 60.0, y: 583.0, w: 120.0, h: 20.0, words: Vec::new() })).collect()
+    }
+
     #[test]
     fn strip_sits_above_the_cards() {
-        let game = os::Rect {
-            x: 0,
-            y: 0,
-            w: 3440,
-            h: 1440,
-        };
-        // Titles 489 px apart with their middles at y 593 (band from y 432).
-        let found: Vec<(i32, Line)> = [1231.0, 1720.0, 2209.0]
-            .iter()
-            .enumerate()
-            .map(|(i, x)| {
-                (
-                    i as i32,
-                    Line {
-                        text: String::new(),
-                        x: x - 60.0,
-                        y: 151.0,
-                        w: 120.0,
-                        h: 20.0,
-                        words: Vec::new(),
-                    },
-                )
-            })
-            .collect();
-        let r = strip(game, 432, &found);
+        let game = os::Rect { x: 0, y: 0, w: 3440, h: 1440 };
+        let found = titles(&[(1, 1231.0), (2, 1720.0), (3, 2209.0)]);
+        let l = layout(&found, 3440.0, 1440.0);
+        assert_eq!((l.title_y, l.unit), (593.0, 489.0));
+        let r = strip(game, &l);
         assert_eq!((r.y, r.h), (155, 98), "card top at 259");
-        let outer = [found[0].clone(), found[2].clone()];
-        assert_eq!(
-            strip(game, 432, &outer).h,
-            98,
-            "two outer cards give the same spacing"
-        );
+        let outer = layout(&[found[0].clone(), found[2].clone()], 3440.0, 1440.0);
+        assert_eq!(outer.unit, 489.0, "two outer cards give the same spacing");
+        assert_eq!(outer.slots, [1231.0, 1720.0, 2209.0], "and the middle place between them");
+    }
+
+    #[test]
+    fn a_layout_has_a_place_for_each_card_of_the_offer() {
+        // The middle card missed: its place is between the two read.
+        let l = layout(&titles(&[(1, 1231.0), (3, 2209.0)]), 3440.0, 1440.0);
+        assert_eq!(l.slots.len(), 3);
+        // One card read: three places, a guessed spacing apart.
+        let l = layout(&titles(&[(1, 1720.0)]), 3440.0, 1440.0);
+        assert_eq!(l.slots, [1231.0, 1720.0, 2209.0]);
+        // The left two of three.
+        let l = layout(&titles(&[(1, 1231.0), (2, 1720.0)]), 3440.0, 1440.0);
+        assert_eq!(l.slots, [1231.0, 1720.0, 2209.0]);
+        // Four cards (half a spacing off the middle).
+        let l = layout(&titles(&[(1, 1475.5), (2, 1964.5)]), 3440.0, 1440.0);
+        assert_eq!(l.slots, [986.5, 1475.5, 1964.5, 2453.5]);
+        // Not centred: only the cards read.
+        let l = layout(&titles(&[(1, 900.0), (2, 1389.0)]), 3440.0, 1440.0);
+        assert_eq!(l.slots, [900.0, 1389.0]);
+    }
+
+    #[test]
+    fn a_pick_is_owed_at_levels_3_7_11_15() {
+        assert!(!owed(2, 0));
+        assert!(owed(3, 0));
+        assert!(!owed(6, 1));
+        assert!(owed(7, 1));
+        assert!(owed(16, 3));
+        assert!(!owed(18, 4));
     }
 
     #[test]
     fn the_card_clicked_last_is_the_one_taken() {
         // Three cards 489 px apart, titles at y 593 of the screen (band from y 432).
-        let found: Vec<(i32, Line)> = [(11, 1231.0), (22, 1720.0), (33, 2209.0)]
-            .iter()
-            .map(|(id, x)| (*id, Line { text: String::new(), x: x - 60.0, y: 151.0, w: 120.0, h: 20.0, words: Vec::new() }))
-            .collect();
-        let band = os::Rect { x: 0, y: 432, w: 3440, h: 461 };
-        let rects = card_rects(band, &found);
+        let found = titles(&[(11, 1231.0), (22, 1720.0), (33, 2209.0)]);
+        let game = os::Rect { x: 0, y: 0, w: 3440, h: 1440 };
+        let xs: Vec<(i32, f64)> = found.iter().map(|(id, l)| (*id, mid_x(l) / 3440.0)).collect();
+        let rects = card_rects(game, &layout(&found, 3440.0, 1440.0), &xs);
         let r = rects[1].1;
         assert_eq!((r.x, r.y, r.w), (1502, 259, 435), "the middle card's face, from its top edge");
         assert_eq!(r.y + r.h, 862, "short of the reroll button under the card");
@@ -1301,10 +1756,179 @@ mod scan {
         }
         println!("cards found in {with} of {total} samples");
     }
-    /// One screenshot (, a PNG of the whole game window) read in both languages, with
-    /// the client's augment lists as the app caches them (, : the
+    /// Every sample of one game folder (`MF_SAMPLES`) read like the reader does in a game of the
+    /// client's language (`MF_LANG`, "zh" by default, then English), with the client's augment
+    /// lists as the app caches them (`MF_AUG_EN`, `MF_AUG_ZH`: the "augments:*" values of the kv
+    /// table). Prints each frame with cards and, for a frame with fewer cards than its neighbours,
+    /// the lines the OCR read (`MF_LINES=1`: for every frame). Run by hand:
+    /// `cargo test --lib scan_game -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn scan_game() {
+        let list = |var: &str| -> Vec<(i32, String)> {
+            let (_, raw): (i64, serde_json::Value) = serde_json::from_str(&std::fs::read_to_string(std::env::var(var).expect(var)).unwrap()).unwrap();
+            crate::augments::parse(&raw).into_iter().map(|(id, a)| (id, a.name)).collect()
+        };
+        let (en, zh) = (list("MF_AUG_EN"), list("MF_AUG_ZH"));
+        let names = Names::new(en.iter().chain(zh.iter()).map(|(id, n)| (*id, n.as_str())), &HashSet::new());
+        let lang: &'static str = if std::env::var("MF_LANG").as_deref() == Ok("en") { "en" } else { "zh" };
+        let dir = std::env::var("MF_SAMPLES").expect("MF_SAMPLES");
+        let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "png")).collect();
+        files.sort();
+        let all_lines = std::env::var_os("MF_LINES").is_some();
+        let (mut frames, mut counts) = (0, std::collections::BTreeMap::<usize, u32>::new());
+        for f in files {
+            let mut dec = png::Decoder::new(std::io::BufReader::new(std::fs::File::open(&f).unwrap()));
+            dec.set_transformations(png::Transformations::EXPAND | png::Transformations::ALPHA);
+            let mut reader = dec.read_info().unwrap();
+            let mut buf = vec![0; reader.output_buffer_size()];
+            let info = reader.next_frame(&mut buf).unwrap();
+            let win_h = info.height as f64 / 0.76;
+            let y0 = ((BAND.0 - 0.12) * win_h) as u32;
+            let h = ((BAND.1 - BAND.0) * win_h) as u32;
+            let row = (info.width * 4) as usize;
+            let band = &buf[y0 as usize * row..(y0 + h) as usize * row];
+            let mut best: (Vec<(i32, f64)>, Vec<Line>) = (Vec::new(), Vec::new());
+            for l in [lang, "en"] {
+                let lines = ocr::read(band, info.width, h, l).unwrap();
+                let found: Vec<(i32, f64)> = cards(&lines, &names).iter().map(|(id, ln)| (*id, ((ln.x + ln.w / 2.0) / info.width as f32) as f64)).collect();
+                if found.len() > best.0.len() || best.1.is_empty() {
+                    best = (found, lines);
+                }
+            }
+            if std::env::var_os("MF_PHRASES").is_some() {
+                for p in phrases(&best.1) {
+                    let t: Vec<String> = p.iter().map(|w| format!("{}@{:.0},{:.0},w{:.0},h{:.0}", w.text, w.x, w.y, w.w, w.h)).collect();
+                    println!("    phrase {:?} -> {:?}", t, title(&p, &names).map(|(id, l)| (id, l.text)));
+                }
+            }
+            frames += 1;
+            *counts.entry(best.0.len()).or_default() += 1;
+            let name = f.file_name().unwrap().to_string_lossy().to_string();
+            if !best.0.is_empty() || all_lines {
+                println!("{name}: {}", describe(&best.0));
+            }
+            if (best.0.len() == 1 || best.0.len() == 2) || all_lines {
+                for l in &best.1 {
+                    let mid = (l.x + l.w / 2.0) / info.width as f32;
+                    if mid > 0.25 && mid < 0.75 {
+                        println!("    {:?} mid={mid:.3} y={:.0} h={:.0}", l.text, l.y, l.h);
+                    }
+                }
+            }
+        }
+        println!("{frames} frames; cards found per frame: {counts:?}");
+    }
+    /// Every sample of one game folder (`MF_SAMPLES`) read by the old reader (the whole band) and
+    /// the new one (a search, then title reads, following the cards from frame to frame), with the
+    /// client's augment lists (`MF_AUG_EN`, `MF_AUG_ZH`). Prints the cards each found per frame
+    /// where they differ, the counts, and the time the reads took. Run by hand:
+    /// `cargo test --lib replay_game -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn replay_game() {
+        let list = |var: &str| -> Vec<(i32, String)> {
+            let (_, raw): (i64, serde_json::Value) = serde_json::from_str(&std::fs::read_to_string(std::env::var(var).expect(var)).unwrap()).unwrap();
+            crate::augments::parse(&raw).into_iter().map(|(id, a)| (id, a.name)).collect()
+        };
+        let (en, zh) = (list("MF_AUG_EN"), list("MF_AUG_ZH"));
+        let names = Names::new(en.iter().chain(zh.iter()).map(|(id, n)| (*id, n.as_str())), &HashSet::new());
+        let dir = std::env::var("MF_SAMPLES").expect("MF_SAMPLES");
+        let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "png")).collect();
+        files.sort();
+        let mut track = Tracker::default();
+        let (mut old_n, mut new_n, mut fresh_n) = (std::collections::BTreeMap::<usize, u32>::new(), std::collections::BTreeMap::<usize, u32>::new(), std::collections::BTreeMap::<usize, u32>::new());
+        let (mut old_ms, mut search_ms, mut title_ms, mut searches, mut title_reads) = (0u128, 0u128, 0u128, 0u32, 0u32);
+        let mut prev_t = -1.0;
+        for f in files {
+            let name = f.file_name().unwrap().to_string_lossy().to_string();
+            let t: f64 = name[1..7].parse().unwrap_or(0.0);
+            let mut dec = png::Decoder::new(std::io::BufReader::new(std::fs::File::open(&f).unwrap()));
+            dec.set_transformations(png::Transformations::EXPAND | png::Transformations::ALPHA);
+            let mut reader = dec.read_info().unwrap();
+            let mut buf = vec![0; reader.output_buffer_size()];
+            let info = reader.next_frame(&mut buf).unwrap();
+            buf.truncate(info.buffer_size());
+            let img = os::Image { w: info.width, h: info.height, rgba: buf };
+            let win_h = img.h as f64 / 0.76;
+            let win_w = img.w as f64;
+            let top = (0.12 * win_h).round() as i32;
+            // The old reader: the whole band, Chinese then English.
+            let y0 = ((BAND.0 - 0.12) * win_h) as u32;
+            let bh = ((BAND.1 - BAND.0) * win_h) as u32;
+            let band = crop(&img, 0, y0, img.w, bh, 1);
+            let started = Instant::now();
+            let mut old: Vec<i32> = Vec::new();
+            for l in ["zh", "en"] {
+                let lines = ocr::read(&band.rgba, band.w, band.h, l).unwrap();
+                let found: Vec<i32> = cards(&lines, &names).iter().map(|(id, _)| *id).collect();
+                if found.len() > old.len() {
+                    old = found;
+                }
+                if old.len() >= 2 {
+                    break;
+                }
+            }
+            old_ms += started.elapsed().as_millis();
+            let mut grab = |at: os::Rect, _search: bool| -> Option<(os::Image, f32)> {
+                let y = (at.y - top).max(0) as u32;
+                Some((crop(&img, at.x.max(0) as u32, y, at.w as u32, at.h as u32, 1), 1.0))
+            };
+            // Frames more than 2 s apart: the reader looked many times between, start over.
+            if t - prev_t > 2.0 {
+                track = Tracker::default();
+            }
+            prev_t = t;
+            let mut look = |track: &mut Tracker, grab: &mut dyn FnMut(os::Rect, bool) -> Option<(os::Image, f32)>| {
+                let searching = track.layout.is_none();
+                let started = Instant::now();
+                let seen = track.look(grab, win_w, win_h, &names, "zh", &["zh", "en"]);
+                let ms = started.elapsed().as_millis();
+                match seen {
+                    Seen::Cards { cards, lang, .. } => {
+                        if lang.is_some() || searching {
+                            search_ms += ms;
+                            searches += 1;
+                        } else {
+                            title_ms += ms;
+                            title_reads += 1;
+                        }
+                        cards.iter().map(|(id, _)| *id).collect::<Vec<i32>>()
+                    }
+                    _ => {
+                        search_ms += ms;
+                        searches += 1;
+                        Vec::new()
+                    }
+                }
+            };
+            // The new reader with what it knew from the frames before, then (twice: a search and
+            // a title read) as if this frame were its first.
+            let mut new = look(&mut track, &mut grab);
+            if new.is_empty() && track.layout.is_some() {
+                new = look(&mut track, &mut grab);
+            }
+            let mut fresh_track = Tracker::default();
+            let mut fresh = look(&mut fresh_track, &mut grab);
+            if fresh_track.layout.is_some() {
+                fresh = look(&mut fresh_track, &mut grab);
+            }
+            *old_n.entry(old.len()).or_default() += 1;
+            *new_n.entry(new.len()).or_default() += 1;
+            *fresh_n.entry(fresh.len()).or_default() += 1;
+            if old != new || new != fresh || std::env::var_os("MF_ALL").is_some() {
+                println!("{name}: old {old:?} new {new:?} fresh {fresh:?}");
+            }
+        }
+        println!("cards per frame: old {old_n:?}");
+        println!("                 new {new_n:?}");
+        println!("               fresh {fresh_n:?}");
+        println!("time: old {old_ms} ms; new searches {searches} x {} ms, title reads {title_reads} x {} ms", search_ms / searches.max(1) as u128, title_ms / title_reads.max(1) as u128);
+    }
+    /// One screenshot (`MF_IMAGE`, a PNG of the whole game window) read in both languages, with
+    /// the client's augment lists as the app caches them (`MF_AUG_EN`, `MF_AUG_ZH`: the
     /// "augments:*" values of the kv table). Prints what each step saw. Run by hand:
-    /// .
+    /// `cargo test --lib scan_image -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn scan_image() {
