@@ -58,10 +58,23 @@ function fail(msg) {
   process.exit(1);
 }
 
+// A source that drops a connection or answers 429/5xx is asked again (a run on 2026-12-04 failed
+// on one dropped connection out of a few hundred requests).
+const TRIES = 4;
 async function json(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA } });
-  if (!r.ok) fail(`${url}: ${r.status}`);
-  return r.json();
+  for (let i = 1; ; i++) {
+    let r;
+    try {
+      r = await fetch(url, { headers: { 'User-Agent': UA } });
+    } catch (e) {
+      if (i >= TRIES) fail(`${url}: ${e.cause?.message ?? e.message}`);
+      await new Promise((ok) => setTimeout(ok, 2000 * i));
+      continue;
+    }
+    if (r.ok) return r.json();
+    if (i >= TRIES || (r.status !== 429 && r.status < 500)) fail(`${url}: ${r.status}`);
+    await new Promise((ok) => setTimeout(ok, 2000 * i));
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

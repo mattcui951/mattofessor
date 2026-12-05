@@ -163,6 +163,9 @@ Version: 1.0.37
 
 ## Recently done
 
+- Refresh data: a run on 2026-12-04 failed on one dropped connection (`fetch failed`); every
+  request is now retried up to 4 times on a network error, 429 or 5xx.
+
 - Build templates (2026-11-29, shipped in 1.0.35): a set can be saved as a template ("坦克通用",
   any number, `templates` in content.json) and added to a champion by Link (the set follows it,
   marked with a link icon) or Copy (the champion's own). A template change (save under its title,
