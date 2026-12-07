@@ -188,6 +188,8 @@ export const fr: Dict = {
   'live.opponents': "Adversaires",
   'live.team': "Équipe {0}",
   'live.hidden': "Nom masqué",
+  'live.private': "Mode streamer",
+  'live.privateHint': "Ce joueur masque son profil (mode streamer) : aucune statistique à afficher.",
   'live.hiddenHint': "Le client masque les noms pendant cette sélection des champions. Les statistiques apparaissent au début de la partie.",
   'live.loading': "Récupération des statistiques...",
   'live.failed': "Statistiques indisponibles",

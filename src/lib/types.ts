@@ -147,7 +147,8 @@ export type Slot = {
   spells: [number, number];
   me: boolean;
   name: string;
-  status: 'loading' | 'ready' | 'error' | 'hidden';
+  /** hidden: the client hides the other team's names in champ select; private: streamer mode. */
+  status: 'loading' | 'ready' | 'error' | 'hidden' | 'private';
   error: string | null;
   card: PlayerCard | null;
 };

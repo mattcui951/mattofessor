@@ -188,6 +188,8 @@ export const ko: Dict = {
   'live.opponents': "상대",
   'live.team': "팀 {0}",
   'live.hidden': "이름 숨김",
+  'live.private': "스트리머 모드",
+  'live.privateHint': "이 플레이어는 프로필을 숨겼습니다(스트리머 모드). 표시할 전적이 없습니다.",
   'live.hiddenHint': "이 챔피언 선택에서는 이름이 숨겨집니다. 게임이 시작되면 전적이 나옵니다.",
   'live.loading': "전적 가져오는 중...",
   'live.failed': "전적을 가져올 수 없음",

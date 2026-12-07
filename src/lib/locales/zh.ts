@@ -185,6 +185,8 @@ export const zh: Dict = {
   'live.opponents': '对手',
   'live.team': '第 {0} 队',
   'live.hidden': '名字已隐藏',
+  'live.private': '主播模式',
+  'live.privateHint': '该玩家隐藏了个人资料（主播模式），查不到战绩。',
   'live.hiddenHint': '本次英雄选择中客户端隐藏了名字，对局开始后显示数据。',
   'live.loading': '正在获取数据...',
   'live.failed': '无法获取数据',

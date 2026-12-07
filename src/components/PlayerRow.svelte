@@ -42,6 +42,9 @@
         <div class="name">
           {#if slot.status === 'hidden'}
             <span class="dim">{t('live.hidden')}</span>
+          {:else if slot.status === 'private'}
+            {#if gameName}<b title={slot.name}>{gameName}</b>{/if}
+            <span class="dim" title={t('live.privateHint')}>{t('live.private')}</span>
           {:else}
             <b title={slot.name}>{gameName || '...'}</b>
             {#if card}<span class="lvl num" title={t('common.level', card.summoner.level)}>{card.summoner.level}</span>{/if}

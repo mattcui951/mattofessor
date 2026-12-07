@@ -158,6 +158,12 @@ async fn route(core: &Core, path: &str, p: &HashMap<String, String>) -> Result<V
                     }
                 }
             }
+            if arg("streamer") == "1" {
+                // The third player of the other team in streamer mode: no name, no profile.
+                if let Some(p) = state.teams.iter_mut().find(|t| !t.ally).and_then(|t| t.players.get_mut(2)) {
+                    (p.status, p.card, p.name, p.puuid) = ("private".into(), None, String::new(), String::new());
+                }
+            }
             let _ = core.app.emit("live", &state);
             *core.live.lock() = state;
             if arg("phase") != "ChampSelect" {

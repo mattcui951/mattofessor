@@ -189,6 +189,8 @@ export const en = {
   'live.opponents': 'Opponents',
   'live.team': 'Team {0}',
   'live.hidden': 'Name hidden',
+  'live.private': 'Streamer mode',
+  'live.privateHint': 'This player hides their profile (streamer mode), so there are no stats to show.',
   'live.hiddenHint': 'The client hides names in this champ select. Stats appear when the game starts.',
   'live.loading': 'Fetching stats...',
   'live.failed': 'Stats unavailable',

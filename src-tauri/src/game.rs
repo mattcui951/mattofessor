@@ -51,7 +51,8 @@ pub struct Slot {
     pub me: bool,
     /// Riot ID when known.
     pub name: String,
-    /// "loading" | "ready" | "error" | "hidden" (name hidden by the client)
+    /// "loading" | "ready" | "error" | "hidden" (name hidden by the client in champ select)
+    /// | "private" (the player hides their profile: streamer mode)
     pub status: String,
     pub error: Option<String>,
     pub card: Option<PlayerCard>,
@@ -189,12 +190,19 @@ struct Champs {
     ids: HashMap<String, i32>,
     /// Id -> key as Data Dragon writes it.
     keys: HashMap<i32, String>,
+    /// Lower-case summoner spell key ("summonerflash") -> id.
+    spells: HashMap<String, i32>,
 }
 
 impl Champs {
     fn new(list: impl IntoIterator<Item = (i32, String)>) -> Self {
         let keys: HashMap<i32, String> = list.into_iter().collect();
-        Champs { ids: keys.iter().map(|(id, key)| (key.to_ascii_lowercase(), *id)).collect(), keys }
+        Champs { ids: keys.iter().map(|(id, key)| (key.to_ascii_lowercase(), *id)).collect(), keys, spells: HashMap::new() }
+    }
+
+    fn with_spells(mut self, list: impl IntoIterator<Item = (i32, String)>) -> Self {
+        self.spells = list.into_iter().map(|(id, key)| (key.to_ascii_lowercase(), id)).collect();
+        self
     }
 
     /// 0 when the name is not a champion's.
@@ -202,9 +210,15 @@ impl Champs {
         self.ids.get(&key.to_ascii_lowercase()).copied().unwrap_or(0)
     }
 
+    /// The game's spell keys as ids (0 when not known).
+    fn spell_ids(&self, keys: &[String]) -> [i32; 2] {
+        let id = |n: usize| keys.get(n).and_then(|k| self.spells.get(&k.to_ascii_lowercase())).copied().unwrap_or(0);
+        [id(0), id(1)]
+    }
+
     async fn load() -> Self {
         match dd::get("en").await {
-            Ok(d) => Self::new(d.champions.iter().map(|(id, c)| (*id, c.key.clone()))),
+            Ok(d) => Self::new(d.champions.iter().map(|(id, c)| (*id, c.key.clone()))).with_spells(d.spells.iter().map(|(id, s)| (*id, s.key.clone()))),
             Err(e) => {
                 log::warn!("champion ids: {e:#}");
                 Self::default()
@@ -241,12 +255,16 @@ fn settle(entries: Vec<Entry>, game: &mut live::InGame, champs: &Champs) -> Vec<
             found[n] = Some(i);
         }
     }
+    // Game players the session does not list (a player in streamer mode is left out of it).
+    let mut missing: Vec<usize> = Vec::new();
     for team in [100, 200] {
         let players: Vec<usize> = (0..found.len()).filter(|n| found[*n].is_none() && side(&game.players[*n]) == team).collect();
         let left: Vec<usize> = (0..entries.len()).filter(|i| !keep[*i] && entries[*i].team_id == team).collect();
         match (players.as_slice(), left.as_slice()) {
             // Everyone the game has on this side is matched: what is left is not in this game.
             ([], _) => {}
+            // Every session player on this side is taken: the rest are not in the session.
+            (_, []) => missing.extend(players),
             ([n], [i]) => {
                 keep[*i] = true;
                 found[*n] = Some(*i);
@@ -264,7 +282,42 @@ fn settle(entries: Vec<Entry>, game: &mut live::InGame, champs: &Champs) -> Vec<
             p.champion.clone_from(key);
         }
     }
-    entries.into_iter().zip(keep).filter_map(|(e, keep)| keep.then_some(e)).collect()
+    // A missing player gets a row of their own (no puuid: nothing to look up), after the player
+    // the game lists before them on their side, so the two teams still line up lane by lane.
+    let mut after: HashMap<usize, Vec<Entry>> = HashMap::new();
+    let mut first: HashMap<i32, Vec<Entry>> = HashMap::new();
+    for n in missing {
+        let p = &game.players[n];
+        let entry = Entry {
+            puuid: String::new(),
+            champion_id: champs.id(&p.champion),
+            position: String::new(),
+            spells: champs.spell_ids(&p.spells),
+            team_id: side(p),
+            me: p.me,
+            name: if p.riot_id.contains('#') { p.riot_id.clone() } else { String::new() },
+        };
+        let before = (0..n).rev().filter(|m| side(&game.players[*m]) == entry.team_id).find_map(|m| found[m]);
+        match before {
+            Some(i) => after.entry(i).or_default().push(entry),
+            None => first.entry(entry.team_id).or_default().push(entry),
+        }
+    }
+    let mut out = Vec::new();
+    for (i, (e, keep)) in entries.into_iter().zip(keep).enumerate() {
+        if !keep {
+            continue;
+        }
+        if let Some(lead) = first.remove(&e.team_id) {
+            out.extend(lead);
+        }
+        out.push(e);
+        out.extend(after.remove(&i).unwrap_or_default());
+    }
+    for team in [100, 200] {
+        out.extend(first.remove(&team).unwrap_or_default());
+    }
+    out
 }
 
 fn start_fetches(entries: &[Entry]) {
@@ -331,7 +384,9 @@ fn build_state(phase: &str, connected: bool, roster: &Roster) -> LiveState {
                     ..Default::default()
                 };
                 if e.puuid.is_empty() {
-                    slot.status = "hidden".into();
+                    // The other team in champ select: the client hides every name there. Anyone
+                    // else without a puuid hides their profile (streamer mode).
+                    slot.status = if phase == "ChampSelect" && tid != my_team { "hidden" } else { "private" }.into();
                     return slot;
                 }
                 with_fetches(|m| match m.get(&e.puuid) {
@@ -910,6 +965,47 @@ mod tests {
         assert_eq!(puuids(&kept), puuids(&solo_queue()), "all ten stay, in the session's order");
         assert_eq!(game.players[4].champion, "Seraphine", "named after the one session player left on that side");
         assert_eq!(game.players[5].champion, "Fiddlesticks", "Data Dragon's spelling, for the icon");
+    }
+
+    #[test]
+    fn streamer_left_out_of_the_session_keeps_a_row() {
+        // The game of 2026-12-06: an enemy in streamer mode was missing from the client's
+        // session, so the panel showed five rows against four.
+        let entries: Vec<Entry> = solo_queue().into_iter().filter(|e| e.puuid != "f3").collect();
+        let mut game = live::InGame {
+            players: vec![
+                player("Me#NA1", "Smolder", "ORDER", true),
+                player("Adc#1", "Ashe", "ORDER", false),
+                player("Mid#1", "AurelionSol", "ORDER", false),
+                player("Sup#1", "Seraphine", "ORDER", false),
+                player("Jg#1", "Karthus", "ORDER", false),
+                player("F1#1", "Belveth", "CHAOS", false),
+                player("F2#1", "MissFortune", "CHAOS", false),
+                live::LivePlayer { spells: vec!["SummonerHeal".into(), "SummonerFlash".into()], ..player("", "Sona", "CHAOS", false) },
+                player("F4#1", "FiddleSticks", "CHAOS", false),
+                player("F5#1", "Ahri", "CHAOS", false),
+            ],
+            ..Default::default()
+        };
+        let ids = champs(&CHAMPS).with_spells([(4, "SummonerFlash".to_string()), (7, "SummonerHeal".to_string())]);
+        let kept = settle(entries, &mut game, &ids);
+        assert_eq!(puuids(&kept), ["me", "adc", "mid", "sup", "jg", "f1", "f2", "", "f4", "f5"], "in the game's place on its side");
+        let s = &kept[7];
+        assert_eq!((s.champion_id, s.team_id, s.spells, s.name.as_str()), (37, 200, [7, 4], ""));
+        // The next pass (no new session) finds the same row again instead of adding another.
+        assert_eq!(puuids(&settle(kept, &mut game, &ids)).len(), 10);
+
+        // Missing first on their side: before everyone else there.
+        let entries: Vec<Entry> = solo_queue().into_iter().filter(|e| e.puuid != "me").collect();
+        let mut game = live::InGame { players: game.players[..5].to_vec(), ..Default::default() };
+        let kept = settle(entries, &mut game, &ids);
+        assert_eq!(&puuids(&kept)[..5], ["", "adc", "mid", "sup", "jg"]);
+        assert!(kept[0].me && kept[0].name == "Me#NA1");
+
+        let st = build_state("InProgress", true, &Roster { queue_id: 420, entries: kept, ..Default::default() });
+        assert_eq!(st.teams[0].players[0].status, "private");
+        let cs = build_state("ChampSelect", true, &Roster { entries: vec![Entry { team_id: 100, me: true, puuid: "me".into(), ..Default::default() }, Entry { team_id: 200, ..Default::default() }], ..Default::default() });
+        assert_eq!(cs.teams[1].players[0].status, "hidden", "champ select hides the other team's names");
     }
 
     #[test]

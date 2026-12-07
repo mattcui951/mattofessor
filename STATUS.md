@@ -1,9 +1,18 @@
 # Status
 
-Updated: 2026-12-04
+Updated: 2026-12-06
 Version: 1.0.37
 
 ## In progress
+
+- Streamer mode keeps its row (2026-12-06, not released): in the 2026-12-06 22:54 game an enemy
+  in streamer mode was missing from the client's session (9 puuids), so `game::settle` dropped
+  them and the panel showed 5 rows against 4. Now a game player the session does not list gets
+  a row of their own (champion and spells from the game, placed in the game's order on their
+  side), status `private`, shown as "Streamer mode" (主播模式) with a hint. Champ select's hidden
+  enemy names stay `hidden`. Dev: `/demo_game?streamer=1`. Verified: replay test
+  (`streamer_left_out_of_the_session_keeps_a_row`), the overlay in the browser preview (5 v 5
+  lined up). Not verified: a real game with a streamer (what name, if any, the game reports).
 
 - Card reader rework (2026-12-04, released in 1.0.37): in the 2026-12-03 games the reader often showed
   2 of 3 cards, hid the win rates mid-pick, or showed nothing for a whole pick. Causes, from the

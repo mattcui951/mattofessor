@@ -188,6 +188,8 @@ export const zhTW: Dict = {
   'live.opponents': '對手',
   'live.team': '第 {0} 隊',
   'live.hidden': '名字已隱藏',
+  'live.private': '實況主模式',
+  'live.privateHint': '此玩家隱藏了個人資料（實況主模式），無法顯示戰績。',
   'live.hiddenHint': '本次英雄選擇中客戶端隱藏了名字，對局開始後顯示資料。',
   'live.loading': '正在獲取資料...',
   'live.failed': '無法獲取資料',

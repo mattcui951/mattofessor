@@ -188,6 +188,8 @@ export const ja: Dict = {
   'live.opponents': "対戦相手",
   'live.team': "チーム{0}",
   'live.hidden': "名前非表示",
+  'live.private': "配信者モード",
+  'live.privateHint': "このプレイヤーはプロフィールを非表示にしています（配信者モード）。表示できるデータはありません。",
   'live.hiddenHint': "このチャンピオン選択では名前が非表示です。試合開始時に戦績が表示されます。",
   'live.loading': "戦績を取得中...",
   'live.failed': "戦績を取得できません",
