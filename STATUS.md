@@ -1,11 +1,11 @@
 # Status
 
 Updated: 2026-12-06
-Version: 1.0.37
+Version: 1.0.38
 
 ## In progress
 
-- Streamer mode keeps its row (2026-12-06, not released): in the 2026-12-06 22:54 game an enemy
+- Streamer mode keeps its row (2026-12-06, released in 1.0.38): in the 2026-12-06 22:54 game an enemy
   in streamer mode was missing from the client's session (9 puuids), so `game::settle` dropped
   them and the panel showed 5 rows against 4. Now a game player the session does not list gets
   a row of their own (champion and spells from the game, placed in the game's order on their
