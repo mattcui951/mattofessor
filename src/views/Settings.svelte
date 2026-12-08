@@ -212,7 +212,7 @@
               type="range"
               min={MIN_OVERLAY_OPACITY * 100}
               max="100"
-              step="5"
+              step="1"
               value={Math.round((opacity ?? themeOpacity) * 100)}
               aria-label={t('panel.opacity')}
               oninput={(e) => updateSettings({ overlayOpacity: Number(e.currentTarget.value) / 100 }, { debounce: true })}

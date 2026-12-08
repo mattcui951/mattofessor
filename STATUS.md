@@ -179,9 +179,10 @@ Version: 1.0.38
   one read "over 1 games" / "Last 1 games" (`countText` and `.one` keys, as `common.games.one`);
   Russian Settings ran 73 px off a minimum-size window (rows wrap, the size switch's options take
   two lines). Not fixed, mock only: a killed mock leaves its lockfile, so the title keeps saying
-  "connected" (the real client counts only while its process runs). Still to check from that
-  pass: card reader labels drawn at 324 px and overlapping (likely the test's window size),
-  opacity slider at 95 beside a "97%" label, tray icon and hotkeys (not driven), client restart.
+  "connected" (the real client counts only while its process runs). The opacity slider sat at
+  95 beside a "97%" label (step 5 cannot hold a theme's 97): now steps by 1. Not a bug: card
+  labels at 324 px came from the test drawing them in a 900 px tall box; at a real band height
+  they sit right. Still unchecked: tray icon, hotkeys, a client restart.
 
 - Refresh data: a run on 2026-12-04 failed on one dropped connection (`fetch failed`); every
   request is now retried up to 4 times on a network error, 429 or 5xx.
