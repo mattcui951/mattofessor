@@ -24,7 +24,7 @@
   import { searchChamps } from '../lib/champSearch';
   import { champIndex, loadChampSearch } from '../lib/champFind.svelte';
   import { shardName, champ, champIcon, dd, itemIcon, itemName, loadOtherNames, otherNames, rune, runeIcon, spell, spellIcon } from '../lib/dd.svelte';
-  import { num, pct, roleName } from '../lib/format';
+  import { countText, num, pct, roleName } from '../lib/format';
   import { aramStarters, setFromStats } from '../lib/starters';
   import { i18n, t } from '../lib/i18n.svelte';
   import { aramTier, bracket, pct1, setBracket, share } from '../lib/meta.svelte';
@@ -312,19 +312,19 @@
           {#if build.mode === 'aram' && hexChamp?.champion}
             {@const c = hexChamp.champion}
             <div class="sub num">
-              {t('hex.headWin')} <b class="wr">{pct1(c.winRate)}%</b> · {t('hex.headRank', c.rank, hexChamp.champions)} · {t('builds.sample', num(c.games))} · {t('hex.headPick', share(c.pickRate))} · {hexChamp.source.patch}
+              {t('hex.headWin')} <b class="wr">{pct1(c.winRate)}%</b> · {t('hex.headRank', c.rank, hexChamp.champions)} · {countText('builds.sample', c.games, num(c.games))} · {t('hex.headPick', share(c.pickRate))} · {hexChamp.source.patch}
             </div>
             <!-- Its win rate in every skill bracket; picking one picks the bracket for the whole page. -->
             {#if hexChamp.bands.length > 1}
               <div class="roles brackets">
                 {#each hexChamp.bands as r (r.bracket)}
-                  <button class:on={bracket() === r.bracket} title={t('builds.sample', num(r.games))} onclick={() => setBracket(r.bracket)}>
+                  <button class:on={bracket() === r.bracket} title={countText('builds.sample', r.games, num(r.games))} onclick={() => setBracket(r.bracket)}>
                     {t(`bracket.${r.bracket}`)} <span class="num">{pct1(r.winRate)}%</span>
                   </button>
                 {/each}
               </div>
             {/if}
-          {:else if build.games > 0}<div class="sub num">{t('builds.sample', num(build.games))} · {t('builds.wr', pct(build.wins, build.games))}</div>{/if}
+          {:else if build.games > 0}<div class="sub num">{countText('builds.sample', build.games, num(build.games))} · {t('builds.wr', pct(build.wins, build.games))}</div>{/if}
           {#if build.mode === 'rift'}
             <div class="roles">
               {#each build.roles as r (r.value)}

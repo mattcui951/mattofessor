@@ -34,8 +34,16 @@ export function day(d: string | number | Date): string {
   return new Date(d).toLocaleDateString(locale(i18n.lang).tag);
 }
 
+/** Texts that have a `<key>.one` form for a count of 1 ("1 game", not "1 games"). */
+type Counted = 'common.games' | 'recs.games' | 'profile.recent' | 'builds.sample' | 'score.games';
+
+/** A count's text: the `.one` form for 1, else the plural one; `shown` is the count as displayed. */
+export function countText(key: Counted, n: number, shown: string | number = n): string {
+  return t(n === 1 ? `${key}.one` : key, shown);
+}
+
 export function gamesText(n: number): string {
-  return n === 1 ? t('common.game', n) : t('common.games', n);
+  return countText('common.games', n);
 }
 
 export function one(n: number): string {

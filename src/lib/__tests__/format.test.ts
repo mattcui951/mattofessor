@@ -5,7 +5,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }));
 
 import { _dicts, i18n } from '../i18n.svelte';
 import { LOCALES } from '../locales';
-import { ago, compact, dec, gamesText, kdaRatio, num, ordinal, positionRole, queueName, roleName, tagText } from '../format';
+import { ago, compact, countText, dec, gamesText, kdaRatio, num, ordinal, positionRole, queueName, roleName, tagText } from '../format';
 import { tierScore, tierText } from '../dd.svelte';
 import { errorText } from '../state.svelte';
 import { cooldownFor } from '../../overlay/spells';
@@ -35,6 +35,10 @@ describe('i18n', () => {
 describe('errorText', () => {
   it('translates coded backend errors', () => {
     expect(errorText('[no-build] No high-elo games on this champion yet')).toBe('No high-elo games on this champion yet');
+    // A dropped connection reads as one sentence, without the request's URL and OS error.
+    expect(errorText('[client-unreachable] League client not reachable (/lol-summoner/v1/alias/lookup): error sending request (os error 10061)')).toBe(
+      'League client is not answering. Try again in a moment.',
+    );
     i18n.lang = 'zh';
     expect(errorText('[no-player:Foo#NA1] No player named Foo#NA1')).toBe('找不到玩家 Foo#NA1');
     expect(errorText('[unknown-code] Something')).toBe('Something');
@@ -85,6 +89,12 @@ describe('format', () => {
   it('pluralizes games and KDA', () => {
     expect(gamesText(1)).toBe('1 game');
     expect(gamesText(3)).toBe('3 games');
+    expect(countText('score.games', 1)).toBe('over 1 game');
+    expect(countText('profile.recent', 2)).toBe('Last 2 games');
+    expect(countText('builds.sample', 1200, '1,200')).toBe('1,200 games');
+    i18n.lang = 'fr';
+    expect(countText('score.games', 1)).toBe('sur 1 partie');
+    i18n.lang = 'en';
     expect(kdaRatio(5, 0, 3)).toBe('Perfect');
     expect(kdaRatio(5, 2, 3)).toBe('4.00');
   });

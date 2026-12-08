@@ -6,7 +6,7 @@
    */
   import Grade from './Grade.svelte';
   import Img from './Img.svelte';
-  import { num } from '../lib/format';
+  import { countText, num } from '../lib/format';
   import { api } from '../lib/api';
   import { HEX_TTL, show } from '../lib/cache';
   import { champName } from '../lib/dd.svelte';
@@ -53,7 +53,7 @@
 {#snippet line(a: AugRow)}
   {@const info = augment(a.id)}
   {@const tier = augTier(a)}
-  <div class="ln" class:took={took.has(a.id)} title={t('recs.games', num(a.games))}>
+  <div class="ln" class:took={took.has(a.id)} title={countText('recs.games', a.games, num(a.games))}>
     {#if tier}<Grade {tier} size={16} />{:else}<span></span>{/if}
     <Img src={info?.icon ?? null} size={20} plate />
     <span class="nm">{info?.name ?? `#${a.id}`}</span>
@@ -69,7 +69,7 @@
     {#if tier}<Grade {tier} size={compact ? 16 : 18} />{:else}<span></span>{/if}
     <Img src={info?.icon ?? null} size={compact ? 22 : 26} plate />
     <span class="nm">{info?.name ?? `#${a.id}`}</span>
-    <span class="st num" title={t('recs.games', num(a.games))}>
+    <span class="st num" title={countText('recs.games', a.games, num(a.games))}>
       <b class:hi={!bad} class:lo={bad}>{delta(a.delta)}</b>
       {#if !compact}<small>{pct1(a.winRate)}%</small>{/if}
     </span>

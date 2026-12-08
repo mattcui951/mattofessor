@@ -414,12 +414,26 @@
   .row {
     justify-self: stretch;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 6px 16px;
     min-height: 36px;
     padding: 4px 0;
     border-bottom: 1px solid var(--seam);
+  }
+  /* The label wraps first; the control drops below it only when both cannot share a line. */
+  .row > span:first-child {
+    flex: 1 1 160px;
+  }
+  /* A long option (Russian, a narrow window) takes two lines instead of running off the page. */
+  .row :global(.seg button) {
+    flex: 1 1 auto;
+    white-space: normal;
+    height: auto;
+    min-height: 26px;
+    line-height: 1.2;
+    padding-block: 3px;
   }
   .note {
     color: var(--text-3);

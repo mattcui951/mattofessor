@@ -58,7 +58,7 @@ impl Lcu {
         if let Some(b) = body {
             req = req.json(b);
         }
-        let resp = req.send().await.with_context(|| format!("League client not reachable ({path})"))?;
+        let resp = req.send().await.with_context(|| format!("[client-unreachable] League client not reachable ({path})"))?;
         let status = resp.status();
         let text = resp.text().await.unwrap_or_default();
         if !status.is_success() {

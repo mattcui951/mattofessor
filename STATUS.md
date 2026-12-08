@@ -172,6 +172,17 @@ Version: 1.0.38
 
 ## Recently done
 
+- QA pass fixes (2026-12-08, not released): a full QA pass (gstack `/gstack-qa-only` in Codex,
+  run output in the untracked `tools/.qa/`) found, and these are now fixed and checked in the dev
+  app: a dropped client connection showed the raw request error (URL, "os error 10061"), now
+  "League client is not answering" (`[client-unreachable]` in lcu.rs, all 8 languages); counts of
+  one read "over 1 games" / "Last 1 games" (`countText` and `.one` keys, as `common.games.one`);
+  Russian Settings ran 73 px off a minimum-size window (rows wrap, the size switch's options take
+  two lines). Not fixed, mock only: a killed mock leaves its lockfile, so the title keeps saying
+  "connected" (the real client counts only while its process runs). Still to check from that
+  pass: card reader labels drawn at 324 px and overlapping (likely the test's window size),
+  opacity slider at 95 beside a "97%" label, tray icon and hotkeys (not driven), client restart.
+
 - Refresh data: a run on 2026-12-04 failed on one dropped connection (`fetch failed`); every
   request is now retried up to 4 times on a network error, 429 or 5xx.
 

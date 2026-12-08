@@ -8,7 +8,7 @@
   import SearchBox from '../components/SearchBox.svelte';
   import TagChip from '../components/TagChip.svelte';
   import { champIcon, champName, profileIcon, tierColor, tierText } from '../lib/dd.svelte';
-  import { ago, compact, dec, gamesText, one, pct, roleName } from '../lib/format';
+  import { ago, compact, countText, dec, gamesText, one, pct, roleName } from '../lib/format';
   import { i18n, t } from '../lib/i18n.svelte';
   import { findMe, meId, openProfile, profiles, refresh, scoreOf } from '../lib/profiles.svelte';
   import { app, go } from '../lib/state.svelte';
@@ -196,7 +196,7 @@
           <div class="perf">
             <div class="avg">
               <span class="num big">{dec(perfStats.avg)}</span>
-              <span class="dim">{t('score.avg')} · {t('score.games', perfStats.games)}</span>
+              <span class="dim">{t('score.avg')} · {countText('score.games', perfStats.games)}</span>
             </div>
             <div class="counts">
               <span title={t('score.mvpHint')}><ScoreBadge size="sm" badge="mvp" /> <b class="num">×{perfStats.mvp}</b></span>
@@ -282,7 +282,7 @@
           {/each}
         </div>
         {#if played.length}
-          <span class="summary num">{t('profile.recent', played.length)} · {t('row.recentWr', fWins, played.length - fWins)} · <b style="color:{pct(fWins, played.length) >= 50 ? 'var(--win)' : 'var(--death)'}">{t('common.wr', pct(fWins, played.length))}</b></span>
+          <span class="summary num">{countText('profile.recent', played.length)} · {t('row.recentWr', fWins, played.length - fWins)} · <b style="color:{pct(fWins, played.length) >= 50 ? 'var(--win)' : 'var(--death)'}">{t('common.wr', pct(fWins, played.length))}</b></span>
         {/if}
       </div>
       <div class="list">
