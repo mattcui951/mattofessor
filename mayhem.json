@@ -1,5 +1,5 @@
 {
- "patch": "26.23",
+ "patch": "26.24",
  "source": {
   "name": "League of Legends Wiki",
   "url": "https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem",
@@ -520,7 +520,7 @@
     "zh-TW": "連續擊殺、終結連殺和摧毀防禦塔都會讓士兵興奮，讓他們為炒熱氣氛的隊伍掉落鐵砧！",
     "ja": "マルチキル、シャットダウン、タワーの破壊を達成するとミニオンが興奮し、盛り上げてくれたチーム向けの金床をドロップする！",
     "ko": "다중 킬, 제압 및 포탑 파괴 시 미니언을 열광시켜 환호를 유도한 팀에게 모루를 떨어뜨리도록 합니다!",
-    "es": "¡Los asesinatos múltiples, los exterminios y la destrucción de torretas hacen que los súbditos se vengan arriba, por lo que otorgarán yunques al equipo que genere tal entusiasmo!",
+    "es": "¡Los asesinatos múltiples, poner fin a una racha enemiga y la destrucción de torretas hacen que los súbditos se vengan arriba, por lo que otorgarán yunques al equipo que genere tal entusiasmo!",
     "fr": "Les éliminations multiples, les interruptions et la destruction de tourelles réjouissent les sbires, qui laissent alors tomber des enclumes pour l'équipe à l'origine de cette effervescence !",
     "ru": "Множественные убийства, конец серии убийств и уничтожение башен воодушевляют миньонов – они бросают наковальни воодушевившей их команде!"
    }
@@ -659,14 +659,14 @@
    },
    "official": true,
    "effect": {
-    "en": "All players have their level cap increased to 21 and gain additiona experience. Gain an extra Augment at level 21!",
+    "en": "All players have their level cap increased to 21 and gain additional experience. Gain an extra Augment at level 21!",
     "zh": "所有玩家的等级上限提升至21并获得额外经验值。在21级时获得一个额外的强化符文！",
     "zh-TW": "所有玩家的等級上限提升至21，並可獲得額外經驗值。等級21時可獲得額外增幅裝置！",
     "ja": "全プレイヤーのレベル上限が21まで増加し、追加の経験値を獲得する。レベル21に到達すると追加のオーグメントを獲得できる！",
-    "ko": "모든 플레이어의 레벨 제한이 21로 증가하며, 추가 경험치를 획득합니다. 21레벨에 추가 증강을 획득합니다!",
+    "ko": "모든 플레이어의 레벨 한도가 21로 증가하며 추가 경험치를 획득합니다. 21레벨에 추가 증강을 획득합니다!",
     "es": "El límite de nivel de todos los jugadores aumenta a 21 y se obtiene experiencia adicional. ¡Consigue un aumento adicional al nivel 21!",
     "fr": "Tous les joueurs voient leur niveau maximum augmenté à 21 et gagnent de l'expérience supplémentaire. Vous gagnez une optimisation supplémentaire au niveau 21 !",
-    "ru": "Макс. уровень всех чемпионов – 21, и они получают больше опыта. Достигнув 21-го уровня, вы получите доп. аугментацию!"
+    "ru": "Макс. уровень всех чемпионов – 21, они получают больше опыта. Достигнув 21-го уровня, вы получите доп. аугментацию!"
    }
   },
   {
@@ -1746,7 +1746,7 @@
    "W": {
     "en": "Astral Infusion",
     "zh": "星之灌注",
-    "zh-TW": "星之祝福",
+    "zh-TW": "星界灌注",
     "ja": "星霊の癒し",
     "ko": "은하의 마력",
     "es": "Inyección astral",
@@ -6969,7 +6969,7 @@
     "zh-TW": "奪命氣息",
     "ja": "鬼哭啾々",
     "ko": "최후의 숨결",
-    "es": "Último aliento",
+    "es": "Ímpetu del viento",
     "fr": "Dernier soupir",
     "ru": "Последний вздох"
    }
@@ -10210,7 +10210,7 @@
      "name": {
       "en": "Astral Infusion",
       "zh": "星之灌注",
-      "zh-TW": "星之祝福",
+      "zh-TW": "星界灌注",
       "ja": "星霊の癒し",
       "ko": "은하의 마력",
       "es": "Inyección astral",
@@ -14209,14 +14209,14 @@
  },
  "augments": {
   "1001": {
-   "en": "Dealing and receiving champion damage grants you 1 stack of <keyword>Juggernauting</keyword> for 6 seconds. For every 7 stacks of <keyword>Juggernauting</keyword> you gain <attention>25 - 75 (based on level) Adaptive Force</attention>, <scaleArmor>5 - 10 (based on level) Armor</scaleArmor>, <scaleMR>5 - 10 (based on level) Magic Resist</scaleMR>, <attention>10% Size</attention>, and <status>8% Tenacity</status>.<br><br><rules>Stacks fall off faster the more you have.",
-   "zh": "在造成或承受英雄伤害时为你提供1层持续6秒的<keyword>战神附体</keyword>。每7层<keyword>战神附体</keyword>，你获得<attention>25 - 75（基于等级）适应之力</attention>、<scaleArmor>5 - 10（基于等级）护甲</scaleArmor>、<scaleMR>5 - 10（基于等级）魔法抗性</scaleMR>、<attention>10%体型</attention>和<status>8%韧性</status>。<br><br><rules>你拥有的层数越多，层数就衰减得越快。",
-   "zh-TW": "對敵方英雄造成傷害或自敵方英雄承受傷害時，會獲得1層<keyword>重型武裝</keyword>，持續6秒。每獲得7層<keyword>重型武裝</keyword>，你便會獲得<attention>25 - 75（依等級）適性之力</attention>、<scaleArmor>5 - 10（依等級）物防</scaleArmor>、<scaleMR>5 - 10（依等級）魔防</scaleMR>、<attention>10%體型</attention>和<status>8%韌性</status>。<br><br><rules>層數越多，消散得越快。",
-   "ja": "チャンピオンにダメージを与えるか、チャンピオンからダメージを受けると、6秒間、<keyword>ジャガーノート</keyword>のスタックを1獲得する。<keyword>ジャガーノート</keyword>のスタックが7たまるごとに、<attention>アダプティブフォースが25 - 75（レベルに応じて）</attention>、<scaleArmor>物理防御が5 - 10（レベルに応じて）</scaleArmor>、<scaleMR>魔法防御が5 - 10（レベルに応じて）</scaleMR>、<attention>サイズが10%</attention>、<status>行動妨害耐性が8%</status>増加する。<br><br><rules>スタック数が多いほど、スタックの減少が早くなる。",
-   "ko": "챔피언에게 피해를 입히거나 받으면 6초 동안 <keyword>전쟁기계 출동</keyword> 1중첩을 얻습니다. <keyword>전쟁기계 출동</keyword> 7중첩마다 <attention>적응형 능력치를 25 - 75 (레벨에 따라)</attention>, <scaleArmor>방어력을 5 - 10 (레벨에 따라)</scaleArmor>, <scaleMR>마법 저항력을 5 - 10 (레벨에 따라)</scaleMR>, <attention>크기를 10%</attention>, <status>강인함을 8%</status> 얻습니다.<br><br><rules>중첩 수가 많을수록 중첩이 빠르게 사라집니다.",
-   "es": "Infligir y recibir daño de campeones otorga 1 acumulación de <keyword>Colosificación</keyword> durante 6 s. Por cada 7 acumulaciones de <keyword>Colosificación</keyword>, otorga <attention>25 - 75 (según el nivel) de fuerza adaptable</attention>, <scaleArmor>5 - 10 (según el nivel) de armadura</scaleArmor>, <scaleMR>5 - 10 (según el nivel) de resistencia mágica</scaleMR>, un <attention>10% de tamaño</attention> y un <status>8% de tenacidad</status>.<br><br><rules>Cuantas más acumulaciones tengas, antes expirarán.",
-   "fr": "Infliger ou subir des dégâts de champion vous octroie 1 effet cumulé de <keyword>Titanesque</keyword> pendant 6 sec. Tous les 7 effets cumulés de <keyword>Titanesque</keyword>, vous gagnez <attention>25 - 75 (selon le niveau) force adaptative</attention>, <scaleArmor>5 - 10 (selon le niveau) armure</scaleArmor>, <scaleMR>5 - 10 (selon le niveau) résistance magique</scaleMR>, <attention>10% de taille</attention> et <status>8% ténacité</status>.<br><br><rules>Plus vous possédez d'effets cumulés, plus ils expirent rapidement.",
-   "ru": "При нанесении урона чемпионам и получении урона от них вы получаете 1 зар. <keyword>Джаггернаута</keyword> на 6 сек. За каждые 7 зар. <keyword>Джаггернаута</keyword> вы получаете <attention>25 - 75 (зависит от уровня) адапт. силы</attention>, <scaleArmor>5 - 10 (зависит от уровня) брони</scaleArmor>, <scaleMR>5 - 10 (зависит от уровня) сопр. магии</scaleMR>, <attention>10% размера</attention> и <status>8% стойкости</status>.<br><br><rules>Чем больше зарядов, тем быстрее вы их теряете."
+   "en": "Dealing and receiving champion damage grants you 1 stack of <keyword>Juggernauting</keyword> for 6 seconds. For every 8 stacks of <keyword>Juggernauting</keyword> you gain <attention>25 - 75 (based on level) Adaptive Force</attention>, <scaleArmor>5 - 10 (based on level) Armor</scaleArmor>, <scaleMR>5 - 10 (based on level) Magic Resist</scaleMR>, <attention>10% Size</attention>, and <status>8% Tenacity</status>.<br><br><rules>Stacks fall off faster the more you have.",
+   "zh": "在造成或承受英雄伤害时为你提供1层持续6秒的<keyword>战神附体</keyword>。每8层<keyword>战神附体</keyword>，你获得<attention>25 - 75（基于等级）适应之力</attention>、<scaleArmor>5 - 10（基于等级）护甲</scaleArmor>、<scaleMR>5 - 10（基于等级）魔法抗性</scaleMR>、<attention>10%体型</attention>和<status>8%韧性</status>。<br><br><rules>你拥有的层数越多，层数就衰减得越快。",
+   "zh-TW": "對敵方英雄造成傷害或自敵方英雄承受傷害時，會獲得1層<keyword>重型武裝</keyword>，持續6秒。每獲得8層<keyword>重型武裝</keyword>，你便會獲得<attention>25 - 75（依等級）適性之力</attention>、<scaleArmor>5 - 10（依等級）物防</scaleArmor>、<scaleMR>5 - 10（依等級）魔防</scaleMR>、<attention>10%體型</attention>和<status>8%韌性</status>。<br><br><rules>層數越多，消散得越快。",
+   "ja": "チャンピオンにダメージを与えるか、チャンピオンからダメージを受けると、6秒間、<keyword>ジャガーノート</keyword>のスタックを1獲得する。<keyword>ジャガーノート</keyword>のスタックが8たまるごとに、<attention>アダプティブフォースが25 - 75（レベルに応じて）</attention>、<scaleArmor>物理防御が5 - 10（レベルに応じて）</scaleArmor>、<scaleMR>魔法防御が5 - 10（レベルに応じて）</scaleMR>、<attention>サイズが10%</attention>、<status>行動妨害耐性が8%</status>増加する。<br><br><rules>スタック数が多いほど、スタックの減少が早くなる。",
+   "ko": "챔피언에게 피해를 입히거나 받으면 6초 동안 <keyword>전쟁기계 출동</keyword> 1중첩을 얻습니다. <keyword>전쟁기계 출동</keyword> 8중첩마다 <attention>적응형 능력치를 25 - 75 (레벨에 따라)</attention>, <scaleArmor>방어력을 5 - 10 (레벨에 따라)</scaleArmor>, <scaleMR>마법 저항력을 5 - 10 (레벨에 따라)</scaleMR>, <attention>크기를 10%</attention>, <status>강인함을 8%</status> 얻습니다.<br><br><rules>중첩 수가 많을수록 중첩이 빠르게 사라집니다.",
+   "es": "Infligir y recibir daño de campeones otorga 1 acumulación de <keyword>Colosificación</keyword> durante 6 s. Por cada 8 acumulaciones de <keyword>Colosificación</keyword>, otorga <attention>25 - 75 (según el nivel) de fuerza adaptable</attention>, <scaleArmor>5 - 10 (según el nivel) de armadura</scaleArmor>, <scaleMR>5 - 10 (según el nivel) de resistencia mágica</scaleMR>, un <attention>10% de tamaño</attention> y un <status>8% de tenacidad</status>.<br><br><rules>Cuantas más acumulaciones tengas, antes expirarán.",
+   "fr": "Infliger ou subir des dégâts de champion vous octroie 1 effet cumulé de <keyword>Titanesque</keyword> pendant 6 sec. Tous les 8 effets cumulés de <keyword>Titanesque</keyword>, vous gagnez <attention>25 - 75 (selon le niveau) force adaptative</attention>, <scaleArmor>5 - 10 (selon le niveau) armure</scaleArmor>, <scaleMR>5 - 10 (selon le niveau) résistance magique</scaleMR>, <attention>10% de taille</attention> et <status>8% ténacité</status>.<br><br><rules>Plus vous possédez d'effets cumulés, plus ils expirent rapidement.",
+   "ru": "При нанесении урона чемпионам и получении урона от них вы получаете 1 зар. <keyword>Джаггернаута</keyword> на 6 сек. За каждые 8 зар. <keyword>Джаггернаута</keyword> вы получаете <attention>25 - 75 (зависит от уровня) адапт. силы</attention>, <scaleArmor>5 - 10 (зависит от уровня) брони</scaleArmor>, <scaleMR>5 - 10 (зависит от уровня) сопр. магии</scaleMR>, <attention>10% размера</attention> и <status>8% стойкости</status>.<br><br><rules>Чем больше зарядов, тем быстрее вы их теряете."
   },
   "1002": {
    "en": "Gain <scaleBonus>100 Item Haste</scaleBonus> (equivalent to 50% Item CDR).<br><br><rules>Item Haste reduces the cooldown of all Item Abilities.</rules>",
@@ -15039,14 +15039,14 @@
    "ru": "Число постоянных <keywordMajor>зарядов</keywordMajor>, получаемых вами при применении умений, растет на 100%!"
   },
   "1205": {
-   "en": "Convert <scaleAD>Bonus Attack Damage</scaleAD> to <scaleAP>Ability Power</scaleAP>. Gain <scaleAP>15% Ability Power</scaleAP>.",
-   "zh": "将<scaleAD>额外攻击力</scaleAD>转化为<scaleAP>法术强度</scaleAP>。获得<scaleAP>15%法术强度</scaleAP>。",
-   "zh-TW": "將<scaleAD>額外物攻</scaleAD>轉換為<scaleAP>魔攻</scaleAP>。增加<scaleAP>15%魔攻</scaleAP>。",
-   "ja": "<scaleAD>増加攻撃力</scaleAD>を<scaleAP>魔力</scaleAP>に変換する。<scaleAP>魔力が15%</scaleAP>増加する。",
-   "ko": "<scaleAD>추가 공격력</scaleAD>을 <scaleAP>주문력</scaleAP>으로 전환합니다. <scaleAP>주문력이 15%</scaleAP> 증가합니다.",
-   "es": "Convierte el <scaleAD>daño de ataque adicional</scaleAD> en <scaleAP>poder de habilidad</scaleAP>. Obtienes un <scaleAP>15% de poder de habilidad</scaleAP>.",
-   "fr": "Convertit les <scaleAD>dégâts d'attaque bonus</scaleAD> en <scaleAP>puissance bonus</scaleAP>. Vous gagnez <scaleAP>+15% de puissance</scaleAP>.",
-   "ru": "Преобразует <scaleAD>дополнительную силу атаки</scaleAD> в <scaleAP>силу умений</scaleAP>. Вы получаете <scaleAP>15% силы умений</scaleAP>."
+   "en": "<rules>Converts at a rate of <scaleAP>1.67 Ability Power</scaleAP> per point of <scaleAD>Attack Damage</scaleAD>.</rules>",
+   "zh": "<rules>每点<scaleAD>攻击力</scaleAD>转化为<scaleAP>1.67法术强度</scaleAP>。</rules>",
+   "zh-TW": "<rules>每1點<scaleAD>物攻</scaleAD>可換得<scaleAP>1.67魔攻</scaleAP>。</rules>",
+   "ja": "<rules><scaleAD>攻撃力</scaleAD>1ポイントごとに<scaleAP>魔力1.67</scaleAP>の割合で変換される。</rules>",
+   "ko": "<rules>전환 비율은 <scaleAD>공격력</scaleAD> 1당 <scaleAP>주문력 1.67</scaleAP>입니다.</rules>",
+   "es": "<rules>Convierte a una tasa de <scaleAP>1.67 de poder de habilidad</scaleAP> por punto de <scaleAD>daño de ataque</scaleAD>.</rules>",
+   "fr": "<rules>Convertit à raison de <scaleAP>1.67 puissance</scaleAP> par point de <scaleAD>dégâts d'attaque</scaleAD>.</rules>",
+   "ru": "<rules><scaleAP>1.67 силы умений</scaleAP> за каждую 1 <scaleAD>силы атаки</scaleAD>.</rules>"
   },
   "1206": {
    "en": "Convert <scaleAP>Ability Power</scaleAP> to <scaleAD>Bonus Attack Damage</scaleAD> and gain <scaleAD>15% AD Attack Damage</scaleAD>.<br><br><rules>Converts at a rate of <scaleAD>0.6 Attack Damage</scaleAD> per point of <scaleAP>Ability Power</scaleAP>.</rules>",
@@ -16028,6 +16028,16 @@
    "fr": "Après avoir soigné votre allié ou octroyé un bouclier avec compétence choisie, votre prochaine attaque de base gagne <attention>300 de portée d'attaque</attention> bonus, <speed>75% de vitesse d'attaque</speed> et inflige <magicDamage>2.5% (+20% de puissance de soins et boucliers) pts de dégâts magiques bonus en fonction des PV max de la cible</magicDamage>.<br><br><rules>Les tourelles subissent des dégâts magiques équivalents à 2.5% des PV max. </rules>",
    "ru": "При лечении или наложении щита с помощью умения выбранное умение <attention>дальность атаки растет на 300</attention>, а <speed>скорость атаки – на 75%</speed> для вашей следующей автоатаки, она дополнительно наносит <magicDamage>маг. урон в размере 2.5% (+20% силы лечения и щитов) от макс. здоровья цели</magicDamage>.<br><br><rules>Башни получают маг. урон в размере 2.5% от макс. здоровья. </rules>"
   },
+  "2134": {
+   "en": "Gain <spellName>Surge Field</spellName> Summoner Spell.<br><br>On cast, spawn a <keywordMajor>Zone</keywordMajor> for 10 seconds. While inside, gain <speed>40% Movement Speed</speed> and <scaleAbilityHaste>150 Basic Ability Haste</scaleAbilityHaste>, and fire missiles that deal <magicDamage>30% of damage dealt</magicDamage> to enemies.<br><br><rules>Cooldown starts when the Zone expires.</rules>",
+   "zh": "获得召唤师技能<spellName>电涌力场</spellName>。<br><br>施放时生成一片持续10秒的<keywordMajor>区域</keywordMajor>。在其中时，获得<speed>40%移动速度</speed>和<scaleAbilityHaste>150基础技能急速</scaleAbilityHaste>，还会发射飞弹，对敌人造成相当于<magicDamage>30%所造成伤害的伤害</magicDamage>。<br><br><rules>区域持续时间结束时进入冷却时间。</rules>",
+   "zh-TW": "獲得<spellName>高能量場域</spellName>召喚師技能。<br><br>施放時，生成一個<keywordMajor>區域</keywordMajor>，持續10秒。在區域內時，獲得<speed>40%跑速</speed>和<scaleAbilityHaste>150基礎技能加速</scaleAbilityHaste>，且會發射飛彈，傷害量等同於你對敵軍<magicDamage>造成傷害的30%</magicDamage>。<br><br><rules>冷卻時間會從區域消失時開始計算。</rules>",
+   "ja": "サモナースペル<spellName>「サージフィールド」</spellName>を獲得する。<br><br>使用すると、10秒間、<keywordMajor>ゾーン</keywordMajor>を発生させる。その中にいる間は、<speed>移動速度が40%</speed>、<scaleAbilityHaste>通常スキルヘイストが150</scaleAbilityHaste>増加し、敵に<magicDamage>与えたダメージの30%</magicDamage>にあたるダメージを与えるミサイルを発射する。<br><br><rules>クールダウンはゾーンが消滅した時に開始する。</rules>",
+   "ko": "<spellName>방출 역장</spellName> 소환사 주문을 얻습니다.<br><br>사용 시, 10초간 지속되는 <keywordMajor>영역</keywordMajor>을 생성합니다. 영역 내부에 있는 동안 <speed>이동 속도가 40%</speed>, <scaleAbilityHaste>스킬 가속이 150</scaleAbilityHaste> 증가합니다. 또한 투사체를 발사해 적에게 <magicDamage>입힌 피해량의 30%</magicDamage>만큼 피해를 입힙니다.<br><br><rules>영역이 사라지면 재사용 대기시간이 시작됩니다.</rules>",
+   "es": "Obtienes el hechizo de invocador <spellName>Campo de alta tensión</spellName>.<br><br>Tras lanzarlo, se genera una <keywordMajor>zona</keywordMajor> durante 10&nbsp;s. Mientras estés dentro, obtienes <speed>40% de velocidad de movimiento</speed> y <scaleAbilityHaste>150 de velocidad de habilidades básicas</scaleAbilityHaste>. Además, disparas proyectiles que infligen un <magicDamage>30% del daño infligido</magicDamage> a los enemigos.<br><br><rules>El enfriamiento comienza cuando la zona desaparece.</rules>",
+   "fr": "Vous gagnez le sort d'invocateur <spellName>Champ de surcharge</spellName>.<br><br>Au lancement, créez une <keywordMajor>zone</keywordMajor> pendant 10 sec. Tant que vous êtes à l'intérieur, vous gagnez <speed>40% vitesse de déplacement</speed> et <scaleAbilityHaste>150 accélération de compétence</scaleAbilityHaste> et vous tirez des projectiles qui infligent <magicDamage>30% des dégâts infligés</magicDamage> aux ennemis.<br><br><rules>Le délai de récupération commence lorsque la zone disparaît.</rules>",
+   "ru": "Вы получаете заклинание призывателя <spellName>Разрядное поле</spellName>.<br><br>Применяя его, вы создаете <keywordMajor>область</keywordMajor> на 10 сек. В ней вы получаете <speed>40% скорости передвижения</speed> и <scaleAbilityHaste>150 ускорения баз. умений</scaleAbilityHaste>, а она выпускает снаряды, наносящие врагам <magicDamage>30% от вашего урона</magicDamage>.<br><br><rules>Перезарядка начинается, когда исчезает область.</rules>"
+  },
   "2135": {
    "en": "Attacks during chosen ability gouge your target with <keywordMajor>Nails</keywordMajor>.<br><br>Nails explode once chosen ability expires, dealing <physicalDamage>20 - 60 (based on level) Physical Damage</physicalDamage> and granting <speed>10 Move Speed</speed> per stack for 3 seconds. Nails will explode early and execute if the accumulated damage would kill the enemy champion.",
    "zh": "在【指定】技能期间进行攻击会对你的目标凿下<keywordMajor>大钉</keywordMajor>。<br><br>大钉会在【指定】技能到期时引爆，每层造成<physicalDamage>20 - 60（基于等级）物理伤害</physicalDamage>并提供持续3秒的<speed>10移动速度</speed>。如果已积累的伤害足以击杀该敌方英雄，则大钉将提前引爆并将其处决。",
@@ -16089,14 +16099,14 @@
    "ru": "Собрав предмет Гидры, вы получаете <attention>Тиамат</attention>.<br><br><font color='#F0C200'>ЗАДАНИЕ:</font> иметь Титаническую гидру, Ненасытную гидру и Нечестивую гидру.<br><br><font color='#F0C200'>НАГРАДА:</font> вы получаете Ультрагидру."
   },
   "2143": {
-   "en": "Reduce Sundered Sky's per target cooldown to 5 seconds and heal you for 9% of missing health.<br><br>Gain<gold> 500 Gold</gold>.",
-   "zh": "将【焚天】对每个目标的冷却时间缩短至5秒，并且治疗你9%已损失生命值。<br><br>获得<gold>500金币</gold>。",
-   "zh-TW": "突破天際對每個目標的冷卻時間縮短至5秒，並治療自身9%已損失生命。<br><br>獲得<gold>500金錢</gold>。",
-   "ja": "「サンダード スカイ」の対象ごとのクールダウンが5秒に短縮され、自身の減少体力の9%を回復する。<br><br><gold>500ゴールド</gold>を獲得する。",
-   "ko": "갈라진 하늘의 대상별 재사용 대기시간이 5초로 감소하고 잃은 체력의 9%만큼 체력을 회복합니다.<br><br><gold>500골드</gold>를 획득합니다.",
-   "es": "Reduce el enfriamiento por objetivo de Firmamento desgarrado a 5 s y te cura un 9% de la vida que te falte.<br><br>Obtienes<gold> 500 de oro.</gold>",
-   "fr": "Réduisez le délai de récupération par cible de Ciel éventré à 5 sec et recevez des soins équivalents à 9% de vos PV manquants.<br><br>Vous gagnez<gold> 500 PO.</gold>",
-   "ru": "Перезарядка Расколотого неба для каждой цели сокращается до 5 сек., а его эффект восстанавливает вам 9% от недост. здоровья.<br><br>Вы получаете <gold>500 золота</gold>."
+   "en": "Reduce Sundered Sky's per target cooldown to 5 seconds and heal you for 15% of missing health.<br><br>Gain<gold> 500 Gold</gold>.",
+   "zh": "将【焚天】对每个目标的冷却时间缩短至5秒，并且治疗你15%已损失生命值。<br><br>获得<gold>500金币</gold>。",
+   "zh-TW": "突破天際對每個目標的冷卻時間縮短至5秒，並治療自身15%已損失生命。<br><br>獲得<gold>500金錢</gold>。",
+   "ja": "「サンダード スカイ」の対象ごとのクールダウンが5秒に短縮され、自身の減少体力の15%を回復する。<br><br><gold>500ゴールド</gold>を獲得する。",
+   "ko": "갈라진 하늘의 대상별 재사용 대기시간이 5초로 감소하고 잃은 체력의 15%만큼 체력을 회복합니다.<br><br><gold>500골드</gold>를 획득합니다.",
+   "es": "Reduce el enfriamiento por objetivo de Firmamento desgarrado a 5 s y te cura un 15% de la vida que te falte.<br><br>Obtienes<gold> 500 de oro.</gold>",
+   "fr": "Réduisez le délai de récupération par cible de Ciel éventré à 5 sec et recevez des soins équivalents à 15% de vos PV manquants.<br><br>Vous gagnez<gold> 500 PO.</gold>",
+   "ru": "Перезарядка Расколотого неба для каждой цели сокращается до 5 сек., а его эффект восстанавливает вам 15% от недост. здоровья.<br><br>Вы получаете <gold>500 золота</gold>."
   },
   "2144": {
    "en": "Shields granted from chosen ability are up to 60% stronger, scaling with target's missing Health.<br><br><rules>Most effective at 30% max health</rules>.",
@@ -16129,14 +16139,14 @@
    "ru": "Ваше заклинание призывателя заменяется заклинанием <spellName>Встречайте Джинкс!</spellName><br><br><spellName>Встречайте Джинкс!</spellName>: Вы летите на ракете; та взрывается после поражения враж. чемпиона, строения или стены. Ракета наносит цели и врагам поблизости <physicalDamage>физ. урон в размере от 20 - 80 (зависит от уровня) (+12% доп. силы атаки) (+8% силы умений) ед. + 3% от недост. здоровья до 160 - 640 (зависит от уровня) (+96% доп. силы атаки) (+64% силы умений) ед. + 24% от недост. здоровья</physicalDamage> (зависит от преодоленного расстояния).<br><br><rules>Радиус взрыва растет по мере полета.<br>Вы получаете <status>неуязвимость</status> и <status>недосягаемость</status> во время полета.</rules><br><br><rules><br><br><flavorText>''Ой, да ладно! Что такого может случиться?'' (Джинкс, Безбашенная хулиганка)</flavorText></rules>"
   },
   "3018": {
-   "en": "Gain <crit>35% Critical Strike Damage</crit> and <scaleAD>25% bonus Attack Damage</scaleAD>.<br><br><attackSpeed>75% of your Attack Speed</attackSpeed> is converted into <crit>Critical Strike Damage</crit>.<br>(<attackSpeed>1% Attack Speed</attackSpeed> to <crit>0.7% Critical Strike Damage</crit>)",
-   "zh": "获得<crit>35%暴击伤害</crit>和<scaleAD>25%额外攻击力</scaleAD>。<br><br><attackSpeed>你的75%攻击速度</attackSpeed>转化为<crit>暴击伤害</crit>。<br>(每<attackSpeed>1%攻击速度</attackSpeed>转为<crit>0.7%暴击伤害</crit>)",
-   "zh-TW": "獲得<crit>35%暴擊傷害</crit>和<scaleAD>25%額外物攻</scaleAD>。<br><br><attackSpeed>75%攻速</attackSpeed>轉換為<crit>暴擊傷害</crit>。<br>(<attackSpeed>1%攻速</attackSpeed>轉換為<crit>0.7%暴擊傷害</crit>)",
-   "ja": "<crit>35%のクリティカルダメージ</crit>と<scaleAD>25%の増加攻撃力</scaleAD>を獲得する。<br><br><attackSpeed>攻撃速度の75%</attackSpeed>が<crit>クリティカルダメージ</crit>に変換される。<br>(<attackSpeed>攻撃速度1%</attackSpeed>を<crit>クリティカルダメージ0.7%</crit>に変換)",
-   "ko": "<crit>치명타 피해량을 35%</crit>, <scaleAD>추가 공격력을 25%</scaleAD> 얻습니다.<br><br><attackSpeed>공격 속도의 75%</attackSpeed>에 해당하는 수치가 <crit>치명타 피해량</crit>으로 전환됩니다.<br>(<attackSpeed>1%의 공격 속도</attackSpeed>가 <crit>0.7%의 치명타 피해량</crit>으로 전환)",
-   "es": "Otorga un <crit>35% de daño de impacto crítico</crit> y un <scaleAD>25% de daño de ataque adicional</scaleAD>.<br><br>Un <attackSpeed>75% de tu velocidad de ataque</attackSpeed> se convierte en <crit>daño de impacto crítico</crit><br>(un <attackSpeed>1% de velocidad de ataque</attackSpeed> en un <crit>0.7% de daño de impacto crítico</crit>).",
-   "fr": "Vous gagnez <crit>35% de dégâts de coup critique</crit> et <scaleAD>25% dégâts d'attaque bonus</scaleAD>.<br><br><attackSpeed>75% de votre vitesse d'attaque</attackSpeed> est convertie en <crit>dégâts de coup critique</crit>.<br>(<attackSpeed>1% vitesse d'attaque</attackSpeed> en <crit>0.7% pts de dégâts de coup critique</crit>)",
-   "ru": "Вы получаете <crit>35% крит. урона</crit> и <scaleAD>25% доп. силы атаки</scaleAD>.<br><br><attackSpeed>75% вашей скорости атаки</attackSpeed> преобразуется в <crit>крит. урон</crit>.<br>(<attackSpeed>1% скорости атаки</attackSpeed> в <crit>0.7% крит. урона</crit>)"
+   "en": "Gain <crit>35% Critical Strike Damage</crit>, <scaleAD>10% bonus Attack Damage</scaleAD>, and <scaleAD>40 bonus Attack Damage</scaleAD>.<br><br><attackSpeed>75% of your Attack Speed</attackSpeed> is converted into <crit>Critical Strike Damage</crit>.<br>(<attackSpeed>1% Attack Speed</attackSpeed> to <crit>0.7% Critical Strike Damage</crit>)",
+   "zh": "获得<crit>35%暴击伤害</crit>、<scaleAD>10%额外攻击力</scaleAD>和<scaleAD>40额外攻击力</scaleAD>。<br><br><attackSpeed>你的75%攻击速度</attackSpeed>转化为<crit>暴击伤害</crit>。<br>(每<attackSpeed>1%攻击速度</attackSpeed>转为<crit>0.7%暴击伤害</crit>)",
+   "zh-TW": "獲得<crit>35%暴擊傷害</crit>、<scaleAD>10%額外物攻</scaleAD>和<scaleAD>40額外物攻</scaleAD>。<br><br><attackSpeed>75%攻速</attackSpeed>轉換為<crit>暴擊傷害</crit>。<br>(<attackSpeed>1%攻速</attackSpeed>轉換為<crit>0.7%暴擊傷害</crit>)",
+   "ja": "<crit>35%のクリティカルダメージ</crit>と<scaleAD>10%</scaleAD> + <scaleAD>40の増加攻撃力</scaleAD>を獲得する。<br><br><attackSpeed>攻撃速度の75%</attackSpeed>が<crit>クリティカルダメージ</crit>に変換される。<br>(<attackSpeed>攻撃速度1%</attackSpeed>を<crit>クリティカルダメージ0.7%</crit>に変換)",
+   "ko": "<crit>치명타 피해량을 35%</crit>, <scaleAD>추가 공격력을 10%</scaleAD> 얻으며, <scaleAD>40의 추가 공격력</scaleAD>을 얻습니다.<br><br><attackSpeed>공격 속도의 75%</attackSpeed>에 해당하는 수치가 <crit>치명타 피해량</crit>으로 전환됩니다.<br>(<attackSpeed>1%의 공격 속도</attackSpeed>가 <crit>0.7%의 치명타 피해량</crit>으로 전환)",
+   "es": "Otorga <crit>35% de daño de impacto crítico</crit>, <scaleAD>10% de daño de ataque adicional</scaleAD> y <scaleAD>40 de daño de ataque adicional</scaleAD>.<br><br><attackSpeed>75% de tu velocidad de ataque</attackSpeed> se convierte en <crit>daño de impacto crítico</crit><br>(<attackSpeed>1% de velocidad de ataque</attackSpeed> en <crit>0.7% de daño de impacto crítico</crit>).",
+   "fr": "Vous gagnez <crit>35% dégâts de coup critique</crit>, <scaleAD>10% de dégâts d'attaque bonus</scaleAD>, et <scaleAD>40 dégâts d'attaque bonus</scaleAD>.<br><br><attackSpeed>75% de votre vitesse d'attaque</attackSpeed> est convertie en <crit>dégâts de coup critique</crit>.<br>(<attackSpeed>1% vitesse d'attaque</attackSpeed> en <crit>0.7% pts de dégâts de coup critique</crit>)",
+   "ru": "Вы получаете <crit>35% крит. урона</crit>, <scaleAD>10% доп. силы атаки</scaleAD> и <scaleAD>40 доп. силы атаки</scaleAD>.<br><br><attackSpeed>75% вашей скорости атаки</attackSpeed> преобразуется в <crit>крит. урон</crit>.<br>(<attackSpeed>1% скорости атаки</attackSpeed> в <crit>0.7% крит. урона</crit>)"
   },
   "3025": {
    "en": "<shield>Shielding</shield> an ally grants 20% - 40% (based on level) (+50% Heal and Shield Power) <speed>Move Speed</speed> and <status>Ghost</status> decaying over 1.5 seconds.<br><br><rules>Cooldown per target: 1.5 seconds.</rules>",
@@ -16199,14 +16209,14 @@
    "ru": "Вы получаете <shield>щит</shield> в размере 200% - 450% (зависит от уровня) от затрачиваемой <scaleMana>маны</scaleMana> на 1.5 сек.<br><br><rules>Щит прочностью до 300 - 800 (зависит от уровня)</rules>"
   },
   "3052": {
-   "en": "Attacks fired at more than 75% of max Attack Range deal bonus <physicalDamage>15% bonus AD + 20% AP physical damage</physicalDamage> <OnHit>On-Hit</OnHit>.",
-   "zh": "在超过75%最大攻击距离处打出的攻击会额外造成<physicalDamage>15%额外攻击力 + 20%法术强度物理伤害</physicalDamage><OnHit>攻击特效</OnHit>。",
-   "zh-TW": "在超過最大攻擊距離75%的位置發動普攻時，會造成額外<physicalDamage>15%額外攻擊力 + 20%魔法攻擊物理傷害</physicalDamage><OnHit>命中效果</OnHit>。",
-   "ja": "最大射程の75%よりも遠くからの通常攻撃が、<OnHit>通常攻撃時効果</OnHit>で<physicalDamage>増加攻撃力の15% + 魔力の20%の物理ダメージ</physicalDamage>を与える。",
-   "ko": "최대 공격 사거리의 75% 초과 거리에서 기본 공격 <OnHit>적중 시</OnHit> 추가로 <physicalDamage>추가 공격력의 15% + 주문력의 20%의 물리 피해</physicalDamage>를 입힙니다.",
-   "es": "Los ataques que se asestan a más del 75% del alcance máximo infligen <physicalDamage>15% de daño de ataque adicional + 20% de poder de habilidad de daño físico</physicalDamage> adicional <OnHit>al impactar</OnHit>.",
-   "fr": "Les attaques lancées à plus de 75% de votre portée d'attaque max infligent <physicalDamage>15% de dégâts d'attaque bonus + 20% de puissance pts de dégâts physiques</physicalDamage> bonus <OnHit>à l'impact</OnHit>.",
-   "ru": "Автоатаки, совершенные не менее чем на 75% от макс. дальности атаки, дополнительно наносят <physicalDamage>15% доп. силы атаки + 20% силы умений ед. физ. урона</physicalDamage> <OnHit>при попадании</OnHit>."
+   "en": "Attacks fired at more than 75% of max Attack Range deal bonus <physicalDamage>22% bonus AD + 20% AP physical damage</physicalDamage> <OnHit>On-Hit</OnHit>.",
+   "zh": "在超过75%最大攻击距离处打出的攻击会额外造成<physicalDamage>22%额外攻击力 + 20%法术强度物理伤害</physicalDamage><OnHit>攻击特效</OnHit>。",
+   "zh-TW": "在超過最大攻擊距離75%的位置發動普攻時，會造成額外<physicalDamage>22%額外攻擊力 + 20%魔法攻擊物理傷害</physicalDamage><OnHit>命中效果</OnHit>。",
+   "ja": "最大射程の75%よりも遠くからの通常攻撃が、<OnHit>通常攻撃時効果</OnHit>で<physicalDamage>増加攻撃力の22% + 魔力の20%の物理ダメージ</physicalDamage>を与える。",
+   "ko": "최대 공격 사거리의 75% 초과 거리에서 기본 공격 <OnHit>적중 시</OnHit> 추가로 <physicalDamage>추가 공격력의 22% + 주문력의 20%의 물리 피해</physicalDamage>를 입힙니다.",
+   "es": "Los ataques que se asestan a más del 75% del alcance máximo infligen <physicalDamage>22% de daño de ataque adicional + 20% de poder de habilidad de daño físico</physicalDamage> adicional <OnHit>al impactar</OnHit>.",
+   "fr": "Les attaques lancées à plus de 75% de votre portée d'attaque max infligent <physicalDamage>22% de dégâts d'attaque bonus + 20% de puissance pts de dégâts physiques</physicalDamage> bonus <OnHit>à l'impact</OnHit>.",
+   "ru": "Автоатаки, совершенные не менее чем на 75% от макс. дальности атаки, дополнительно наносят <physicalDamage>22% доп. силы атаки + 20% силы умений ед. физ. урона</physicalDamage> <OnHit>при попадании</OnHit>."
   },
   "3053": {
    "en": "Casting chosen ability grants <scaleHealth>300 - 750 (based on level) bonus Health</scaleHealth> and <status>Slows</status> nearby enemies by 50% for the duration of chosen ability<br><br>Getting takedowns permanently increases the Health gained by 15 - 30 (based on level) and increases the area of the slow zone.<br><br><rules>Takedowns earned while using chosen ability are worth <attention>triple</attention>.</rules>",
@@ -16269,14 +16279,14 @@
    "ru": "<scaleHealth>Доп. здоровье</scaleHealth> преобразуется в <scaleLethality>смертоносность</scaleLethality>.<br>(<scaleHealth>100 здоровья</scaleHealth> в <scaleLethality>5 смертоносности</scaleLethality>)<br><br>Вы получаете <scaleLethality>10 - 25 (зависит от уровня) смертоносности</scaleLethality>."
   },
   "3071": {
-   "en": "Replace a Summoner Spell with <spellName>Brass Blast</spellName>.<br><br><charge>Begin Charging</charge>: Charge up a large trumpet for up to 1.5 seconds.<br><br><release>Release: Blow the trumpet, </release> <status>Knock Back</status> and deal between <magicDamage>120 - 140 (based on level) (+50% AP) (+70% bonus AD) to 200 - 600 (based on level) (+80% AP) (+115% bonus AD) magic damage</magicDamage> based on charge time. <br><br><rules>Minimum Charge Time: 0.25 seconds</rules>",
-   "zh": "将一个召唤师技能替换为<spellName>黄铜爆音</spellName>。<br><br><charge>开始蓄力</charge>：为大喇叭蓄力，最多蓄力1.5秒。<br><br><release>释放：吹响喇叭，</release><status>击退</status>敌人并基于蓄力时间造成<magicDamage>120 - 140（基于等级）（+50%法术强度）（+70%额外攻击力）至200 - 600（基于等级）（+80%法术强度）（+115%额外攻击力）魔法伤害</magicDamage>。<br><br><rules>最短蓄力时间：0.25秒</rules>",
-   "zh-TW": "將一個召喚師技能替換為<spellName>銅管爆破</spellName>。<br><br><charge>開始蓄力</charge>：為巨型號角蓄力，最多可蓄力1.5秒。<br><br><release>放開：吹響號角，</release><status>擊退</status>敵軍，並依據蓄力時間造成<magicDamage>120 - 140（依等級）（+50%魔法攻擊）（+70%額外攻擊力）至200 - 600（依等級）（+80%魔法攻擊）（+115%額外攻擊力）魔法傷害</magicDamage> 。<br><br><rules>最短蓄力時間：0.25秒</rules>",
-   "ja": "サモナースペルを<spellName>ブラス ブラスト</spellName>に入れ替える。<br><br><charge>チャージ開始</charge>: 大きなトランペットを最大1.5秒間チャージする。<br><br><release>発動: トランペットを吹き鳴らし、</release><status>ノックバック</status>して詠唱時間に応じた<magicDamage>120 - 140（レベルに応じて）（+魔力の50%）（+増加攻撃力の70%） - 200 - 600（レベルに応じて）（+魔力の80%）（+増加攻撃力の115%）の魔法ダメージ</magicDamage>を与える。<br><br><rules>最小チャージ時間: 0.25秒</rules>",
-   "ko": "소환사 주문이 <spellName>트럼펫 폭발</spellName>로 변경됩니다.<br><br><charge>충전 시작</charge>: 최대 1.5초 동안 거대한 트럼펫에 힘을 모읍니다.<br><br><release>발사: 트럼펫을 불어</release> 적을 <status>뒤로 밀어내고</status> 충전 시간에 비례해 <magicDamage>120 - 140 (레벨에 따라) (+주문력의 50%) (+추가 공격력의 70%)~200 - 600 (레벨에 따라) (+주문력의 80%) (+추가 공격력의 115%)의 마법 피해</magicDamage>를 입힙니다. <br><br><rules>최소 충전 시간: 0.25초</rules>",
-   "es": "Se sustituye un hechizo de invocador por <spellName>Explosión de viento</spellName>.<br><br><charge>Comenzar a cargar</charge>: Carga una gran trompeta durante un máximo de 1.5&nbsp;s.<br><br><release>Lanzar: Toca la trompeta</release> para <status>empujar</status> e infligir entre <magicDamage>120 - 140 (según el nivel) (+50% de poder de habilidad) (+70% de daño de ataque adicional) y 200 - 600 (según el nivel) (+80% de poder de habilidad) (+115% de daño de ataque adicional) de daño mágico</magicDamage> según el tiempo de carga. <br><br><rules>Tiempo de carga mínimo: 0.25&nbsp;s.</rules>",
-   "fr": "Un des sorts d'invocateur est remplacé par <spellName>Atomisation cuivrée</spellName>.<br><br><charge>Début de la charge :</charge> vous chargez une grosse trompette pendant un maximum de 1.5 sec.<br><br><release>Relâcher : vous soufflez dans la trompette</release> pour <status>repousser</status> les ennemis et leur infliger <magicDamage>120 - 140 (selon le niveau) (+50% de puissance) (+70% de dégâts d'attaque bonus) à 200 - 600 (selon le niveau) (+80% de puissance) (+115% de dégâts d'attaque bonus) pts de dégâts magiques</magicDamage> selon la durée de la charge. <br><br><rules>Temps de charge minimum : 0.25 sec.</rules>",
-   "ru": "Ваше заклинание призывателя заменяется <spellName>Взрывной трубой</spellName>.<br><br><charge>Начало подготовки</charge>: вы до 1.5 сек. готовитесь дунуть в трубу.<br><br><release>Применение</release>: вы дуете в трубу, <status>отбрасывая</status> пораженных врагов, нанося им <magicDamage>120 - 140 (зависит от уровня) (+50% силы умений) (+70% доп. силы атаки)–200 - 600 (зависит от уровня) (+80% силы умений) (+115% доп. силы атаки) ед. маг. урона</magicDamage> (зависит от времени подготовки).<br><br><rules>Мин. время подготовки: 0.25 сек.</rules>"
+   "en": "Replace a Summoner Spell with <spellName>Brass Blast</spellName>.<br><br><charge>Begin Charging</charge>: Charge up a large trumpet for up to 1.5 seconds.<br><br><release>Release: Blow the trumpet, </release> <status>Knock Back</status> and deal between <magicDamage>90 - 160 (based on level) (+60% AP) (+80% bonus AD) to 200 - 700 (based on level) (+90% AP) (+125% bonus AD) magic damage</magicDamage> based on charge time. <br><br><rules>Minimum Charge Time: 0.25 seconds</rules>",
+   "zh": "将一个召唤师技能替换为<spellName>黄铜爆音</spellName>。<br><br><charge>开始蓄力</charge>：为大喇叭蓄力，最多蓄力1.5秒。<br><br><release>释放：吹响喇叭，</release><status>击退</status>敌人并基于蓄力时间造成<magicDamage>90 - 160（基于等级）（+60%法术强度）（+80%额外攻击力）至200 - 700（基于等级）（+90%法术强度）（+125%额外攻击力）魔法伤害</magicDamage>。<br><br><rules>最短蓄力时间：0.25秒</rules>",
+   "zh-TW": "將一個召喚師技能替換為<spellName>銅管爆破</spellName>。<br><br><charge>開始蓄力</charge>：為巨型號角蓄力，最多可蓄力1.5秒。<br><br><release>放開：吹響號角，</release><status>擊退</status>敵軍，並依據蓄力時間造成<magicDamage>90 - 160（依等級）（+60%魔法攻擊）（+80%額外攻擊力）至200 - 700（依等級）（+90%魔法攻擊）（+125%額外攻擊力）魔法傷害</magicDamage> 。<br><br><rules>最短蓄力時間：0.25秒</rules>",
+   "ja": "サモナースペルを<spellName>ブラス ブラスト</spellName>に入れ替える。<br><br><charge>チャージ開始</charge>: 大きなトランペットを最大1.5秒間チャージする。<br><br><release>発動: トランペットを吹き鳴らし、</release><status>ノックバック</status>して詠唱時間に応じた<magicDamage>90 - 160（レベルに応じて）（+魔力の60%）（+増加攻撃力の80%） - 200 - 700（レベルに応じて）（+魔力の90%）（+増加攻撃力の125%）の魔法ダメージ</magicDamage>を与える。<br><br><rules>最小チャージ時間: 0.25秒</rules>",
+   "ko": "소환사 주문이 <spellName>트럼펫 폭발</spellName>로 변경됩니다.<br><br><charge>충전 시작</charge>: 최대 1.5초 동안 거대한 트럼펫에 힘을 모읍니다.<br><br><release>발사: 트럼펫을 불어</release> 적을 <status>뒤로 밀어내고</status> 충전 시간에 비례해 <magicDamage>90 - 160 (레벨에 따라) (+주문력의 60%) (+추가 공격력의 80%)~200 - 700 (레벨에 따라) (+주문력의 90%) (+추가 공격력의 125%)의 마법 피해</magicDamage>를 입힙니다. <br><br><rules>최소 충전 시간: 0.25초</rules>",
+   "es": "Se sustituye un hechizo de invocador por <spellName>Explosión de viento</spellName>.<br><br><charge>Comenzar a cargar</charge>: Carga una gran trompeta durante un máximo de 1.5&nbsp;s.<br><br><release>Lanzar: Toca la trompeta</release> para <status>empujar</status> e infligir entre <magicDamage>90 - 160 (según el nivel) (+60% de poder de habilidad) (+80% de daño de ataque adicional) y 200 - 700 (según el nivel) (+90% de poder de habilidad) (+125% de daño de ataque adicional) de daño mágico</magicDamage> según el tiempo de carga. <br><br><rules>Tiempo de carga mínimo: 0.25&nbsp;s.</rules>",
+   "fr": "Un des sorts d'invocateur est remplacé par <spellName>Atomisation cuivrée</spellName>.<br><br><charge>Début de la charge :</charge> vous chargez une grosse trompette pendant un maximum de 1.5 sec.<br><br><release>Relâcher : vous soufflez dans la trompette</release> pour <status>repousser</status> les ennemis et leur infliger <magicDamage>90 - 160 (selon le niveau) (+60% de puissance) (+80% de dégâts d'attaque bonus) à 200 - 700 (selon le niveau) (+90% de puissance) (+125% de dégâts d'attaque bonus) pts de dégâts magiques</magicDamage> selon la durée de la charge. <br><br><rules>Temps de charge minimum : 0.25 sec.</rules>",
+   "ru": "Ваше заклинание призывателя заменяется <spellName>Взрывной трубой</spellName>.<br><br><charge>Начало подготовки</charge>: вы до 1.5 сек. готовитесь дунуть в трубу.<br><br><release>Применение</release>: вы дуете в трубу, <status>отбрасывая</status> пораженных врагов, нанося им <magicDamage>90 - 160 (зависит от уровня) (+60% силы умений) (+80% доп. силы атаки)–200 - 700 (зависит от уровня) (+90% силы умений) (+125% доп. силы атаки) ед. маг. урона</magicDamage> (зависит от времени подготовки).<br><br><rules>Мин. время подготовки: 0.25 сек.</rules>"
   },
   "3075": {
    "en": "chosen ability deals 25% increased damage and knocks you backward.",
@@ -16359,14 +16369,14 @@
    "ru": "Вы получаете <scaleAP>30 (+4% доп. макс. здоровья) силы умений</scaleAP>."
   },
   "3116": {
-   "en": "Attacks and Abilities apply a stack to enemy champions for 5 seconds and deal <magicDamage>5 - 30 (based on level) (+35% bonus AD) (+15% AP) (50% for ranged) magic damage</magicDamage> + <magicDamage>1 - 6 (based on level) (+7% bonus AD) (+3% AP) magic damage per stack</magicDamage>.<br><br>Damaging an enemy that has 5 stacks consumes them to deal <magicDamage>17% (50% for ranged) missing Health magic damage</magicDamage> and <healing>you restore health equal to 67% (50% for ranged) of the damage dealt</healing>.",
-   "zh": "普攻和技能会对敌方英雄施加一层持续5秒的效果，并造成<magicDamage>5 - 30（基于等级）（+35%额外攻击力）（+15%法术强度）（远程英雄为50%）魔法伤害</magicDamage>+<magicDamage>1 - 6（基于等级）（+7%额外攻击力）（+3%法术强度）x层数的魔法伤害</magicDamage>。<br><br>对一个拥有5层效果的敌人造成伤害时，会消耗这些层数，造成<magicDamage>17%（远程英雄为50%）已损失生命值的魔法伤害</magicDamage>，并且<healing>你回复67%（远程英雄为50%）造成伤害的生命值</healing>。",
-   "zh-TW": "普攻和技能會對敵方英雄附加一層效果，持續5秒，並造成<magicDamage>5 - 30（依等級）（+35%額外攻擊力）（+15%魔法攻擊）（遠程英雄為50%）魔法傷害</magicDamage>，每層額外造成<magicDamage>1 - 6（依等級）（+7%額外攻擊力）（+3%魔法攻擊）魔法傷害</magicDamage>。<br><br>對擁有5層的敵軍造成傷害時，會消耗這些層數，對其造成<magicDamage>17%（遠程英雄為50%）已損失生命的魔法傷害</magicDamage>，並<healing>為你回復等同於67%（遠程英雄為50%）所造成傷害的生命</healing>。",
-   "ja": "通常攻撃とスキルが敵チャンピオンに1スタック付与する。スタックは5秒間持続し、<magicDamage>5 - 30（レベルに応じて）（+増加攻撃力の35%）（+魔力の15%）（遠隔攻撃チャンピオンは50%）の魔法ダメージ</magicDamage> + スタックごとに<magicDamage>1 - 6（レベルに応じて）（+増加攻撃力の7%）（+魔力の3%）の魔法ダメージ</magicDamage>を与える。<br><br>5スタックが付与されている敵にダメージを与えると、それらを消費して<magicDamage>17%（遠隔攻撃チャンピオンは50%）減少体力に応じた魔法ダメージ</magicDamage>を与え、<healing>与えたダメージの67%（遠隔攻撃チャンピオンは50%）にあたる体力を回復する</healing>。",
-   "ko": "기본 공격 및 스킬이 적 챔피언에게 5초 동안 중첩을 1회 적용하고 <magicDamage>5 - 30 (레벨에 따라) (+추가 공격력의 35%) (+주문력의 15%) (원거리 챔피언은 50%)</magicDamage>+<magicDamage>중첩당 1 - 6 (레벨에 따라) (+추가 공격력의 7%) (+주문력의 3%)의 마법 피해</magicDamage>를 입힙니다.<br><br>중첩이 5회 적용된 적에게 피해를 입히면 중첩을 소모해 <magicDamage>17% (원거리 챔피언은 50%)의 잃은 체력 비례 마법 피해</magicDamage>를 입히고 <healing>입힌 피해량의 67% (원거리 챔피언은 50%)만큼 체력을 회복</healing>합니다.",
-   "es": "Los ataques y las habilidades aplican una acumulación a los campeones enemigos durante 5&nbsp;s y les infligen <magicDamage>5 - 30 (según el nivel) (+35% de daño de ataque adicional) (+15% de poder de habilidad) (50% a distancia) de daño mágico</magicDamage> + <magicDamage>1 - 6 (según el nivel) (+7% de daño de ataque adicional) (+3% de poder de habilidad) de daño mágico por acumulación</magicDamage>.<br><br>Al infligir daño a un enemigo con 5 acumulaciones, las consume para infligir un <magicDamage>17% (50% a distancia) de la vida que falte como daño mágico</magicDamage> y <healing>curarte una cantidad de vida equivalente a un 67% (50% a distancia) del daño infligido</healing>.",
-   "fr": "Les attaques et les compétences appliquent un effet cumulable aux champions ennemis pendant 5 sec et infligent <magicDamage>5 - 30 (selon le niveau) (+35% de dégâts d'attaque bonus) (+15% de puissance) (50% à distance) pts de dégâts magiques</magicDamage> + <magicDamage>1 - 6 (selon le niveau) (+7% de dégâts d'attaque bonus) (+3% de puissance) pts de dégâts magiques par effet cumulé</magicDamage>.<br><br>Infliger des dégâts à un ennemi ayant 5 effets cumulés consomme les effets pour infliger <magicDamage>17% (50% à distance) pts de dégâts magiques selon les PV manquants</magicDamage> et <healing>vous soigne à hauteur de 67% (50% à distance) des dégâts infligés</healing>.",
-   "ru": "Автоатаки и умения накладывают на враж. чемпионов заряд на 5 сек., дополнительно нанося <magicDamage>5 - 30 (зависит от уровня) (+35% доп. силы атаки) (+15% силы умений) (50% для дальнего боя) ед. маг. урона</magicDamage> + <magicDamage>1 - 6 (зависит от уровня) (+7% доп. силы атаки) (+3% силы умений) ед. маг. урона за заряд</magicDamage>.<br><br>Нанося урон врагу с 5 зар., вы поглощаете их, нанося <magicDamage>маг. урон в размере 17% (50% для дальнего боя) от недост. здоровья</magicDamage> и <healing>восстанавливая себе здоровье в размере 67% (50% для дальнего боя) от нанесенного урона</healing>."
+   "en": "Attacks and Abilities apply a stack to enemy champions for 5 seconds and deal <magicDamage>5 - 30 (based on level) (+35% bonus AD) (+15% AP) (50% for ranged) magic damage</magicDamage> + <magicDamage>1 - 6 (based on level) (+7% bonus AD) (+3% AP) magic damage per stack</magicDamage>.<br><br>Damaging an enemy that has 5 stacks consumes them to deal <magicDamage>75 - 275 (based on level) (50% for ranged) missing Health magic damage</magicDamage> and <healing>you restore health equal to 67% (50% for ranged) of the damage dealt</healing>.",
+   "zh": "普攻和技能会对敌方英雄施加一层持续5秒的效果，并造成<magicDamage>5 - 30（基于等级）（+35%额外攻击力）（+15%法术强度）（远程英雄为50%）魔法伤害</magicDamage>+<magicDamage>1 - 6（基于等级）（+7%额外攻击力）（+3%法术强度）x层数的魔法伤害</magicDamage>。<br><br>对一个拥有5层效果的敌人造成伤害时，会消耗这些层数，造成<magicDamage>75 - 275（基于等级）（远程英雄为50%）已损失生命值的魔法伤害</magicDamage>，并且<healing>你回复67%（远程英雄为50%）造成伤害的生命值</healing>。",
+   "zh-TW": "普攻和技能會對敵方英雄附加一層效果，持續5秒，並造成<magicDamage>5 - 30（依等級）（+35%額外攻擊力）（+15%魔法攻擊）（遠程英雄為50%）魔法傷害</magicDamage>，每層額外造成<magicDamage>1 - 6（依等級）（+7%額外攻擊力）（+3%魔法攻擊）魔法傷害</magicDamage>。<br><br>對擁有5層的敵軍造成傷害時，會消耗這些層數，對其造成<magicDamage>75 - 275（依等級）（遠程英雄為50%）已損失生命的魔法傷害</magicDamage>，並<healing>為你回復等同於67%（遠程英雄為50%）所造成傷害的生命</healing>。",
+   "ja": "通常攻撃とスキルが敵チャンピオンに1スタック付与する。スタックは5秒間持続し、<magicDamage>5 - 30（レベルに応じて）（+増加攻撃力の35%）（+魔力の15%）（遠隔攻撃チャンピオンは50%）の魔法ダメージ</magicDamage> + スタックごとに<magicDamage>1 - 6（レベルに応じて）（+増加攻撃力の7%）（+魔力の3%）の魔法ダメージ</magicDamage>を与える。<br><br>5スタックが付与されている敵にダメージを与えると、それらを消費して<magicDamage>75 - 275（レベルに応じて）（遠隔攻撃チャンピオンは50%）減少体力に応じた魔法ダメージ</magicDamage>を与え、<healing>与えたダメージの67%（遠隔攻撃チャンピオンは50%）にあたる体力を回復する</healing>。",
+   "ko": "기본 공격 및 스킬이 적 챔피언에게 5초 동안 중첩을 1회 적용하고 <magicDamage>5 - 30 (레벨에 따라) (+추가 공격력의 35%) (+주문력의 15%) (원거리 챔피언은 50%)</magicDamage>+<magicDamage>중첩당 1 - 6 (레벨에 따라) (+추가 공격력의 7%) (+주문력의 3%)의 마법 피해</magicDamage>를 입힙니다.<br><br>중첩이 5회 적용된 적에게 피해를 입히면 중첩을 소모해 <magicDamage>75 - 275 (레벨에 따라) (원거리 챔피언은 50%)의 잃은 체력 비례 마법 피해</magicDamage>를 입히고 <healing>입힌 피해량의 67% (원거리 챔피언은 50%)만큼 체력을 회복</healing>합니다.",
+   "es": "Los ataques y las habilidades aplican una acumulación a los campeones enemigos durante 5&nbsp;s y les infligen <magicDamage>5 - 30 (según el nivel) (+35% de daño de ataque adicional) (+15% de poder de habilidad) (50% a distancia) de daño mágico</magicDamage> + <magicDamage>1 - 6 (según el nivel) (+7% de daño de ataque adicional) (+3% de poder de habilidad) de daño mágico por acumulación</magicDamage>.<br><br>Al infligir daño a un enemigo con 5 acumulaciones, las consume para infligir un <magicDamage>75 - 275 (según el nivel) (50% a distancia) de la vida que falte como daño mágico</magicDamage> y <healing>curarte una cantidad de vida equivalente a un 67% (50% a distancia) del daño infligido</healing>.",
+   "fr": "Les attaques et les compétences appliquent un effet cumulable aux champions ennemis pendant 5 sec et infligent <magicDamage>5 - 30 (selon le niveau) (+35% de dégâts d'attaque bonus) (+15% de puissance) (50% à distance) pts de dégâts magiques</magicDamage> + <magicDamage>1 - 6 (selon le niveau) (+7% de dégâts d'attaque bonus) (+3% de puissance) pts de dégâts magiques par effet cumulé</magicDamage>.<br><br>Infliger des dégâts à un ennemi ayant 5 effets cumulés consomme les effets pour infliger <magicDamage>75 - 275 (selon le niveau) (50% à distance) pts de dégâts magiques selon les PV manquants</magicDamage> et <healing>vous soigne à hauteur de 67% (50% à distance) des dégâts infligés</healing>.",
+   "ru": "Автоатаки и умения накладывают на враж. чемпионов заряд на 5 сек., дополнительно нанося <magicDamage>5 - 30 (зависит от уровня) (+35% доп. силы атаки) (+15% силы умений) (50% для дальнего боя) ед. маг. урона</magicDamage> + <magicDamage>1 - 6 (зависит от уровня) (+7% доп. силы атаки) (+3% силы умений) ед. маг. урона за заряд</magicDamage>.<br><br>Нанося урон врагу с 5 зар., вы поглощаете их, нанося <magicDamage>маг. урон в размере 75 - 275 (зависит от уровня) (50% для дальнего боя) от недост. здоровья</magicDamage> и <healing>восстанавливая себе здоровье в размере 67% (50% для дальнего боя) от нанесенного урона</healing>."
   },
   "3118": {
    "en": "When a champion that you damaged within 3 seconds dies, refund 15% - 30% (based on level) of your Ultimate Ability's total cooldown.",
@@ -16474,7 +16484,7 @@
    "zh-TW": "為友方英雄<healing>治療</healing>或賦予<shield>護盾</shield>時會收集你四周的<keyword>蝴蝶</keyword>。<br><br>收集7隻<keyword>蝴蝶</keyword>後，對敵方英雄造成傷害時，會放出所有蝴蝶，每隻蝴蝶造成<magicDamage>50 - 100（依等級）（+1%額外最大生命）（+30000%治療和護盾量）（+10%魔法攻擊）魔法傷害</magicDamage>，後續命中造成75%傷害。",
    "ja": "味方のチャンピオンに<healing>体力回復効果</healing>か<shield>シールド効果</shield>を与えると、自分の周囲に<keyword>蝶</keyword>が集まる。<br><br><keyword>蝶</keyword>を7匹集めると、敵チャンピオンにダメージを与えた際にすべてがその対象に向けて放たれ、1匹ごとに<magicDamage>50 - 100（レベルに応じて）（+増加最大体力の1%）（+ヒールとシールドの効果の30000%）（+魔力の10%）の魔法ダメージ</magicDamage>を与える。同じ敵に2匹目以降が命中すると75%のダメージを与える。",
    "ko": "아군 챔피언의 <healing>체력을 회복</healing>시키거나 <shield>보호막을 씌우면</shield> 주변에 <keyword>나비</keyword>가 모입니다. <br><br><keyword>나비</keyword> 7마리를 모은 후, 적 챔피언에게 피해를 입히면 모든 나비가 날아가 각각 <magicDamage>50 - 100 (레벨에 따라) (+추가 최대 체력의 1%) (+체력 회복 및 보호막 효과의 30000%) (+주문력의 10%)의 마법 피해</magicDamage>를 입히며, 연달아 적중하면 75%의 피해를 입힙니다.",
-   "es": "<healing>Curar</healing> u otorgar un <shield>escudo</shield> a un campeón aliado hace que acumules <keyword>mariposas</keyword> a tu alrededor.<br><br>Tras acumular 7 <keyword>mariposas</keyword>, dañar a un campeón enemigo le lanza todas las mariposas para infligirle <magicDamage>50 - 100 (según el nivel) (+1% de vida máxima adicional) (+30000% de poder de curaciones y escudos) (+10% de poder de habilidad) de daño mágico</magicDamage>. Los siguientes impactos infligen un 75% de daño.",
+   "es": "<healing>Curar</healing> u otorgar un <shield>escudo</shield> a un campeón aliado hace que acumules <keyword>mariposas</keyword> a tu alrededor.<br><br>Tras acumular 7 <keyword>mariposas</keyword>, dañar a un campeón enemigo le lanza todas las mariposas, que infligen <magicDamage>50 - 100 (según el nivel) (+1% de vida máxima adicional) (+30000% de poder de curaciones y escudos) (+10% de poder de habilidad) de daño mágico</magicDamage> cada una. Los siguientes impactos infligen un 75% de daño.",
    "fr": "<healing>Soigner</healing> ou <shield>octroyer un bouclier</shield> aux champions alliés permet de rassembler des <keyword>papillons</keyword> autour de vous.<br><br>Après avoir récupéré 7 <keyword>papillons</keyword>, infliger des dégâts à un champion ennemi lance tous les papillons sur la cible, infligeant chacun <magicDamage>50 - 100 (selon le niveau) (+1% de PV max bonus) (+30000% de puissance de soins et boucliers) (+10% de puissance) pts de dégâts magiques</magicDamage>. Les coups subséquents infligent 75% pts de dégâts.",
    "ru": "При <healing>лечении</healing> союзных чемпионов или наложении на них <shield>щитов</shield> вы собираете <keyword>бабочек</keyword>.<br><br>Когда собрано 7, при нанесении урона враж. чемпиону вы выпустите в него всех <keyword>бабочек</keyword>. Каждая наносит <magicDamage>50 - 100 (зависит от уровня) (+1% доп. макс. здоровья) (+30000% силы лечения и щитов) (+10% силы умений) ед. маг. урона</magicDamage> (последующие попадания наносят 75% урона)."
   },
@@ -16527,6 +16537,46 @@
    "es": "<evolve>Potenciación</evolve>",
    "fr": "<evolve>Renforcé </evolve>",
    "ru": "<evolve>Усил. </evolve>"
+  },
+  "3262": {
+   "en": "Every 6 seconds, <keywordMajor>Autocast</keywordMajor> a burst of slime from your body, dealing <magicDamage>40 - 80 (based on level) plus 3% - 8% (based on level) (+0% AP) (+0% bonus AD) max Health magic damage</magicDamage> to nearby enemies. If you hit a champion, secrete a blob nearby. Walking over the blob restores <healing>6% - 15% (based on level) Health</healing> to you, while enemies destroy the blob.",
+   "zh": "每6秒，<keywordMajor>自动施放</keywordMajor>来自你身体的一团粘液，对附近敌人造成<magicDamage>40 - 80（基于等级）外加3% - 8%（基于等级）（+0%法术强度）（+0%额外攻击力）最大生命值的魔法伤害</magicDamage>。如果你命中了一个英雄，则会分泌出一个液团。走到液团上可为你回复<healing>6% - 15%（基于等级）生命值</healing>，敌人接触液团时会将其摧毁。",
+   "zh-TW": "每6秒<keywordMajor>自動施放</keywordMajor>大量史萊姆，對鄰近敵軍造成<magicDamage>40 - 80（依等級）加上3% - 8%（依等級）（+0%魔法攻擊）（+0%額外攻擊力）最大生命的魔法傷害</magicDamage>。若命中英雄，則在附近生成1坨黏液。你走過黏液會回復<healing>6% - 15%（依等級）生命</healing>，敵軍走過則會破壞黏液。",
+   "ja": "6秒ごとに自身の体からスライムの爆発を<keywordMajor>自動発動</keywordMajor>し、近くの敵に<magicDamage>40 - 80（レベルに応じて）+最大体力の3% - 8%（レベルに応じて）（+魔力の0%）（+増加攻撃力の0%）の魔法ダメージ</magicDamage>を与える。チャンピオンに当たると近くにスライムが1体放たれる。自身がスライムの上を歩くと<healing>体力が6% - 15%（レベルに応じて）</healing>回復し、敵が歩くとスライムは破壊される。",
+   "ko": "6초마다 <keywordMajor>자동 사용</keywordMajor>으로 몸에서 점액을 터뜨려 주변 적에게 <magicDamage>40 - 80 (레벨에 따라)+최대 체력의 3% - 8% (레벨에 따라) (+주문력의 0%) (+추가 공격력의 0%)에 해당하는 마법 피해</magicDamage>를 입힙니다. 챔피언에게 적중 시 주변에 방울을 분비합니다. 방울을 밟으면 <healing>체력을 6% - 15% (레벨에 따라)</healing> 회복하고 적은 방울을 파괴합니다.",
+   "es": "Cada 6&nbsp;s, <keywordMajor>lanzas automáticamente</keywordMajor> un chorro de limo que inflige <magicDamage>40 - 80 (según el nivel) más un 3% - 8% (según el nivel) (+0% de poder de habilidad) (+0% de daño de ataque adicional) de daño mágico en función de la vida máxima</magicDamage> a los enemigos cercanos. Si golpeas a un campeón, secretas un limo cerca. Pasar por encima del limo te restaura un <healing>6% - 15% (según el nivel) de vida</healing>. Los enemigos, sin embargo, lo destruyen.",
+   "fr": "Toutes les 6 sec, vous projetez <keywordMajor>automatiquement</keywordMajor> de la bave, infligeant des <magicDamage>dégâts magiques équivalents à 40 - 80 (selon le niveau) + 3% - 8% (selon le niveau) (+0% de puissance) (+0% de dégâts d'attaque bonus)% des PV max</magicDamage> aux ennemis proches. Si vous touchez un champion, vous invoquez un blob à proximité. Marcher sur le blob vous rend <healing>6% - 15% (selon le niveau) PV</healing>, mais les ennemis qui marchent dessus le détruisent.",
+   "ru": "<keywordMajor>Автоматически:</keywordMajor> раз в 6 сек. вы выпускаете волну слизи, наносящую ближайшим врагам <magicDamage>маг. урон в размере 40 - 80 (зависит от уровня) ед. плюс 3% - 8% (зависит от уровня) (+0% силы умений) (+0% доп. силы атаки) от макс. здоровья</magicDamage>. Если вы задеваете чемпиона, рядом с вами появляется капля. Подобрав каплю, вы или союзник восстанавливаете вам <healing>6% - 15% (зависит от уровня) здоровья</healing>, а от прикосновения врага она уничтожается."
+  },
+  "3263": {
+   "en": "Gain <scaleTenacity>20% Tenacity</scaleTenacity>. Increase your bonus <scaleArmor>Armor</scaleArmor> and <scaleMR>Magic Resist</scaleMR> by 16%.  <br><br>Increased to 32% <scaleArmor>Armor</scaleArmor>, <scaleMR>Magic Resist</scaleMR>, and <scaleTenacity>40% Tenacity</scaleTenacity> while below <scaleHealth>40% maximum Health </scaleHealth>.",
+   "zh": "获得<scaleTenacity>20%韧性</scaleTenacity>。额外<scaleArmor>护甲</scaleArmor>和<scaleMR>魔法抗性</scaleMR>提升16%。<br><br>当低于<scaleHealth>40%最大生命值</scaleHealth>时，提升至32%<scaleArmor>护甲</scaleArmor>、<scaleMR>魔法抗性</scaleMR>和<scaleTenacity>40%韧性</scaleTenacity>。",
+   "zh-TW": "獲得<scaleTenacity>20%韌性</scaleTenacity>。額外<scaleArmor>物防</scaleArmor>與<scaleMR>魔防</scaleMR>增加16%。<br><br>生命低於<scaleHealth>40%最大生命</scaleHealth>時，加成提升為32%<scaleArmor>物防</scaleArmor>、<scaleMR>魔防</scaleMR>和<scaleTenacity>40%韌性</scaleTenacity>。",
+   "ja": "<scaleTenacity>行動妨害耐性が20%</scaleTenacity>増加する。増加<scaleArmor>物理防御</scaleArmor>と増加<scaleMR>魔法防御</scaleMR>が16%増加する。<br><br>体力が<scaleHealth>最大体力の40%</scaleHealth>未満の間は、<scaleArmor>物理防御</scaleArmor>と<scaleMR>魔法防御</scaleMR>が32%、<scaleTenacity>行動妨害耐性が40%</scaleTenacity>に増加する。",
+   "ko": "<scaleTenacity>20%의 강인함</scaleTenacity>을 얻습니다. 추가 <scaleArmor>방어력</scaleArmor> 및 <scaleMR>마법 저항력</scaleMR>이 16% 증가합니다. <br><br>체력이 <scaleHealth>최대 체력의 40%</scaleHealth> 아래일 때 32%의 <scaleArmor>방어력</scaleArmor> 및 <scaleMR>마법 저항력</scaleMR>과 <scaleTenacity>40%의 강인함</scaleTenacity>으로 증가합니다.",
+   "es": "Obtienes un <scaleTenacity>20% de tenacidad</scaleTenacity>. Aumenta tu <scaleArmor>armadura</scaleArmor> y <scaleMR>resistencia mágica</scaleMR> adicionales un 16%.<br><br>Aumenta a un 32% de <scaleArmor>armadura</scaleArmor> y <scaleMR>resistencia mágica</scaleMR> y un <scaleTenacity>40% de tenacidad</scaleTenacity> adicionales con menos del <scaleHealth>40% de la vida máxima</scaleHealth>.",
+   "fr": "Vous gagnez <scaleTenacity>20% ténacité</scaleTenacity>. Augmente votre <scaleArmor>armure</scaleArmor> et <scaleMR>résistance magique</scaleMR> bonus de 16%. <br><br>Bonus augmenté à 32% <scaleArmor>armure</scaleArmor>, <scaleMR>résistance magique</scaleMR> et <scaleTenacity>40% ténacité</scaleTenacity> lorsque vous avez moins de <scaleHealth>40% de vos PV max</scaleHealth>.",
+   "ru": "Вы получаете <scaleTenacity>20% стойкости</scaleTenacity> и повышаете свои <scaleArmor>броню</scaleArmor> и <scaleMR>сопр. магии</scaleMR> на 16%.<br><br>Этот бонус растет до 32% <scaleArmor>брони</scaleArmor>, <scaleMR>сопр. магии</scaleMR> и <scaleTenacity>40% стойкости</scaleTenacity> , когда у вас менее <scaleHealth>40% от макс. здоровья</scaleHealth>."
+  },
+  "3264": {
+   "en": "Gain <scaleMR>20 Magic Resist</scaleMR>, then increase your bonus <scaleMR>Magic Resist</scaleMR> by 25%.",
+   "zh": "获得<scaleMR>20魔法抗性</scaleMR>，随后你的额外<scaleMR>魔法抗性</scaleMR>提升25%。",
+   "zh-TW": "增加<scaleMR>20魔防</scaleMR>，接著將額外<scaleMR>魔防</scaleMR>提高25%。",
+   "ja": "<scaleMR>魔法防御が20</scaleMR>増加し、その後増加<scaleMR>魔法防御</scaleMR>が25%増加する。",
+   "ko": "<scaleMR>20의 마법 저항력</scaleMR>을 얻고, 추가 <scaleMR>마법 저항력</scaleMR>이 25% 증가합니다.",
+   "es": "Otorga <scaleMR>20 de resistencia mágica</scaleMR> y luego aumenta tu <scaleMR>resistencia mágica adicional</scaleMR> un 25%.",
+   "fr": "Vous gagnez <scaleMR>20 résistance magique</scaleMR>, puis votre bonus de <scaleMR>résistance magique</scaleMR> augmente de 25%.",
+   "ru": "Вы получаете <scaleMR>20 сопр. магии</scaleMR> и повышаете свое доп. <scaleMR>сопр. магии</scaleMR> на 25%."
+  },
+  "3265": {
+   "en": "Gain <scaleArmor>20 Armor</scaleArmor>, then increase your bonus <scaleArmor>Armor</scaleArmor> by 25%.",
+   "zh": "获得<scaleArmor>20护甲</scaleArmor>，随后你的额外<scaleArmor>护甲</scaleArmor>提升25%。",
+   "zh-TW": "增加<scaleArmor>20物防</scaleArmor>，接著將額外<scaleArmor>物防</scaleArmor>提高25%。",
+   "ja": "<scaleArmor>物理防御が20</scaleArmor>増加し、その後増加<scaleArmor>物理防御</scaleArmor>が25%増加する。",
+   "ko": "<scaleArmor>20의 방어력</scaleArmor>을 얻고, 추가 <scaleArmor>방어력</scaleArmor>이 25% 증가합니다.",
+   "es": "Otorga <scaleArmor>20 de armadura</scaleArmor> y luego aumenta tu <scaleArmor>armadura</scaleArmor> adicional un 25%.",
+   "fr": "Vous gagnez <scaleArmor>20 armure</scaleArmor>, puis votre bonus d'<scaleArmor>armure</scaleArmor> augmente de 25%.",
+   "ru": "Вы получаете <scaleArmor>20 брони</scaleArmor> и повышаете свою доп. <scaleArmor>броню</scaleArmor> на 25%."
   },
   "12317": {
    "en": "Transmute all of your augments into <keywordMajor>random PrismaticAugments</keywordMajor>.",
