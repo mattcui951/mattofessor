@@ -10,7 +10,7 @@ Un asistente local para League of Legends en Windows y macOS que sustituye a Por
 <p align="center"><sub>Los nombres de jugadores de las imágenes son inventados.</sub></p>
 
 <!-- nav -->
-**[Funciones](#funciones):** [Perfil](#perfil) · [Partida en curso](#partida-en-curso) · [Panel en partida](#panel-en-partida) · [Meta](#meta) · [Builds](#builds) · [Aumentos de ARAM: Caos](#aumentos-de-aram-caos) · [Notas del parche](#notas-del-parche) · [Puntuaciones](#puntuaciones) · [Pequeños detalles](#pequeños-detalles)  
+**[Funciones](#funciones):** [Perfil](#perfil) · [Partida en curso](#partida-en-curso) · [Panel en partida](#panel-en-partida) · [Meta](#meta) · [Builds](#builds) · [Aumentos de ARAM: Caos](#aumentos-de-aram-caos) · [Notas del parche](#notas-del-parche) · [Puntuaciones](#puntuaciones) · [Teamfight Tactics](#teamfight-tactics) · [Pequeños detalles](#pequeños-detalles)  
 [Instalación](#instalación) · [Actualizaciones](#actualizaciones) · [Idiomas](#idiomas) · [Opcional: clave de la API de Riot](#opcional-clave-de-la-api-de-riot) · [De dónde salen los datos](#de-dónde-salen-los-datos) · [Licencia](#licencia) · [Aviso legal](#aviso-legal)
 
 ## Funciones
@@ -70,6 +70,10 @@ Los cambios de los últimos 5 parches, con la Grieta del Invocador y ARAM: Caos 
 
 Cada jugador de cada partida recibe una puntuación de rendimiento de 0,0 a 10,0 y un puesto (del 1.º al 10.º). El mejor del equipo ganador es el MVP y el mejor del perdedor, el SVP.
 
+### Teamfight Tactics
+
+Cambia el carril de League a TFT para ver las composiciones del parche actual, a partir de millones de partidas clasificatorias de TFT en los servidores de China: letras de nivel, puesto medio, porcentajes de top 4 y de victorias, y cuántas partidas hay detrás de cada cifra. Abre una composición para ver sus tableros en cada nivel, dónde se coloca cada unidad, los objetos y las estrellas de sus unidades, cómo le va en cada rango y sus aumentos por elección (solo puesto medio). Elige un rango, busca una unidad, un rasgo, un objeto o un aumento, y marca como favoritas las composiciones que te gusten. Las composiciones con muy pocas partidas se ocultan salvo que las pidas. Durante una partida de TFT, Mattofessor no muestra nada: las normas de Riot para TFT no permiten el reconocimiento ni la ayuda en directo.
+
 ### Pequeños detalles
 
 Acepta la partida encontrada por sí solo si quieres (desactivado, solo ARAM: Caos o todas las colas). Mantén Tab en partida para ver el valor en objetos de cada equipo y la diferencia. Ajusta la opacidad de las ventanas en partida y fija los temporizadores de hechizos en su sitio.
@@ -113,6 +117,9 @@ El cliente de League oculta las derrotas en clasificatorias de los demás jugado
 - Porcentajes de victorias de ARAM: Caos: 海克斯大乱斗统计数据 ([czgreat/aramhex-data](https://github.com/czgreat/aramhex-data)), con licencia [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), a partir de millones de partidas en los servidores de China. Mattofessor cita la fuente allí donde aparecen estas cifras y es gratis para siempre (sin fines comerciales).
 - Ajustes de campeones en ARAM: Caos: la [League of Legends Wiki](https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem) (CC BY-SA 3.0). Nombres y descripciones de aumentos: datos del juego de Riot (vía [CommunityDragon](https://communitydragon.org)).
 - Notas del parche: las notas oficiales de Riot en cada idioma.
+- Composiciones de Teamfight Tactics: las estadísticas públicas de TFT de Tencent para los servidores de China, consultadas cuatro veces al día.
+  Tencent solo cuenta los tableros que asocia a una composición (unos dos de cada cinco), así que la
+  aplicación muestra el tamaño de cada muestra y lo recientes que son las cifras.
 
 ## Licencia
 

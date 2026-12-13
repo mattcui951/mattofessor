@@ -117,6 +117,14 @@ fn queue_of(session: &Value) -> (i32, String, i32) {
     (i(&q, "id"), s(&q, "gameMode"), map)
 }
 
+/// Whether the League features (player lookups, scouting, the in-game panel and hotkeys, the card
+/// reader, the gold strip, build imports) may run for a game of this mode. Riot's Teamfight
+/// Tactics policy forbids scouting, so a TFT game ("TFT" in the client's gameflow session) gets
+/// none of them: only its mode and phase are shown.
+pub fn league_features(mode: &str) -> bool {
+    !mode.eq_ignore_ascii_case("TFT")
+}
+
 /// Your team (and the other team's champions) from `/lol-champ-select/v1/session`.
 fn roster_from_champ_select(cs: &Value, me: &str) -> Vec<Entry> {
     let local = cs.get("localPlayerCellId").and_then(Value::as_i64).unwrap_or(-1);
@@ -358,6 +366,10 @@ fn start_fetches(entries: &[Entry]) {
 }
 
 fn build_state(phase: &str, connected: bool, roster: &Roster) -> LiveState {
+    if !league_features(&roster.mode) {
+        // A TFT game: the phase and mode only, no teams (so nothing is looked up or shown).
+        return LiveState { phase: phase.into(), connected, queue_id: roster.queue_id, mode: roster.mode.clone(), map_id: roster.map_id, teams: Vec::new(), bench: Vec::new() };
+    }
     let now = players::now_ms();
     let classes = crate::dd::classes();
     let my_team = roster.entries.iter().find(|e| e.me).map(|e| e.team_id).unwrap_or(100);
@@ -449,10 +461,27 @@ struct Watch {
     /// This match's game id, from the client's session (`follow_finished_game` looks for it).
     game_id: Option<u64>,
     champs: Champs,
+    /// Whether this phase's game is Teamfight Tactics, from the client's session; none until the
+    /// session has been read (League features wait for it in champ select and in game).
+    tft: Option<bool>,
 }
 
 pub(crate) fn in_game_phase(p: &str) -> bool {
     matches!(p, "GameStart" | "InProgress" | "Reconnect")
+}
+
+/// Reads the game's mode from the client's session. A TFT game keeps only its queue, mode and map
+/// in the roster (no players).
+async fn learn_mode(w: &mut Watch, lcu: &lcu::Lcu) {
+    if let Ok(Some(gs)) = lcu.get_opt("/lol-gameflow/v1/session").await {
+        let (queue_id, mode, map_id) = queue_of(&gs);
+        let tft = !league_features(&mode);
+        w.tft = Some(tft);
+        if tft {
+            log::info!("TFT game (queue {queue_id}): League features are off");
+            w.roster = Roster { queue_id, mode, map_id, ..Default::default() };
+        }
+    }
 }
 
 /// Ask the client who is signed in. Remembered as the last account, so the saved profile shows
@@ -521,7 +550,8 @@ const LOADING_DONE: f64 = 0.5;
 
 fn on_phase_change(core: &Core, w: &mut Watch, old: &str, new: &str) {
     log::info!("phase {old} -> {new}");
-    if keys_phase(new) && !keys_phase(old) {
+    let league = w.tft != Some(true);
+    if league && keys_phase(new) && !keys_phase(old) {
         core.register_hotkeys(true);
     }
     if !keys_phase(new) && keys_phase(old) {
@@ -531,19 +561,21 @@ fn on_phase_change(core: &Core, w: &mut Watch, old: &str, new: &str) {
     if new == "ChampSelect" {
         w.imported_for = None;
         w.roster = Roster::default();
-        if core.settings().open_in_champ_select {
+        if league && core.settings().open_in_champ_select {
             core.show_main(Some("live"));
         }
     }
     if in_game_phase(new) && !in_game_phase(old) {
         w.loading_handled = false;
-        crate::cards::new_game();
-        // Full screen hides every Mattofessor window: worth a line in a bug report.
-        tauri::async_runtime::spawn(async {
-            if let Some(m) = crate::display::window_mode().await {
-                log::info!("League window mode: {m}");
-            }
-        });
+        if league {
+            crate::cards::new_game();
+            // Full screen hides every Mattofessor window: worth a line in a bug report.
+            tauri::async_runtime::spawn(async {
+                if let Some(m) = crate::display::window_mode().await {
+                    log::info!("League window mode: {m}");
+                }
+            });
+        }
         w.spells_started = false;
         w.last_session_fetch = None;
         w.last_game = None;
@@ -559,7 +591,7 @@ fn on_phase_change(core: &Core, w: &mut Watch, old: &str, new: &str) {
             core.show_main(Some("live"));
         }
     }
-    if new == "EndOfGame" {
+    if new == "EndOfGame" && league {
         let _ = core.app.emit("profile-stale", ());
         // That refresh is usually too early: the client lists the game a few minutes later.
         if let Some(me) = core.me.read().as_ref().map(|m| m.puuid.clone()) {
@@ -740,6 +772,19 @@ async fn tick(core: &Arc<Core>, w: &mut Watch) {
         // Client closed during the game: the game itself still answers.
         phase = "InProgress".into();
     }
+    if let Some(l) = &lcu {
+        let relevant = phase == "ChampSelect" || in_game_phase(&phase);
+        if phase != w.phase {
+            // Each phase starts with the mode unknown; read it before anything else reacts.
+            w.tft = None;
+            learn_mode(w, l).await;
+            if w.tft != Some(true) && !league_features(&w.roster.mode) {
+                w.roster = Roster::default();
+            }
+        } else if w.tft.is_none() && relevant {
+            learn_mode(w, l).await;
+        }
+    }
     if phase != w.phase {
         let old = std::mem::replace(&mut w.phase, phase.clone());
         on_phase_change(core, w, &old, &phase);
@@ -751,7 +796,10 @@ async fn tick(core: &Arc<Core>, w: &mut Watch) {
             auto_accept(core, l).await;
         }
     }
-    if phase == "ChampSelect" {
+    // Wait for the game's mode before League features start (a TFT game gets none of them).
+    let league = w.tft != Some(true);
+    let hold = w.tft.is_none() && lcu.is_some() && (phase == "ChampSelect" || in_game_phase(&phase));
+    if phase == "ChampSelect" && league && !hold {
         if let Some(l) = &lcu {
             if let Ok(Some(cs)) = l.get_opt("/lol-champ-select/v1/session").await {
                 let (queue_id, mode, map_id) = match l.get_opt("/lol-gameflow/v1/session").await {
@@ -763,7 +811,9 @@ async fn tick(core: &Arc<Core>, w: &mut Watch) {
                 auto_import(core, w, &cs).await;
             }
         }
-    } else if in_game_phase(&phase) {
+    } else if in_game_phase(&phase) && !league {
+        *core.ingame.lock() = None;
+    } else if in_game_phase(&phase) && !hold {
         let due = w.last_session_fetch.is_none_or(|t| t.elapsed() > Duration::from_secs(5));
         if due {
             w.last_session_fetch = Some(Instant::now());
@@ -833,7 +883,7 @@ async fn tick(core: &Arc<Core>, w: &mut Watch) {
         *core.ingame.lock() = game;
     }
 
-    if phase == "ChampSelect" || in_game_phase(&phase) {
+    if (phase == "ChampSelect" || in_game_phase(&phase)) && league && !hold {
         start_fetches(&w.roster.entries);
     }
     let state = build_state(&phase, connected, &w.roster);
@@ -901,6 +951,31 @@ mod tests {
 
     fn player(riot_id: &str, champion: &str, team: &str, me: bool) -> live::LivePlayer {
         live::LivePlayer { riot_id: riot_id.into(), champion: champion.into(), team: team.into(), me, ..Default::default() }
+    }
+
+    #[test]
+    fn tft_game_gets_no_league_features() {
+        let session = json!({
+            "map": {"id": 22},
+            "gameData": {
+                "gameId": 7,
+                "queue": {"id": 1100, "gameMode": "TFT", "mapId": 22},
+                "teamOne": [{"puuid": "a", "championId": 0, "summonerName": "A"}],
+                "teamTwo": [{"puuid": "b", "championId": 0, "summonerName": "B"}]
+            }
+        });
+        let (q, mode, map) = queue_of(&session);
+        assert_eq!((q, mode.as_str(), map), (1100, "TFT", 22));
+        assert!(!league_features(&mode));
+        assert!(!league_features("tft"));
+        for m in ["CLASSIC", "ARAM", "KIWI", "PRACTICETOOL", ""] {
+            assert!(league_features(m), "{m} keeps the League features");
+        }
+        // Even a roster that somehow holds players shows none: no teams, nothing to look up.
+        let entries = roster_from_session(&session, "a");
+        let st = build_state("InProgress", true, &Roster { queue_id: q, mode, map_id: map, entries, bench: vec![1] });
+        assert_eq!((st.phase.as_str(), st.mode.as_str(), st.queue_id, st.map_id), ("InProgress", "TFT", 1100, 22));
+        assert!(st.teams.is_empty() && st.bench.is_empty());
     }
 
     #[test]

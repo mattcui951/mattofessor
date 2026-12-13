@@ -3,6 +3,7 @@
 // /#overlay, /#spells, /#cards or /#gold. Writes are no-ops except the few the bridge allows.
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
+import sample from './tft-sample.json';
 
 const BRIDGE = 'http://127.0.0.1:17431';
 
@@ -14,11 +15,70 @@ async function call(path: string, args: Record<string, unknown> = {}) {
   return body;
 }
 
+/**
+ * TFT mode with ?standalone, or any of the state switches below: the index and tier files come from a
+ * committed sample (the top comps of a real CN file), not the debug app's bridge. Query switches try
+ * the states: ?tftstale, ?tftoffline, ?tftempty, ?tftnoaug.
+ */
+function tftMock(cmd: string, a: Record<string, unknown>) {
+  const q = new URLSearchParams(location.search);
+  if (q.has('tftoffline')) throw '[offline] could not reach the TFT data feed';
+  const stale = q.has('tftstale');
+  const old = '2026-12-09T01:00:00.000Z';
+  const index = structuredClone(sample.index) as any;
+  const cur = index.patches[0];
+  index.patches.push({ ...structuredClone(cur), patch: '16.23', ddVersion: '16.23.1' });
+  if (q.has('tftnoaug')) index.flags = { augments: false };
+  if (stale) for (const p of index.patches) p.sources.cn.fetchedAt = old;
+  if (cmd === 'tft_index') return { index, stale };
+  // Other brackets reuse the sample with fewer comps.
+  const tier = String(a.tier);
+  const keep: Record<string, number> = { all: 12, master: 5, diamond: 7, gold_emerald: 9, below_gold: 10 };
+  const ranked = (sample.comps as any[]).filter((c) => c.ranked).slice(0, keep[tier] ?? 12);
+  const small = tier === 'all' ? (sample.comps as any[]).filter((c) => !c.ranked) : [];
+  const entry = cur.sources.cn.tiers[tier];
+  const data = {
+    ...sample.header,
+    patch: String(a.patch),
+    ddVersion: String(a.patch) === '16.23' ? '16.23.1' : sample.header.ddVersion,
+    tier,
+    boards: entry?.boards ?? sample.header.boards,
+    rankFloor: entry?.rankFloor ?? sample.header.rankFloor,
+    baselinePlace: 3.52,
+    fetchedAt: stale ? old : new Date(Date.now() - 3 * 3600_000).toISOString(),
+    comps: q.has('tftempty') ? [] : [...ranked, ...small],
+  };
+  return { data, stale };
+}
+
+/**
+ * ?standalone: no running debug app needed. A stub bootstrap (an idle client, or a TFT game with
+ * ?tftgame) lets the TFT screens and the rail be checked on their own; League pages stay empty.
+ */
+const standalone = new URLSearchParams(location.search).has('standalone');
+function stubBootstrap() {
+  const tftGame = new URLSearchParams(location.search).has('tftgame');
+  return {
+    version: '0.0.0-preview',
+    connected: tftGame,
+    me: null,
+    language: new URLSearchParams(location.search).get('lang') ?? 'en',
+    riotStatus: 'none',
+    update: { phase: 'idle', version: null, progress: null, error: null, checkedAt: null },
+    updatedFrom: null,
+    ingame: null,
+    live: { phase: tftGame ? 'InProgress' : '', connected: tftGame, queueId: 1100, mode: tftGame ? 'TFT' : '', mapId: 22, teams: [], bench: [] },
+    settings: { language: 'auto', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: 'Ctrl+Shift+S', openInChampSelect: true, showDuringLoading: true, spellsOnStart: false, autoImportRunes: false, autoImportItems: false, startWithWindows: false, checkUpdates: false, spellsPos: null, theme: 'graphite', customThemes: [], uiScale: 1, aramBracket: 'all', captureAugments: false, cardReader: false, matchView: 'overview', overlaySize: 'regular', admin: false, autoAccept: 'off', overlayOpacity: 0, lockSpells: false, goldDiff: false },
+  };
+}
+
 const label = ['#overlay', '#spells', '#cards', '#gold'].includes(location.hash) ? location.hash.slice(1) : 'main';
 mockWindows(label);
 mockIPC(
   async (cmd, args) => {
     const a = (args ?? {}) as Record<string, unknown>;
+    if (standalone && cmd === 'bootstrap') return stubBootstrap();
+    if (standalone && !cmd.startsWith('tft_') && !cmd.startsWith('plugin:')) return null;
     switch (cmd) {
       case 'bootstrap':
         // The app may be restarting after a rebuild: wait for it.
@@ -29,6 +89,10 @@ mockIPC(
             await new Promise((r) => setTimeout(r, 1000));
           }
         }
+      case 'tft_index':
+      case 'tft_tier':
+        if (standalone || /[?&]tft(stale|offline|empty|noaug)/.test(location.search)) return tftMock(cmd, a);
+        return cmd === 'tft_index' ? call(cmd) : call(cmd, { patch: a.patch, region: a.region, tier: a.tier });
       case 'live_state':
       case 'taken_augments':
       case 'card_offer':

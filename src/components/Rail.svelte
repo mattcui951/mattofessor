@@ -5,7 +5,7 @@
    */
   import Icon from './Icon.svelte';
   import UpdateNotice from './UpdateNotice.svelte';
-  import { app, go, type Route } from '../lib/state.svelte';
+  import { app, go, setMode, type Route } from '../lib/state.svelte';
   import { t } from '../lib/i18n.svelte';
 
   /** A new version waits (until installed, even after its card is closed). */
@@ -21,6 +21,8 @@
     { route: 'guide', icon: 'book' },
     { route: 'patches', icon: 'news' },
   ];
+
+  const TFT_PAGES: { route: Route['name']; icon: string }[] = [{ route: 'tftComps', icon: 'grid' }];
 
   const KEY = 'rail-collapsed';
   let collapsed = $state(read());
@@ -60,7 +62,11 @@
   >
     <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size={13} />
   </button>
-  {#each PAGES as p (p.route)}{@render item(p.route, p.icon)}{/each}
+  <div class="mode" role="radiogroup" aria-label={t('rail.game')}>
+    <button role="radio" aria-checked={app.mode === 'league'} class:on={app.mode === 'league'} title={t('rail.league')} onclick={() => setMode('league')}>{t('rail.leagueShort')}</button>
+    <button role="radio" aria-checked={app.mode === 'tft'} class:on={app.mode === 'tft'} title={t('rail.tft')} onclick={() => setMode('tft')}>{t('rail.tftShort')}</button>
+  </div>
+  {#each app.mode === 'tft' ? TFT_PAGES : PAGES as p (p.route)}{@render item(p.route, p.icon)}{/each}
   <div class="grow"></div>
   {@render item('settings', 'settings', ['appearance', 'riotGuide'])}
 </nav>
@@ -119,6 +125,40 @@
     color: var(--text);
     background: var(--panel-3);
     transform: scale(1.08);
+  }
+  /* League | TFT: the same segmented look as the pickers; stacked when the rail is folded. */
+  .mode {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    margin-bottom: 8px;
+    background: var(--bg);
+    border: 1px solid var(--seam);
+    border-radius: var(--r-md);
+  }
+  .mode button {
+    flex: 1;
+    height: 28px;
+    border-radius: var(--r-sm);
+    color: var(--text-3);
+    font: 700 12px var(--font-score);
+    letter-spacing: 0.04em;
+    transition: background 120ms, color 120ms;
+  }
+  .mode button:hover:not(.on) {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  .mode button.on {
+    background: var(--panel-3);
+    color: var(--you);
+    box-shadow: inset 0 -2px 0 var(--you);
+  }
+  .rail.collapsed .mode {
+    flex-direction: column;
+  }
+  .rail.collapsed .mode button {
+    font-size: 11px;
   }
   .grow {
     flex: 1;

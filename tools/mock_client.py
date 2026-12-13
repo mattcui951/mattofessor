@@ -129,6 +129,9 @@ class Script:
         # Seconds of ready check after the lobby (--ready-check), and when the app accepted it.
         self.ready_check = 0.0
         self.accepted_at = None
+        # --tft: a Teamfight Tactics game (ranked queue 1100, map 22): no champ select, no ready
+        # check, no Live Client API, and the client's session lists no players.
+        self.tft = False
         self.game_id = game["gameId"]
         self.start = time.time()
         self.cs = champ_select
@@ -161,12 +164,14 @@ class Script:
 
     def lobby(self):
         """Seconds from the start to champ select: the lobby, then the ready check."""
-        return 4 + self.ready_check
+        return 4 + (4 if self.tft else self.ready_check)
 
     def phase(self):
         t = self.t()
         if t < 4:
             return "Lobby"
+        if self.tft and t < self.lobby():
+            return "Matchmaking"
         if t < self.lobby():
             return "ReadyCheck"
         if t < self.lobby() + self.cs:
@@ -245,6 +250,12 @@ class Script:
             # No Riot IDs here: the real client's game session has only an empty summonerName.
             return {"puuid": p["puuid"], "championId": p["champ"], "selectedPosition": p["position"], "summonerName": ""}
 
+        if self.tft:
+            return {
+                "phase": self.phase(),
+                "map": {"id": 22},
+                "gameData": {"gameId": self.game_id, "queue": self.queue, "teamOne": [], "teamTwo": [], "playerChampionSelections": []},
+            }
         return {
             "phase": self.phase(),
             "map": {"id": self.queue["mapId"]},
@@ -314,7 +325,7 @@ def client_handler(real, script, password):
             if path == "/lol-gameflow/v1/gameflow-phase":
                 return self.reply(200, phase)
             if path == "/lol-gameflow/v1/session":
-                return self.reply(200, script.session()) if phase in ("ReadyCheck", "ChampSelect", "InProgress", "EndOfGame") else self.reply(404, {"message": "No gameflow session exists."})
+                return self.reply(200, script.session()) if phase in ("Matchmaking", "ReadyCheck", "ChampSelect", "InProgress", "EndOfGame") else self.reply(404, {"message": "No gameflow session exists."})
             if path == "/lol-matchmaking/v1/ready-check":
                 if phase != "ReadyCheck":
                     return self.reply(404, {"message": "Not in a ready check"})
@@ -369,7 +380,7 @@ def live_handler(script):
             pass
 
         def do_GET(self):
-            data = script.all_game_data() if script.phase() == "InProgress" else None
+            data = script.all_game_data() if script.phase() == "InProgress" and not script.tft else None
             if self.path.startswith("/liveclientdata/allgamedata") and data:
                 body = json.dumps(data).encode()
                 self.send_response(200)
@@ -421,6 +432,7 @@ def main():
     ap.add_argument("--summoner-down", type=float, default=0, help="seconds the signed-in account is not answered yet (a client still starting)")
     ap.add_argument("--ready-check", type=float, default=0, help="seconds of ready check between the lobby and champ select (the app's auto-accept answers it)")
     ap.add_argument("--history-lag", type=float, default=0, help="seconds after the game before your match history lists it, like the real client (500 errors for the first quarter, the full game readable from half way)")
+    ap.add_argument("--tft", action="store_true", help="act as a Teamfight Tactics game (queue 1100, map 22): Lobby, Matchmaking, InProgress, EndOfGame; no champ select and no Live Client API (the app must not scout)")
     args = ap.parse_args()
 
     WORK.mkdir(exist_ok=True)
@@ -435,7 +447,10 @@ def main():
         game_id = (rift or hist)[0]["gameId"]
     game = real.get(f"/lol-match-history/v1/games/{game_id}")
     champ_keys, spell_keys = ddragon()
-    script = Script(game, me, args.champ_select, args.length, champ_keys, spell_keys)
+    script = Script(game, me, 0 if args.tft else args.champ_select, args.length, champ_keys, spell_keys)
+    if args.tft:
+        script.tft = True
+        script.queue = {"id": 1100, "gameMode": "TFT", "mapId": 22}
     script.level_every = args.level_every
     script.deaths = args.deaths
     script.summoner_down = args.summoner_down

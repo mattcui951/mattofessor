@@ -13,6 +13,8 @@
   import { isAramMode } from '../lib/meta.svelte';
   import { app, errorText, go, toast } from '../lib/state.svelte';
 
+  /** A TFT game: Riot's TFT rules allow no scouting or live stats, so nothing is shown. */
+  const tftGame = $derived(app.live.mode === 'TFT');
   const phase = $derived(app.live.phase);
   const inGame = $derived(['InProgress', 'GameStart', 'Reconnect'].includes(phase));
   const champSelect = $derived(phase === 'ChampSelect');
@@ -39,6 +41,16 @@
   }
 </script>
 
+{#if tftGame}
+  <div class="page">
+    <div class="empty tft-quiet">
+      <Icon name="grid" size={30} />
+      <h3>{t('live.tftTitle')}</h3>
+      <p>{t('live.tftHint')}</p>
+      <button class="btn" onclick={() => go({ name: 'tftComps' })}>{t('live.tftOpen')}</button>
+    </div>
+  </div>
+{:else}
 <div class="page">
   <header class="head">
     <div>
@@ -86,6 +98,7 @@
     </div>
   {/if}
 </div>
+{/if}
 
 <style>
   .page {

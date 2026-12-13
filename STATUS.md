@@ -135,28 +135,27 @@ Version: 1.0.38
 
 ## Next
 
-- TFT mode (planned 2026-12-12; CN pipeline live since 2026-12-13, app not built).
-  CN pipeline (1b): `tools/tft/build.mjs` + `.github/workflows/tft-data.yml` publish
-  `index.json` and `<patch>/cn/<tier>.json` to a `tft` branch (one commit, replaced each time);
-  21 fixture tests pass (`node --test`). The first run (manual, 2026-12-13) reached Tencent from
-  GitHub's runners and published 90 comps for all ranks. Tencent's listed comps cover only about 38% of boards, and those place
-  better than average: the app must say so. For 1c: reqwest `gzip` feature (files are 1.3 MB,
-  about 10x smaller gzipped). Plan, decisions and spike results in
-  `.lavish/tft-mode-plan.html`; CN client, probe, tests and fixtures in `tools/tft/` (`node probe-cn.mjs`,
-  `node --test`). Spike found: comp detail needs main + minor traits (`traitId,count;...`), carry and the full
-  unit list; every CN id maps to Data Dragon 16.24.1; CN is on Set 19 / 16.24 like Riot; Master+ and
-  Diamond+ samples are tiny; stage-round boards are not measured (Tencent has them only in editorial
-  guides), so they become Mattofessor-written guide content later. Next: 1c, the app.
-  Decided: own League / TFT switch at the top of the rail; stats published by a scheduled GitHub
-  Actions job to a `tft` branch the app follows (like `data`). CN first, from Tencent's TFT
-  statistics (`POST https://mlol.qt.qq.com/go/exploit/proxy` with `req_alias`, e.g.
-  `tft_lineup_group_list`, `tft_lineup_all_detail`, `tft_hero_ranking`, `tft_equip_ranking`; no
-  login, answered 2026-12-12), no Riot key needed. KR / EUW1 / NA1 later from Riot's TFT match API
-  (key only in the `RIOT_API_KEY` repo secret, raw payloads in a private repo), hidden until Riot
-  approves a Production key. Extra asks: stage-round boards (2-1, 3-2...), unit and item pairs,
-  component items per full build. Riot side waits on the user: product
-  registration, the key secret, the private repo. Risk found: `game.rs` has no TFT case, so a TFT
-  game may get League-style scouting (TFT policy forbids it); add a guard and a `--tft` mock.
+- TFT mode (planned 2026-12-12). Done: CN pipeline (1b) and the app's Comps screen (1c, 2026-12-13).
+  Next: 2 (stat pages: units, items, traits, augments on CN data), 2b tools (Team Builder, tables,
+  recipes), 2c trends (daily history), 3 guide content (stage-round plan, early boards, difficulty),
+  then the static pinned comp card in game. Riot side (R0-R3) waits on the user: product
+  registration, the `RIOT_API_KEY` secret, the private repo; R3 (Production key) adds lobby views
+  (counters, contested rate, placement 1-8, Data Explorer, leaderboard). Later, needs login: my match
+  history, LP history, stream overlay, postgame recap, RSO.
+  Rules (Riot TFT policy, decided 2026-12-12): every allowed MetaTFT feature at least as well, none
+  of the not-allowed ones (scouting, Win Chance, matchup tracker, live board, shop/augment/item
+  hints); augments show average place only and no win rate on Legend-based augments; each section
+  has a kill switch in `index.json` `flags` (`augments` so far). Survey and plan:
+  `.lavish/tft-metatft-parity.html`, `.lavish/tft-mode-plan.html`.
+  Data: `tools/tft/` publishes `index.json` and `<patch>/cn/<tier>.json` to the `tft` branch (32
+  fixture tests, `node --test`; `node probe-cn.mjs`). Tencent's listed comps cover about 38% of
+  boards and place better than average; the app says so. Per comp: builds, units with star split,
+  items, augments by pick slot, measured hex positions (64 of 90 comps), the most common board at
+  each level 3-9 (`transitions`). Tencent's per-hex and per-board "win_rate" is neither top 1 nor
+  top 4, so the app shows it as "Tencent rate" after share and n. Neither CN nor Riot has round data.
+  Unverified: left-right direction of the hex columns (the data is symmetric); positions and
+  transitions in the app with real data (the `tft` branch gets them at the next pipeline run);
+  the `tft` files grew 38-100% with them (all ranks 1.8 MB, about 10x smaller gzipped).
 
 - Code signing, so antivirus stops flagging the installer: apply to SignPath Foundation (free for OSI-licensed projects; the user applies with their own account). It also needs a "Code signing policy" section in README with their credit line, team roles and a privacy statement (the app contacts Riot, op.gg, Community Dragon, Tencent and GitHub; update checks can be turned off), and every release approved by hand in SignPath. Check first that nothing bundled is non-OSI (the CC BY-SA wiki lines in mayhem.json). Then sign in release.yml. Meanwhile: report the false positive to Huorong and Microsoft per version.
 
@@ -209,6 +208,16 @@ Version: 1.0.38
 - Match history from the LCU is limited to 40 games and the first lookup takes about 5 s.
 
 ## Recently done
+
+- TFT Comps screen (1c, 2026-12-13): League | TFT switch at the top of the rail; TFT Comps with
+  patch, rank bracket, sort, search, favourites and hidden comps; tier letters only above the
+  sample floor; freshness line with stale and offline states; comp detail tabs Boards (levels 3-9,
+  final boards), Positioning, Units and items, Traits and stats (all brackets), Augments. A TFT game
+  gets no League features (`game.rs` `league_features`): checked with `mock_client.py --tft` in
+  the debug app (no lookups, no window, no profile refresh) and a League mock game still scouts.
+  Data from `tft.rs` (`tft_index`, `tft_tier`, gzip, disk cache); the dev bridge serves both.
+  Fixed on the way: dates like "2026-12-11" showed a day early west of UTC; vitest ran the
+  node:test files in `tools/` (macOS CI failed).
 
 - QA pass fixes (2026-12-08, not released): a full QA pass (gstack `/gstack-qa-only` in Codex,
   run output in the untracked `tools/.qa/`) found, and these are now fixed and checked in the dev

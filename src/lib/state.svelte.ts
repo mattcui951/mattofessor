@@ -4,6 +4,7 @@ import { applySettings } from './appearance.svelte';
 import { loadStatic } from './dd.svelte';
 import { hasKey, i18n, t, type Lang } from './i18n.svelte';
 import { isLang, locale } from './locales';
+import type { TftBracket } from './tft';
 import type { BuildMode, InGame, LiveState, RiotStatus, Settings, Summoner, UpdateState } from './types';
 
 export type Route =
@@ -16,7 +17,21 @@ export type Route =
   | { name: 'patches' }
   | { name: 'settings' }
   | { name: 'appearance' }
-  | { name: 'riotGuide' };
+  | { name: 'riotGuide' }
+  | { name: 'tftComps'; patch?: string; tier?: TftBracket; comp?: string };
+
+/** Which game the app shows: the rail and its pages follow. Settings pages belong to both. */
+export type Mode = 'league' | 'tft';
+const SHARED: Route['name'][] = ['settings', 'appearance', 'riotGuide'];
+const MODE_KEY = 'mode';
+
+function readMode(): Mode {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'tft' ? 'tft' : 'league';
+  } catch {
+    return 'league';
+  }
+}
 
 type Toast = { id: number; text: string; tone: 'info' | 'error' | 'good' };
 
@@ -41,6 +56,7 @@ export const app = $state({
   /** "Later" on the Riot API key banner hides it for that key status until the app restarts. */
   riotKeyDismissed: null as RiotStatus | null,
   ingame: null as InGame | null,
+  mode: readMode() as Mode,
   route: { name: 'profile' } as Route,
   /** Pages before this one (back), and after it once you went back (forward). */
   history: [] as Route[],
@@ -73,13 +89,47 @@ export function errorText(e: unknown): string {
 
 const same = (a: Route, b: Route) => JSON.stringify(a) === JSON.stringify(b);
 
+/** The last League page, for switching back from TFT. */
+let lastLeague: Route = { name: 'profile' };
+
+/** Sets the page; one that belongs to a game also sets the mode (a link into TFT switches to it). */
+function setRoute(r: Route) {
+  app.route = r;
+  if (SHARED.includes(r.name)) return;
+  const mode: Mode = r.name === 'tftComps' ? 'tft' : 'league';
+  if (mode === 'league') lastLeague = r;
+  if (app.mode !== mode) {
+    app.mode = mode;
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      /* this session only */
+    }
+  }
+}
+
+/** The League | TFT switch: opens the game's first page (its last one for League), unless on a shared page. */
+export function setMode(mode: Mode) {
+  if (mode === app.mode) return;
+  if (SHARED.includes(app.route.name)) {
+    app.mode = mode;
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      /* this session only */
+    }
+    return;
+  }
+  go(mode === 'tft' ? { name: 'tftComps' } : lastLeague);
+}
+
 /** Opens a page (every link and the navigation go through here), remembering the one left. */
 export function go(route: Route) {
   if (same(route, app.route)) return;
   app.history.push(app.route);
   if (app.history.length > 50) app.history.shift();
   app.future = [];
-  app.route = route;
+  setRoute(route);
 }
 
 /** The page before, as it was left (pages keep their tabs and filters). */
@@ -87,7 +137,7 @@ export function back() {
   const prev = app.history.pop();
   if (!prev) return;
   app.future.push(app.route);
-  app.route = prev;
+  setRoute(prev);
 }
 
 /** The page went back from. */
@@ -95,7 +145,7 @@ export function forward() {
   const next = app.future.pop();
   if (!next) return;
   app.history.push(app.route);
-  app.route = next;
+  setRoute(next);
 }
 
 /** Mouse side buttons and Alt + Left / Right go back and forward, as in a browser. */
@@ -137,6 +187,11 @@ export function routeFrom(path: string): Route {
   if (name === 'settings') return { name: 'settings' };
   if (name === 'appearance') return { name: 'appearance' };
   if (name === 'riot-guide') return { name: 'riotGuide' };
+  if (name === 'tft') {
+    // tft/comps/<patch>/<bracket>/<comp id>: a reload or a link keeps the page's picks.
+    const [, , patch, tier, comp] = path.replace(/^#?\/?/, '').split('/');
+    return { name: 'tftComps', patch: patch || undefined, tier: (tier || undefined) as TftBracket | undefined, comp: comp ? decodeURIComponent(comp) : undefined };
+  }
   return { name: 'profile', puuid: arg || undefined };
 }
 
@@ -237,7 +292,8 @@ export async function init() {
   app.update = b.update;
   app.live = b.live;
   app.ingame = b.ingame;
-  if (location.hash.startsWith('#/')) app.route = routeFrom(location.hash);
+  if (location.hash.startsWith('#/')) setRoute(routeFrom(location.hash));
+  else if (app.mode === 'tft') setRoute({ name: 'tftComps' });
   await applyPrefs();
   app.ready = true;
   // The main window opened from the tray, or brought back to the front, looks for a new version.

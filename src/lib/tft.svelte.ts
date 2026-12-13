@@ -1,0 +1,203 @@
+/**
+ * TFT mode state: the published index and tier files (through the backend), names and icons
+ * from TFT Data Dragon at the data's version in the UI language, and the player's favourite and
+ * hidden comps. Pure helpers are in `tft.ts`.
+ */
+import { api } from './api';
+import { cached, show } from './cache';
+import { i18n } from './i18n.svelte';
+import { locale } from './locales';
+import { TFT_SCHEMA, type NameOf, type TftBracket, type TftIndex, type TftTierData } from './tft';
+
+const CDN = 'https://ddragon.leagueoflegends.com/cdn';
+/** The files change about daily; asking again after 10 minutes is cheap (the backend has its own copy). */
+const TTL = 10 * 60_000;
+export const REGION = 'cn';
+
+export const tft = $state({
+  index: null as TftIndex | null,
+  indexStale: false,
+  /** The index could not be loaded and nothing is saved. */
+  indexError: null as string | null,
+  /** The index is a newer format than this app reads. */
+  tooNew: false,
+  loaded: false,
+});
+
+export type TierState = { status: 'loading' | 'ok' | 'error' | 'tooNew' | 'missing'; data?: TftTierData; stale?: boolean; error?: string };
+/** One entry per `patch/tier`, filled as brackets are opened. */
+export const tiers = $state<Record<string, TierState>>({});
+
+const key = (patch: string, tier: TftBracket) => `${patch}/${tier}`;
+export const tierState = (patch: string, tier: TftBracket): TierState | undefined => tiers[key(patch, tier)];
+
+const errText = (e: unknown) => (typeof e === 'string' ? e : e instanceof Error ? e.message : JSON.stringify(e));
+
+export function loadTftIndex(force = false) {
+  if (force) tft.loaded = false;
+  const set = (r: { index: TftIndex; stale: boolean }) => {
+    tft.tooNew = (r.index.schema ?? 0) > TFT_SCHEMA;
+    tft.index = r.index;
+    tft.indexStale = r.stale;
+    tft.indexError = null;
+    tft.loaded = true;
+  };
+  show(
+    'tft:index',
+    force ? 0 : TTL,
+    () => api.tftIndex(),
+    set,
+    (e) => {
+      tft.indexError = errText(e);
+      tft.loaded = true;
+    },
+  );
+}
+
+/** Loads a bracket's comps into `tiers` (once; `force` asks again, for the Try again button). */
+export async function loadTier(patch: string, tier: TftBracket, force = false) {
+  const k = key(patch, tier);
+  const have = tiers[k];
+  if (have?.status === 'loading') return;
+  // A shown bracket is checked again quietly (the session cache decides if that asks the backend).
+  if (have?.status !== 'ok') tiers[k] = { status: 'loading', data: have?.data, stale: have?.stale };
+  try {
+    const r = await cached(`tft:tier:${k}`, force ? 0 : TTL, () => api.tftTier(patch, REGION, tier));
+    tiers[k] = (r.data.schema ?? 0) > TFT_SCHEMA ? { status: 'tooNew' } : { status: 'ok', data: r.data, stale: r.stale };
+  } catch (e) {
+    const msg = errText(e);
+    // A bracket the published index does not list is a missing one, not a failure.
+    tiers[k] = /not[- ]found|no such|missing|404/i.test(msg) ? { status: 'missing', error: msg } : { status: 'error', error: msg };
+  }
+}
+
+/** A bracket the index lists for a patch (the picker shows these). */
+export function entryOf(patch: string, tier: TftBracket) {
+  return tft.index?.patches.find((p) => p.patch === patch)?.sources.cn?.tiers[tier];
+}
+
+/** Whether a section is on: only an explicit `false` in the index turns it off. */
+export function sectionOn(section: string): boolean {
+  return tft.index?.flags?.[section] !== false;
+}
+
+// ---- names and icons -------------------------------------------------------------------
+
+type Entry = { name: string; image: string; cost?: number };
+type Kind = 'unit' | 'trait' | 'item' | 'augment';
+const FILES: Record<Kind, { file: string; dir: string }> = {
+  unit: { file: 'tft-champion', dir: 'tft-champion' },
+  trait: { file: 'tft-trait', dir: 'tft-trait' },
+  item: { file: 'tft-item', dir: 'tft-item' },
+  augment: { file: 'tft-augments', dir: 'tft-augment' },
+};
+
+export const names = $state({
+  /** `version|locale` the maps below are for. */
+  key: '',
+  version: '',
+  maps: { unit: {}, trait: {}, item: {}, augment: {} } as Record<Kind, Record<string, Entry>>,
+});
+
+const asked = new Map<string, Promise<void>>();
+
+async function fetchKind(v: string, loc: string, kind: Kind): Promise<Record<string, Entry>> {
+  const get = async (l: string) => {
+    const r = await fetch(`${CDN}/${v}/data/${l}/${FILES[kind].file}.json`);
+    if (!r.ok) throw new Error(String(r.status));
+    return (await r.json()) as { data: Record<string, { name: string; cost?: number; tier?: number; image: { full: string; icon?: string } }> };
+  };
+  let d;
+  try {
+    d = await get(loc);
+  } catch {
+    d = await get('en_US');
+  }
+  return Object.fromEntries(
+    Object.entries(d.data).map(([id, e]) => [id, { name: e.name, image: kind === 'unit' ? (e.image.icon ?? e.image.full) : e.image.full, cost: e.cost ?? e.tier }]),
+  );
+}
+
+/** Names and icons for a Data Dragon version, in the UI language. */
+export function loadNames(version: string) {
+  const loc = locale(i18n.lang).tag.replace('-', '_');
+  const k = `${version}|${loc}`;
+  if (names.key === k) return;
+  let p = asked.get(k);
+  if (!p) {
+    p = Promise.all((Object.keys(FILES) as Kind[]).map((kind) => fetchKind(version, loc, kind).catch(() => ({}) as Record<string, Entry>))).then(([unit, trait, item, augment]) => {
+      names.maps = { unit, trait, item, augment };
+      names.version = version;
+      names.key = k;
+    });
+    asked.set(k, p);
+    p.finally(() => asked.delete(k));
+  }
+}
+
+/** The name of an id in the UI language; '' while loading or for an unknown id (callers show the id). */
+export const nameOf: NameOf = (kind, id) => names.maps[kind][id]?.name ?? '';
+
+/** Name for display: the id itself when unknown, never a crash. */
+export function label(kind: Kind, id: string): string {
+  return nameOf(kind, id) || id;
+}
+
+export function iconOf(kind: Kind, id: string): string | null {
+  const e = names.maps[kind][id];
+  return e && names.version ? `${CDN}/${names.version}/img/${FILES[kind].dir}/${e.image}` : null;
+}
+
+/** A unit's cost (1 to 5), 0 when unknown. */
+export function costOf(unit: string): number {
+  return names.maps.unit[unit]?.cost ?? 0;
+}
+
+/** An item's kind from its id (the files name emblems and radiants by suffix). */
+export function itemKind(id: string): 'emblem' | 'radiant' | 'component' | 'item' {
+  if (id.endsWith('_Emblem')) return 'emblem';
+  if (id.endsWith('_Radiant')) return 'radiant';
+  if (id.startsWith('DA_Component_')) return 'component';
+  return 'item';
+}
+
+// ---- favourites and hidden comps -------------------------------------------------------
+
+function read(k: string): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(k) ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+function write(k: string, v: string[]) {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* this session only */
+  }
+}
+
+export const marks = $state({ fav: read('tft-fav'), hidden: read('tft-hidden') });
+
+export function toggleMark(list: 'fav' | 'hidden', id: string) {
+  marks[list] = marks[list].includes(id) ? marks[list].filter((x) => x !== id) : [...marks[list], id];
+  write(list === 'fav' ? 'tft-fav' : 'tft-hidden', marks[list]);
+}
+
+/** The bracket and patch picked last (the page opens on them). */
+export function savedPick(): { patch?: string; tier?: TftBracket } {
+  try {
+    return JSON.parse(localStorage.getItem('tft-pick') ?? '{}');
+  } catch {
+    return {};
+  }
+}
+export function savePick(p: { patch?: string; tier?: TftBracket }) {
+  try {
+    localStorage.setItem('tft-pick', JSON.stringify(p));
+  } catch {
+    /* this session only */
+  }
+}

@@ -5,7 +5,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }));
 
 import { _dicts, i18n } from '../i18n.svelte';
 import { LOCALES } from '../locales';
-import { ago, compact, countText, dec, gamesText, kdaRatio, num, ordinal, positionRole, queueName, roleName, tagText } from '../format';
+import { ago, compact, countText, day, dec, gamesText, kdaRatio, num, ordinal, positionRole, queueName, roleName, tagText } from '../format';
 import { tierScore, tierText } from '../dd.svelte';
 import { errorText } from '../state.svelte';
 import { cooldownFor } from '../../overlay/spells';
@@ -150,5 +150,12 @@ describe('numbers in the UI language', () => {
     i18n.lang = 'fr';
     expect(kdaRatio(5, 2, 3)).toBe('4,00');
     expect(dec(54.66)).toBe('54,7');
+  });
+});
+
+describe('day', () => {
+  it('shows a bare date as that calendar day in any time zone', () => {
+    i18n.lang = 'en';
+    expect(day('2026-12-11')).toBe(new Date(2026, 11, 11).toLocaleDateString('en-US'));
   });
 });

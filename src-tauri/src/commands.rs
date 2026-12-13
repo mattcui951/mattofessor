@@ -370,6 +370,19 @@ pub fn game_data() -> crate::data::Data {
     (*crate::data::current()).clone()
 }
 
+/// The Teamfight Tactics statistics index (`stale` when it is the last saved copy, offline). An
+/// error starting `tft.schema` means the app is too old for the published files.
+#[tauri::command]
+pub async fn tft_index() -> Res<crate::tft::IndexReply> {
+    crate::tft::index().await.map_err(err)
+}
+
+/// One TFT comp file, e.g. `16.24`, `cn`, `all`.
+#[tauri::command]
+pub async fn tft_tier(patch: String, region: String, tier: String) -> Res<crate::tft::TierReply> {
+    crate::tft::tier(&patch, &region, &tier).await.map_err(err)
+}
+
 /// Apply an admin edit (a build or a tier list) and publish it shortly. Admin only: admin mode on,
 /// in the copy whose GitHub account can push to the repository.
 #[tauri::command]

@@ -10,7 +10,7 @@ Russian.
 <p align="center"><sub>Player names in the pictures are made up.</sub></p>
 
 <!-- nav -->
-**[Features](#features):** [Profile](#profile) · [Live game](#live-game) · [In-game panel](#in-game-panel) · [Meta](#meta) · [Builds](#builds) · [Hextech ARAM augments](#hextech-aram-augments) · [Patch notes](#patch-notes) · [Scores](#scores) · [Small things](#small-things)  
+**[Features](#features):** [Profile](#profile) · [Live game](#live-game) · [In-game panel](#in-game-panel) · [Meta](#meta) · [Builds](#builds) · [Hextech ARAM augments](#hextech-aram-augments) · [Patch notes](#patch-notes) · [Scores](#scores) · [Teamfight Tactics](#teamfight-tactics) · [Small things](#small-things)  
 [Install](#install) · [Updates](#updates) · [Languages](#languages) · [Appearance](#appearance) · [Optional Riot API key](#optional-riot-api-key) · [Where the data comes from](#where-the-data-comes-from) · [Contributing](#contributing) · [License](#license) · [Legal](#legal)
 
 ## Features
@@ -69,6 +69,10 @@ The latest 5 patches' changes, Summoner's Rift and Hextech ARAM apart, from Riot
 ### Scores
 
 Every player in every game gets a 0.0-10.0 performance score and a place (1st to 10th); the best on the winning team is MVP, the best on the losing team SVP.
+
+### Teamfight Tactics
+
+Switch the rail from League to TFT for the current patch's comps, from millions of ranked TFT games on the CN servers: tier letters, average place, top 4 and win rates, and how many games each number comes from. Open a comp for its boards at each level, where each unit stands, its units' items and star levels, how it does in each rank bracket, and its augments by pick (average place only). Pick a rank bracket, search for a unit, trait, item or augment, and star the comps you like. Comps with too few games are hidden unless you ask for them. During a TFT game Mattofessor shows nothing: Riot's TFT rules allow no scouting or live help.
 
 ### Small things
 
@@ -166,6 +170,9 @@ keychain (macOS), and is never shown in the app.
   (CC BY-SA 3.0). Augment names and descriptions: Riot's game data via
   [CommunityDragon](https://communitydragon.org).
 - Patch notes: Riot's own notes in each language, Tencent's (lol.qq.com) for Simplified Chinese.
+- Teamfight Tactics comps: Tencent's public TFT statistics for the CN servers, checked four times a day.
+  Tencent counts only the boards it matches to a comp (about two in five), so the app shows each
+  sample size and how fresh the numbers are.
 
 Everything is cached on your computer, so the app keeps working offline.
 

@@ -45,6 +45,9 @@ so a dev run never opens the installed app's database.
 
 Debug builds serve a JSON bridge on `http://127.0.0.1:17431`; with the dev server running,
 `http://localhost:1431/` (`#overlay`, `#spells`) renders the real UI in a browser with live data.
+TFT Comps (`#/tft/comps`) reads the `tft` branch through the bridge; `?standalone` (no debug app
+needed) uses `src/dev/tft-sample.json`, and `?tftstale`, `?tftoffline`, `?tftempty`, `?tftnoaug` and
+`?tftgame` show the other states.
 
 ### Test a game without playing
 
@@ -77,6 +80,7 @@ read the page (e.g. to check zoom). To check the reader against saved samples:
 `MF_SAMPLES=<capture folder> MF_AUGMENTS=<cherry-augments.json> cargo test --lib scan_samples -- --ignored --nocapture`
 (add `MF_LINES=1` to print every line the OCR read). Frames from a game video work too: cut them
 to the same band, e.g. `ffmpeg -i match.mp4 -vf "fps=1,scale=3440:1440,crop=3440:1094:0:172" -pix_fmt rgba frames/t%06d.png`.
+`--tft` acts as a Teamfight Tactics game (queue 1100, map 22; Lobby, Matchmaking, InProgress, EndOfGame, no champ select, no Live Client API): the app must show it as a TFT game and look up nobody.
 `--summoner-down 60` keeps the signed-in account unanswered for the first 60 s, like a client
 that is still starting (e.g. right after switching accounts).
 `--history-lag 120` acts like the real client after a game: your match history answers 500 for
@@ -183,7 +187,9 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   with ids mapped to TFT Data Dragon through Tencent's static data. `index.json` lists the
   patches (the current one and the one before) and `<patch>/cn/<tier>.json` holds one rank
   tier's comps: boards, average placement with a 95% interval, top 1 / top 4, builds, augments,
-  items per unit, final level, and the component items of each build. Rows under the sample
+  items per unit, final level, the component items of each build, stats for each unit of the
+  comp (star share, items, top 1 / top 4, change since the last period) and, where Tencent has
+  them, the hexes each unit stands on (`positions`, row 1 = front). Rows under the sample
   floors (`FLOORS` in `tools/tft/build.mjs`) are left out; comps under 0.05% of a tier's
   boards are listed but not ranked. Tencent counts only boards it matches to a comp (about 38% of
   them, placing better than average), and has no round-by-round data. The branch is one commit,

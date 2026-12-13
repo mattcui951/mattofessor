@@ -31,7 +31,11 @@ export function dec(n: number, digits = 1): string {
 
 /** A date as the UI language writes it (11/17/2026 · 2026/11/17 · 17/11/2026), not the system. */
 export function day(d: string | number | Date): string {
-  return new Date(d).toLocaleDateString(locale(i18n.lang).tag);
+  // A bare "YYYY-MM-DD" is that calendar day: `new Date` would read it as UTC midnight, which is
+  // the day before west of Greenwich.
+  const m = typeof d === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(d) : null;
+  const date = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(d);
+  return date.toLocaleDateString(locale(i18n.lang).tag);
 }
 
 /** Texts that have a `<key>.one` form for a count of 1 ("1 game", not "1 games"). */

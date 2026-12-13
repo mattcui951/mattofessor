@@ -16,6 +16,7 @@
   import Appearance from './views/Appearance.svelte';
   import RiotGuide from './views/RiotGuide.svelte';
   import Settings from './views/Settings.svelte';
+  import TftComps from './views/TftComps.svelte';
   import { app, navKeys } from './lib/state.svelte';
   import { t } from './lib/i18n.svelte';
   import { logError } from './lib/errors';
@@ -62,6 +63,8 @@
           <Guide />
         {:else if app.route.name === 'patches'}
           <Patches />
+        {:else if app.route.name === 'tftComps'}
+          <TftComps patch={app.route.patch} tier={app.route.tier} comp={app.route.comp} />
         {:else if app.route.name === 'appearance'}
           <Appearance />
         {:else if app.route.name === 'riotGuide'}

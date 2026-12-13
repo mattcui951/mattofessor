@@ -1,0 +1,200 @@
+<script lang="ts">
+  /** One comp in the list, MetaTFT style: tier, name and plan, traits over units, then the numbers. Opens its detail under it. */
+  import Grade from '../Grade.svelte';
+  import Icon from '../Icon.svelte';
+  import TftTraitChip from './TftTraitChip.svelte';
+  import TftUnit from './TftUnit.svelte';
+  import { dec, num } from '../../lib/format';
+  import { t } from '../../lib/i18n.svelte';
+  import { levelPlan, modalStar, ratePct, tierLetter, type TftComp } from '../../lib/tft';
+  import { costOf, marks, nameOf, toggleMark } from '../../lib/tft.svelte';
+  import { compName } from '../../lib/tft';
+
+  let { comp, base, open, ontoggle, floor }: { comp: TftComp; base: number; open: boolean; ontoggle: () => void; floor: number } = $props();
+
+  const letter = $derived(tierLetter(comp.avgPlace, comp.ci95, base, comp.ranked));
+  const plan = $derived(levelPlan(comp, costOf));
+  const build = $derived(comp.builds[0]);
+  const name = $derived(compName(comp, nameOf));
+  const fav = $derived(marks.fav.includes(comp.id));
+  const n = $derived(num(comp.boards));
+  const planText = $derived(plan ? (plan.kind === 'reroll' ? t('tft.planReroll', plan.level) : plan.kind === 'fast8' ? t('tft.planFast8') : plan.kind === 'fast9' ? t('tft.planFast9') : t('tft.planLevel', plan.level)) : '');
+
+  /** The top build's units: the core first, flex units dimmed after. */
+  const units = $derived(build ? [...build.core.map((u) => ({ u, core: true })), ...build.flex.map((u) => ({ u, core: false }))] : comp.keyUnits.map((k) => ({ u: k.unit, core: true })));
+  const starOf = (u: string) => modalStar(comp.keyUnits.find((k) => k.unit === u)?.stars);
+  const itemsOf = (u: string) => (u === comp.carry ? (build?.carryItems ?? []) : build?.assist?.unit === u ? build.assist.items : []).slice(0, 3);
+  const tipUnit = (u: string) => {
+    const k = comp.keyUnits.find((x) => x.unit === u);
+    return k ? t('tft.unitTip', ratePct(k.share), num(comp.boards)) : '';
+  };
+</script>
+
+<div class="row" class:open class:small={!comp.ranked} style:--accent={letter ? `var(--tier-${letter})` : undefined}>
+  <button class="main" aria-expanded={open} aria-label={name} onclick={ontoggle}>
+    <span class="tier">
+      {#if letter}<Grade tier={letter} size={26} title={t('tft.tierTip', letter)} />{:else}<span class="dash" title={t('tft.smallTip', num(comp.boards), num(floor))}>-</span>{/if}
+    </span>
+    <span class="who">
+      <b class="name">{name}</b>
+      <span class="tags">
+        {#if planText}<span class="plan">{planText}</span>{/if}
+        {#if !comp.ranked}<span class="small-tag" title={t('tft.smallTip', num(comp.boards), num(floor))}>{t('tft.small')}</span>{/if}
+      </span>
+    </span>
+    <span class="mid">
+      <span class="traits">{#each comp.traits as tr (tr.id)}<TftTraitChip trait={tr} size={16} />{/each}</span>
+      <span class="units">
+        {#each units as x (x.u)}
+          <TftUnit id={x.u} size={26} core={x.core} stars={starOf(x.u)} items={itemsOf(x.u)} title={tipUnit(x.u)} />
+        {/each}
+      </span>
+    </span>
+    <span class="st place" title={t('tft.placeTip', dec(comp.avgPlace, 2), dec(comp.ci95, 2), n)}>
+      <b class="num">{dec(comp.avgPlace, 2)}</b><small>±{dec(comp.ci95, 2)}</small>
+    </span>
+    <span class="st" title={t('tft.top4Tip', ratePct(comp.top4), n)}><b class="num">{ratePct(comp.top4)}%</b></span>
+    <span class="st" title={t('tft.winTip', ratePct(comp.top1), n)}><b class="num">{ratePct(comp.top1)}%</b></span>
+    <span class="st" title={t('tft.playTip', ratePct(comp.playRate), n)}><b class="num">{ratePct(comp.playRate)}%</b></span>
+    <span class="st" title={t('tft.boardsTip', n)}><b class="num n">{n}</b></span>
+  </button>
+  <span class="acts">
+    <button class="icon-btn sm" class:on={fav} aria-pressed={fav} title={fav ? t('tft.unfav') : t('tft.fav')} onclick={() => toggleMark('fav', comp.id)}><Icon name={fav ? 'star-on' : 'star'} size={15} /></button>
+    <button class="icon-btn sm" title={t('tft.hide')} aria-label={t('tft.hide')} onclick={() => toggleMark('hidden', comp.id)}><Icon name="close" size={14} /></button>
+    <span class="chev" class:up={open} aria-hidden="true"><Icon name="chevron-down" size={15} /></span>
+  </span>
+</div>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 70px;
+    align-items: center;
+    column-gap: 4px;
+    background: var(--panel);
+    border-radius: var(--r-lg);
+    box-shadow: inset 3px 0 0 var(--accent, var(--seam));
+    transition: background 120ms;
+  }
+  .row:hover {
+    background: var(--panel-2);
+  }
+  .row.open {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    background: var(--panel-2);
+  }
+  .row.small {
+    opacity: 0.62;
+  }
+  .row.small:hover,
+  .row.small.open {
+    opacity: 0.9;
+  }
+  .main {
+    display: grid;
+    grid-template-columns: var(--cols);
+    align-items: center;
+    column-gap: 6px;
+    min-width: 0;
+    padding: 8px 0 8px 12px;
+    text-align: left;
+    color: inherit;
+  }
+  .tier {
+    display: grid;
+    place-items: center;
+  }
+  .dash {
+    color: var(--text-3);
+    font: 700 16px var(--font-score);
+  }
+  .who {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .name {
+    font: 600 14px/1.2 var(--font-score);
+    overflow-wrap: anywhere;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .plan,
+  .small-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: var(--r-sm);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .plan {
+    background: var(--panel-3);
+    color: var(--text-2);
+  }
+  .small-tag {
+    background: color-mix(in oklab, var(--warn) 16%, transparent);
+    color: var(--warn);
+  }
+  .mid {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+  .traits,
+  .units {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .units {
+    gap: 3px 2px;
+  }
+  .st {
+    display: grid;
+    justify-items: center;
+    line-height: 1.15;
+    min-width: 0;
+  }
+  .st b {
+    font-size: 14px;
+  }
+  .st small {
+    font-size: 10.5px;
+    color: var(--text-3);
+    font-family: var(--font-score);
+  }
+  .st .n {
+    color: var(--text-2);
+    font-size: 12.5px;
+  }
+  .place b {
+    color: var(--win);
+  }
+  .acts {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0;
+    padding-right: 6px;
+  }
+  .acts .icon-btn.on {
+    color: var(--objective);
+  }
+  .chev {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    color: var(--text-3);
+    transition: transform 160ms var(--ease-out);
+  }
+  .chev.up {
+    transform: rotate(180deg);
+  }
+</style>

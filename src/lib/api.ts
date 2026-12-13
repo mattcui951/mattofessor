@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { GameData } from './gamedata.svelte';
 import type { LangId } from './locales';
+import type { TftBracket, TftIndex, TftTierData } from './tft';
 import type { AugBoard, Board, ChampionPage, Combos } from './types';
 import type { AramBracket, AramChampion, AramOverview, AramPicks, Augment, Build, BuildMode, Content, ContentEdit, ContentStatus, FullGame, ImportResult, InGame, ItemOverview, LiveState, MyScore, PlayerScore, Profile, RiftTiers, RiotStatus, Settings, StaticData, Summoner, UpdateState } from './types';
 
@@ -74,5 +75,8 @@ export const api = {
   captureInfo: () => invoke<{ count: number; dir: string }>('capture_info'),
   openCaptures: () => invoke<void>('open_captures'),
   deleteCaptures: () => invoke<void>('delete_captures'),
+  /** TFT mode: the published index of patches and brackets, and one bracket's comps (`stale`: a cached copy, no connection). */
+  tftIndex: () => invoke<{ index: TftIndex; stale: boolean }>('tft_index'),
+  tftTier: (patch: string, region: string, tier: TftBracket) => invoke<{ data: TftTierData; stale: boolean }>('tft_tier', { patch, region, tier }),
   quitApp: () => invoke<void>('quit_app'),
 };

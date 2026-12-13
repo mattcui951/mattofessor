@@ -1,0 +1,98 @@
+/* Shared by the TFT comp detail tabs (imported once by the Comps page). */
+.tft-h {
+  margin: 0 0 8px;
+  font: 600 11.5px var(--font-score);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.tft-h small {
+  letter-spacing: 0;
+  text-transform: none;
+  font: 500 12px var(--font-ui);
+  margin-left: 6px;
+}
+.tft-sect {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--seam);
+}
+.tft-sect:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.tft-note {
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.tft-empty {
+  display: grid;
+  gap: 4px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-3);
+  background: var(--bg-sunk);
+  border: 1px dashed var(--seam-strong);
+  border-radius: var(--r-lg);
+}
+.tft-empty b {
+  color: var(--text-2);
+  font: 600 14px var(--font-score);
+}
+.tt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.tt th {
+  padding: 5px 8px;
+  text-align: right;
+  font: 600 11px var(--font-score);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--seam-strong);
+  white-space: nowrap;
+}
+.tt td {
+  padding: 5px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--seam);
+  font-family: var(--font-score);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.tt th:first-child,
+.tt td:first-child {
+  text-align: left;
+  padding-left: 2px;
+}
+.tt tr:last-child td {
+  border-bottom: 0;
+}
+.tt td.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px var(--font-ui);
+  min-width: 0;
+}
+.tt td.dim,
+.tt .dim {
+  color: var(--text-3);
+  font-weight: 500;
+}
+.tt .good {
+  color: var(--win);
+}
+.tt .bad {
+  color: var(--death);
+}
+.tft-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}

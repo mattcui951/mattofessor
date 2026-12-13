@@ -10,7 +10,7 @@ Un assistant local pour League of Legends sous Windows et macOS qui remplace Por
 <p align="center"><sub>Les noms de joueurs sur les images sont inventés.</sub></p>
 
 <!-- nav -->
-**[Fonctionnalités](#fonctionnalités):** [Profil](#profil) · [Partie en cours](#partie-en-cours) · [Panneau en jeu](#panneau-en-jeu) · [Méta](#méta) · [Builds](#builds) · [Augments de l'ARAM du chaos](#augments-de-laram-du-chaos) · [Notes de patch](#notes-de-patch) · [Scores](#scores) · [Petits plus](#petits-plus)  
+**[Fonctionnalités](#fonctionnalités):** [Profil](#profil) · [Partie en cours](#partie-en-cours) · [Panneau en jeu](#panneau-en-jeu) · [Méta](#méta) · [Builds](#builds) · [Augments de l'ARAM du chaos](#augments-de-laram-du-chaos) · [Notes de patch](#notes-de-patch) · [Scores](#scores) · [Teamfight Tactics](#teamfight-tactics) · [Petits plus](#petits-plus)  
 [Installation](#installation) · [Mises à jour](#mises-à-jour) · [Langues](#langues) · [Facultatif : clé d'API Riot](#facultatif--clé-dapi-riot) · [D'où viennent les données](#doù-viennent-les-données) · [Licence](#licence) · [Mentions légales](#mentions-légales)
 
 ## Fonctionnalités
@@ -70,6 +70,10 @@ Les changements des 5 derniers patchs, Faille de l'invocateur et ARAM du chaos �
 
 Chaque joueur de chaque partie reçoit un score de performance de 0,0 à 10,0 et une place (de 1er à 10e). Le meilleur de l'équipe gagnante est MVP, le meilleur de l'équipe perdante SVP.
 
+### Teamfight Tactics
+
+Faites passer le rail de League à TFT pour voir les compos du patch actuel, tirées de millions de parties classées de TFT sur les serveurs chinois : lettres de rang, place moyenne, taux de top 4 et de victoire, et le nombre de parties derrière chaque chiffre. Ouvrez une compo pour voir ses plateaux à chaque niveau, où se place chaque unité, les objets et les étoiles de ses unités, ses résultats dans chaque tranche de rang et ses augments par choix (place moyenne seulement). Choisissez une tranche de rang, cherchez une unité, une synergie, un objet ou un augment, et ajoutez aux favorites les compos qui vous plaisent. Les compos avec trop peu de parties sont masquées, sauf si vous les demandez. Pendant une partie de TFT, Mattofessor n'affiche rien : le règlement de Riot pour TFT interdit le repérage et l'aide en direct.
+
 ### Petits plus
 
 Accepte la partie trouvée tout seul si vous le voulez (désactivé, ARAM du chaos seulement ou toutes les files). Maintenez Tab en partie pour voir la valeur des objets de chaque équipe et l'écart. Réglez l'opacité des fenêtres en jeu et verrouillez la place des minuteurs de sorts.
@@ -113,6 +117,9 @@ Le client League masque les défaites en classé des autres joueurs. Avec une cl
 - Taux de victoire de l'ARAM du chaos : 海克斯大乱斗统计数据 ([czgreat/aramhex-data](https://github.com/czgreat/aramhex-data)), sous licence [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), tirés de millions de parties sur les serveurs chinois. Mattofessor cite la source partout où ces chiffres apparaissent et reste gratuit (non commercial).
 - Ajustements des champions en ARAM du chaos : le [League of Legends Wiki](https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem) (CC BY-SA 3.0). Noms et descriptions des augments : les données du jeu de Riot (via [CommunityDragon](https://communitydragon.org)).
 - Notes de patch : les notes officielles de Riot dans chaque langue.
+- Compos de Teamfight Tactics : les statistiques publiques de TFT de Tencent pour les serveurs chinois, vérifiées quatre fois par jour.
+  Tencent ne compte que les plateaux qu'il rattache à une compo (environ deux sur cinq), donc
+  l'application affiche la taille de chaque échantillon et la fraîcheur des chiffres.
 
 ## Licence
 

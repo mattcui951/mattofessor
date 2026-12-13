@@ -35,6 +35,7 @@ pub mod score;
 pub mod secret;
 pub mod settings;
 pub mod store;
+pub mod tft;
 pub mod update;
 pub mod warm;
 
@@ -212,6 +213,8 @@ pub fn run() {
             commands::content,
             commands::content_status,
             commands::game_data,
+            commands::tft_index,
+            commands::tft_tier,
             commands::champion_keywords,
             commands::edit_content,
             commands::publish_content,
