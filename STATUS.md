@@ -137,24 +137,29 @@ Version: 1.0.39
 
 - TFT mode (planned 2026-12-12). Done: CN pipeline (1b), Comps screen (1c), stat pages (2), tools
   (2b), trends (2c) and comp guides (3), all 2026-12-13. Next: the static pinned comp card in game
-  (5). R0 mostly done 2026-12-13. Secret `RIOT_API_KEY` holds the user's existing Personal key, but
-  the R1 probe (Actions run 49139688927) showed it answers League calls (200) and every TFT call
-  403: its product does not cover TFT. Needed: a Personal key from a product registered for TFT, in
-  the same secret (then the job no longer shares a rate limit with the user's own lookups).
-  Product "Mattofessor TFT stats" (app 922755) registered 2026-12-13, Pending Review. Meanwhile the
-  secret holds the user's 24-hour Development key (expires 2026-12-14 17:35 UTC); after that the
-  hourly job fails with 401 until the approved key replaces it (pause the workflow or swap the key).
-  R1 verified live 2026-12-13: probe (all unit/trait/item ids in Data Dragon; no augments and no
-  patch in Set 19 payloads, so games are dated by Data Dragon patch, `state/patches.json`) and a
-  first ingest: 957 ranked matches (KR 324, EUW 322, NA 311) in 12 minutes, no 429s, ~1.9 KB a
-  match gzipped, pushed to `mattofessor-tft-raw`. private repo `mattcui951/mattofessor-tft-raw`, written over SSH with
-  a read-write deploy key whose private half is the `TFT_RAW_DEPLOY_KEY` secret (no expiry, scoped
-  to that repo; no personal access token). R1 ingest built 2026-12-13, not pushed yet:
-  `tools/tft/riot.mjs` (client, 60% of the rate limit), `probe-riot.mjs` (spike: ids vs Data
-  Dragon, field names), `riot-ingest.mjs` + `.github/workflows/tft-riot.yml` (hourly, Master+
-  ladders, raw payloads to the private repo; 1,500 new matches per region per day). Unverified until
-  the first Actions runs: the probe, the SSH clone/push of the empty private repo. Next: R1c, the
-  aggregator that turns the raw matches into the CN-shaped files, hidden in the app. R2 (Production key application) waits on the user. R3 (Production key) adds lobby views (counters, contested rate, placement 1-8, Data
+  (5). Riot side (R0-R1c) live 2026-12-13.
+  Key: `RIOT_API_KEY` holds the user's 24-hour Development key (expires 2026-12-14 17:35 UTC);
+  their old Personal key is League-only (every TFT call 403). Product "Mattofessor TFT stats" (app
+  922755, TFT) registered 2026-12-13, Pending Review: when approved, its Personal key goes in the
+  same secret. Between the dev key expiring and that, the hourly job fails with 401 (pause it with
+  `gh workflow disable tft-riot.yml` or renew the dev key).
+  Collect (R1): `tools/tft/riot.mjs`, `probe-riot.mjs`, `riot-ingest.mjs` +
+  `.github/workflows/tft-riot.yml` (hourly at :17, Master+ ladders of KR/EUW1/NA1, 1,500 new
+  matches per region per day) into the private repo `mattcui951/mattofessor-tft-raw` over SSH
+  (deploy key, secret `TFT_RAW_DEPLOY_KEY`). First ingest: 957 ranked matches in 12 minutes, no
+  429s, ~1.9 KB a match gzipped. Set 19 payloads have no augments and no patch, so games are dated
+  by Data Dragon patch (`state/patches.json`); all unit/trait/item ids are Data Dragon's.
+  Unverified: the hourly cron had not fired by 18:43 UTC (only manual runs so far).
+  Aggregate (R1c): `tools/tft/riot-build.mjs`, run by tft-data.yml after the CN build (continues
+  on error), publishes `<patch>/{kr,euw,na,riot}/master.json` + `.stats.json` and
+  `sources.kr|euw|na|riot` in index.json; the app reads only `sources.cn`, so they stay hidden.
+  Comps = carry (most completed items) + top two active non-unique traits at their breakpoint.
+  First publish: with 957 matches every region is under the comp floor (150 boards; about 1,000
+  small groups per region, the biggest ~2.5% of boards); check comp count and coverage after a few
+  days of data and tune the grouping if too fragmented. No augments, positions, transitions or
+  history for Riot regions. If the Riot step fails, that publish drops the Riot files (hidden
+  anyway). Next: a region picker in the Comps screen (with a Production key), Riot history files.
+  R2 (Production key application) waits on the user. R3 (Production key) adds lobby views (counters, contested rate, placement 1-8, Data
   Explorer, leaderboard). Later, needs login: my match history, LP history, stream overlay, postgame
   recap, RSO.
   Rules (Riot TFT policy, decided 2026-12-12): every allowed MetaTFT feature at least as well, none

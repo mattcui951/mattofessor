@@ -135,17 +135,25 @@ fn listed(v: &Value, path: &str) -> bool {
     }
 }
 
-/// What tells that a listed file may have changed: the `fetchedAt` of the patch's source for files
-/// under a patch, else the index's `updatedAt` (history files).
+/// What tells that a listed file may have changed: for files under a patch, the `fetchedAt` of the
+/// file's own source (`<patch>/<region>/...`: CN and the Riot regions update apart), else of any
+/// source of the patch (`<patch>/set.json`); else the index's `updatedAt` (history files).
 fn stamp(index: &Value, path: &str) -> String {
-    let first = path.split('/').next().unwrap_or_default();
+    let mut parts = path.split('/');
+    let first = parts.next().unwrap_or_default();
+    let region = parts.next().unwrap_or_default();
     index
         .get("patches")
         .and_then(Value::as_array)
         .and_then(|ps| ps.iter().find(|p| p.get("patch").and_then(Value::as_str) == Some(first)))
         .and_then(|p| p.get("sources"))
         .and_then(Value::as_object)
-        .and_then(|m| m.values().find_map(|s| s.get("fetchedAt").and_then(Value::as_str)))
+        .and_then(|m| {
+            fn at(s: &Value) -> Option<&str> {
+                s.get("fetchedAt").and_then(Value::as_str)
+            }
+            m.get(region).and_then(at).or_else(|| m.values().find_map(at))
+        })
         .or_else(|| index.get("updatedAt").and_then(Value::as_str))
         .unwrap_or_default()
         .to_string()
@@ -657,5 +665,17 @@ mod tests {
         let r = fresh.file(&fake, "16.24/cn/all.stats.json").await.unwrap();
         assert_eq!(r.data["mark"], "stats2");
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn stamp_follows_the_files_own_source() {
+        let index = serde_json::json!({
+            "updatedAt": "u",
+            "patches": [{"patch": "16.24", "sources": {"cn": {"fetchedAt": "c"}, "kr": {"fetchedAt": "k"}}}]
+        });
+        assert_eq!(stamp(&index, "16.24/cn/all.json"), "c");
+        assert_eq!(stamp(&index, "16.24/kr/master.stats.json"), "k");
+        assert_eq!(stamp(&index, "16.24/set.json"), "c");
+        assert_eq!(stamp(&index, "history/cn/all.json"), "u");
     }
 }
