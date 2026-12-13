@@ -19,7 +19,8 @@ const opt = (name, d) => {
 const regions = opt('regions', 'kr,euw1,na1').split(',').map((r) => r.trim().toLowerCase());
 const wanted = Number(opt('matches', '5'));
 
-const key = process.env.RIOT_API_KEY;
+const rawKey = process.env.RIOT_API_KEY || '';
+const key = rawKey.trim();
 if (!key) {
   console.error('RIOT_API_KEY is not set');
   process.exit(1);
@@ -60,7 +61,7 @@ async function keyCheck() {
     tftStatus: 'https://na1.api.riotgames.com/tft/status/v1/platform-data',
     tftLadder: 'https://na1.api.riotgames.com/tft/league/v1/challenger',
   };
-  const out = { keyShape: { riotPrefix: key.startsWith('RGAPI-'), trimmed: key === key.trim(), uuidLength: key.length === 42 } };
+  const out = { keyShape: { riotPrefix: key.startsWith('RGAPI-'), pastedClean: rawKey === key, uuidLength: key.length === 42 } };
   for (const [name, url] of Object.entries(calls)) {
     try {
       const res = await baseFetch(url, { headers: { 'X-Riot-Token': key }, signal: AbortSignal.timeout(30_000) });

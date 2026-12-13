@@ -172,7 +172,8 @@ export function createClient({
       h.requests++;
       let res;
       try {
-        res = await fetch(base + path, { headers: { 'X-Riot-Token': key }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+        // A secret pasted with a stray space or line break still works.
+        res = await fetch(base + path, { headers: { 'X-Riot-Token': String(key).trim() }, signal: AbortSignal.timeout(TIMEOUT_MS) });
       } catch {
         if (++tries < MAX_TRIES) {
           await sleep(BACKOFF_MS * 2 ** (tries - 1));
