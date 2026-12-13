@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2026-12-13
-Version: 1.0.39
+Version: 1.0.40
 
 ## In progress
 
@@ -138,7 +138,7 @@ Version: 1.0.39
 - TFT mode (planned 2026-12-12). Done: CN pipeline (1b), Comps screen (1c), stat pages (2), tools
   (2b), trends (2c), comp guides (3) and the pinned comp card (5), all 2026-12-13. Riot side
   (R0-R1c) live 2026-12-13.
-  Pinned comp card (5, built 2026-12-13, not released): "Pin for my games" in a comp's
+  Pinned comp card (5, built 2026-12-13, released in 1.0.40): "Pin for my games" in a comp's
   detail freezes a snapshot (`tft-pin.ts`, ~3 KB; backend `tft_pin_get/set`, store key `tft_pin`, event
   `tft-pin`); a TFT game copies it once when it starts (`Core.tft_card`, `tft_card_get`) and the
   `tftcard` window (`TftCard.svelte`: Board, Items, Plan tabs) shows that copy, never the pin or the
@@ -249,6 +249,9 @@ Version: 1.0.39
 
 ## Recently done
 
+- TFT pinned comp card (5, 2026-12-13, released in 1.0.40): pin a comp, and a TFT game shows a
+  card fixed at game start (Board, Items, Plan); details under Next. Also in 1.0.40: the cache stamp
+  of each published file follows its own source.
 - TFT stat pages, tools, trends and guides (2, 2b, 2c, 3; 2026-12-13, released in 1.0.39):
   Units (item assistant, builds,
   comps, daily chart), Items, Traits, Augments (avg place and share only), Trends (risers, fallers,
