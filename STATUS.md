@@ -1,11 +1,11 @@
 # Status
 
-Updated: 2026-12-06
-Version: 1.0.38
+Updated: 2026-12-13
+Version: 1.0.39
 
 ## In progress
 
-- Windows 10 Alt+Tab icon (2026-12-12, not released): Alt+Tab on Windows 10 showed a blank icon.
+- Windows 10 Alt+Tab icon (2026-12-12, released in 1.0.39): Alt+Tab on Windows 10 showed a blank icon.
   Tauri (tao) sets only a window's small icon (ICON_SMALL); Windows 10's Alt+Tab draws the big
   one (ICON_BIG), which no window had. Windows 11 takes it from the taskbar, so it looked fine
   there. Now `os::prepare_window` (main) and `os::prepare_overlay` subclass the window and set
@@ -213,13 +213,15 @@ Version: 1.0.38
 
 ## Recently done
 
-- TFT stat pages, tools, trends and guides (2, 2b, 2c, 3; 2026-12-13): Units (item assistant, builds,
+- TFT stat pages, tools, trends and guides (2, 2b, 2c, 3; 2026-12-13, released in 1.0.39):
+  Units (item assistant, builds,
   comps, daily chart), Items, Traits, Augments (avg place and share only), Trends (risers, fallers,
   charts), Team Builder (share codes TB1, saved boards, open from a comp), Comp Lists (TL1, PNG),
   Tables, Recipes, and a Guide tab per comp (standard plan when none is written; admin editor).
   Backend `tft_file` serves any file the index lists. Checked in the dev app with live data (units,
   guide tab) and in the standalone preview (every page and state).
-- TFT Comps screen (1c, 2026-12-13): League | TFT switch at the top of the rail; TFT Comps with
+- TFT Comps screen (1c, 2026-12-13, released in 1.0.39): League | TFT switch at the top of the rail;
+  TFT Comps with
   patch, rank bracket, sort, search, favourites and hidden comps; tier letters only above the
   sample floor; freshness line with stale and offline states; comp detail tabs Boards (levels 3-9,
   final boards), Positioning, Units and items, Traits and stats (all brackets), Augments. A TFT game
@@ -229,7 +231,7 @@ Version: 1.0.38
   Fixed on the way: dates like "2026-12-11" showed a day early west of UTC; vitest ran the
   node:test files in `tools/` (macOS CI failed).
 
-- QA pass fixes (2026-12-08, not released): a full QA pass (gstack `/gstack-qa-only` in Codex,
+- QA pass fixes (2026-12-08, released in 1.0.39): a full QA pass (gstack `/gstack-qa-only` in Codex,
   run output in the untracked `tools/.qa/`) found, and these are now fixed and checked in the dev
   app: a dropped client connection showed the raw request error (URL, "os error 10061"), now
   "League client is not answering" (`[client-unreachable]` in lcu.rs, all 8 languages); counts of
