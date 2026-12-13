@@ -140,7 +140,14 @@ Version: 1.0.39
   (5). R0 mostly done 2026-12-13. Secret `RIOT_API_KEY` holds the user's existing Personal key, but
   the R1 probe (Actions run 49139688927) showed it answers League calls (200) and every TFT call
   403: its product does not cover TFT. Needed: a Personal key from a product registered for TFT, in
-  the same secret (then the job no longer shares a rate limit with the user's own lookups). private repo `mattcui951/mattofessor-tft-raw`, written over SSH with
+  the same secret (then the job no longer shares a rate limit with the user's own lookups).
+  Product "Mattofessor TFT stats" (app 922755) registered 2026-12-13, Pending Review. Meanwhile the
+  secret holds the user's 24-hour Development key (expires 2026-12-14 17:35 UTC); after that the
+  hourly job fails with 401 until the approved key replaces it (pause the workflow or swap the key).
+  R1 verified live 2026-12-13: probe (all unit/trait/item ids in Data Dragon; no augments and no
+  patch in Set 19 payloads, so games are dated by Data Dragon patch, `state/patches.json`) and a
+  first ingest: 957 ranked matches (KR 324, EUW 322, NA 311) in 12 minutes, no 429s, ~1.9 KB a
+  match gzipped, pushed to `mattofessor-tft-raw`. private repo `mattcui951/mattofessor-tft-raw`, written over SSH with
   a read-write deploy key whose private half is the `TFT_RAW_DEPLOY_KEY` secret (no expiry, scoped
   to that repo; no personal access token). R1 ingest built 2026-12-13, not pushed yet:
   `tools/tft/riot.mjs` (client, 60% of the rate limit), `probe-riot.mjs` (spike: ids vs Data
