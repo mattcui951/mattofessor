@@ -67,6 +67,11 @@
     book: '<path d="M12 6.5C10.5 5.3 8 4.8 4 5v13c4-.2 6.5.3 8 1.5 1.5-1.2 4-1.7 8-1.5V5c-4-.2-6.5.3-8 1.5zM12 6.5v13"/>',
     news: '<rect x="4" y="4.5" width="16" height="15" rx="1.5"/><path d="M8 9h8M8 12.5h8M8 16h5"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+    units: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.3c2.2.1 3.7 1.5 4.2 3.7"/>',
+    gem: '<path d="M6.5 4.5h11l3 4.5-8.5 11L3.5 9z"/><path d="M3.5 9h17M9.5 4.5L8 9l4 11M14.5 4.5L16 9l-4 11"/>',
+    nodes: '<circle cx="12" cy="5.5" r="2"/><circle cx="5.5" cy="17.5" r="2"/><circle cx="18.5" cy="17.5" r="2"/><path d="M12 7.5v4M12 11.5l-5 4.5M12 11.5l5 4.5"/>',
+    sparkle: '<path d="M12 3.5l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+    trend: '<path d="M4 18l5.5-6 4 3.5L20 7"/><path d="M15 7h5v5"/>',
     unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/>',
   };
 </script>

@@ -5,7 +5,7 @@
  */
 import { api } from './api';
 import { cached, show } from './cache';
-import { i18n } from './i18n.svelte';
+import { i18n, t } from './i18n.svelte';
 import { locale } from './locales';
 import { TFT_SCHEMA, historyPath, setPath, statsPath, type NameOf, type TftBracket, type TftHistory, type TftIndex, type TftSet, type TftStats, type TftTierData } from './tft';
 
@@ -187,6 +187,9 @@ export function iconOf(kind: Kind, id: string): string | null {
 export function costOf(unit: string): number {
   return names.maps.unit[unit]?.cost ?? 0;
 }
+
+/** An item kind's name in the UI language (the plain kind is called completed). */
+export const kindLabel = (k: string) => (k === 'item' ? t('tft.kindCompleted') : t(`tft.kind.${k}`));
 
 /** An item's kind from its id (the files name emblems and radiants by suffix). */
 export function itemKind(id: string): 'emblem' | 'radiant' | 'component' | 'item' {

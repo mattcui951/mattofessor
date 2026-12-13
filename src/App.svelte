@@ -16,7 +16,12 @@
   import Appearance from './views/Appearance.svelte';
   import RiotGuide from './views/RiotGuide.svelte';
   import Settings from './views/Settings.svelte';
+  import TftAugments from './views/TftAugments.svelte';
   import TftComps from './views/TftComps.svelte';
+  import TftItems from './views/TftItems.svelte';
+  import TftTraits from './views/TftTraits.svelte';
+  import TftTrends from './views/TftTrends.svelte';
+  import TftUnits from './views/TftUnits.svelte';
   import { app, navKeys } from './lib/state.svelte';
   import { t } from './lib/i18n.svelte';
   import { logError } from './lib/errors';
@@ -65,6 +70,16 @@
           <Patches />
         {:else if app.route.name === 'tftComps'}
           <TftComps patch={app.route.patch} tier={app.route.tier} comp={app.route.comp} />
+        {:else if app.route.name === 'tftUnits'}
+          <TftUnits patch={app.route.patch} tier={app.route.tier} unit={app.route.unit} />
+        {:else if app.route.name === 'tftItems'}
+          <TftItems patch={app.route.patch} tier={app.route.tier} item={app.route.item} />
+        {:else if app.route.name === 'tftTraits'}
+          <TftTraits patch={app.route.patch} tier={app.route.tier} />
+        {:else if app.route.name === 'tftAugments'}
+          <TftAugments patch={app.route.patch} tier={app.route.tier} />
+        {:else if app.route.name === 'tftTrends'}
+          <TftTrends tier={app.route.tier} kind={app.route.kind} id={app.route.id} />
         {:else if app.route.name === 'appearance'}
           <Appearance />
         {:else if app.route.name === 'riotGuide'}

@@ -1,11 +1,12 @@
 <script lang="ts">
   /** The comp's traits and minor traits, and its numbers in each rank bracket (the others load when this tab opens). */
+  import TftSeriesChart from './TftSeriesChart.svelte';
   import TftTraitChip from './TftTraitChip.svelte';
   import { dec, num } from '../../lib/format';
   import { untrack } from 'svelte';
   import { t } from '../../lib/i18n.svelte';
   import { ratePct, TFT_TIERS, type TftBracket, type TftComp } from '../../lib/tft';
-  import { entryOf, label, loadTier, tierState } from '../../lib/tft.svelte';
+  import { entryOf, historyState, label, loadHistory, loadTier, sectionOn, tierState } from '../../lib/tft.svelte';
 
   let { comp, patch, tier }: { comp: TftComp; patch: string; tier: TftBracket } = $props();
 
@@ -13,6 +14,11 @@
   $effect(() => {
     for (const b of brackets) untrack(() => loadTier(patch, b));
   });
+
+  $effect(() => {
+    if (sectionOn('trends')) untrack(() => loadHistory(tier));
+  });
+  const hist = $derived(historyState(tier));
 
   const minor = $derived.by(() => {
     const seen = new Map<string, { trait: (typeof comp.traits)[number]; builds: number }>();
@@ -91,6 +97,13 @@
     </tbody>
   </table>
 </section>
+
+{#if sectionOn('trends') && hist?.data}
+  <section class="tft-sect">
+    <h4 class="tft-h">{t('tft.byDate')}<small>{t('tft.byDateNote')}</small></h4>
+    <TftSeriesChart history={hist.data} kind="comps" id={comp.id} height={120} />
+  </section>
+{/if}
 
 <style>
   .minor {

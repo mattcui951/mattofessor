@@ -4,7 +4,7 @@ import { applySettings } from './appearance.svelte';
 import { loadStatic } from './dd.svelte';
 import { hasKey, i18n, t, type Lang } from './i18n.svelte';
 import { isLang, locale } from './locales';
-import type { TftBracket } from './tft';
+import { isTftRoute, tftRouteFrom, type TftPageRoute } from './tft-stats';
 import type { BuildMode, InGame, LiveState, RiotStatus, Settings, Summoner, UpdateState } from './types';
 
 export type Route =
@@ -18,7 +18,7 @@ export type Route =
   | { name: 'settings' }
   | { name: 'appearance' }
   | { name: 'riotGuide' }
-  | { name: 'tftComps'; patch?: string; tier?: TftBracket; comp?: string };
+  | TftPageRoute;
 
 /** Which game the app shows: the rail and its pages follow. Settings pages belong to both. */
 export type Mode = 'league' | 'tft';
@@ -89,15 +89,17 @@ export function errorText(e: unknown): string {
 
 const same = (a: Route, b: Route) => JSON.stringify(a) === JSON.stringify(b);
 
-/** The last League page, for switching back from TFT. */
+/** The last League page, for switching back from TFT, and the last TFT page, for switching to it. */
 let lastLeague: Route = { name: 'profile' };
+let lastTft: Route = { name: 'tftComps' };
 
 /** Sets the page; one that belongs to a game also sets the mode (a link into TFT switches to it). */
 function setRoute(r: Route) {
   app.route = r;
   if (SHARED.includes(r.name)) return;
-  const mode: Mode = r.name === 'tftComps' ? 'tft' : 'league';
+  const mode: Mode = isTftRoute(r.name) ? 'tft' : 'league';
   if (mode === 'league') lastLeague = r;
+  else lastTft = r;
   if (app.mode !== mode) {
     app.mode = mode;
     try {
@@ -120,7 +122,7 @@ export function setMode(mode: Mode) {
     }
     return;
   }
-  go(mode === 'tft' ? { name: 'tftComps' } : lastLeague);
+  go(mode === 'tft' ? lastTft : lastLeague);
 }
 
 /** Opens a page (every link and the navigation go through here), remembering the one left. */
@@ -187,11 +189,8 @@ export function routeFrom(path: string): Route {
   if (name === 'settings') return { name: 'settings' };
   if (name === 'appearance') return { name: 'appearance' };
   if (name === 'riot-guide') return { name: 'riotGuide' };
-  if (name === 'tft') {
-    // tft/comps/<patch>/<bracket>/<comp id>: a reload or a link keeps the page's picks.
-    const [, , patch, tier, comp] = path.replace(/^#?\/?/, '').split('/');
-    return { name: 'tftComps', patch: patch || undefined, tier: (tier || undefined) as TftBracket | undefined, comp: comp ? decodeURIComponent(comp) : undefined };
-  }
+  // tft/<page>/<patch>/<bracket>/<id>: a reload or a link keeps the page's picks.
+  if (name === 'tft') return tftRouteFrom(path);
   return { name: 'profile', puuid: arg || undefined };
 }
 

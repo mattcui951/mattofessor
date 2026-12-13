@@ -3,23 +3,36 @@
   import Icon from '../Icon.svelte';
   import { ago, day, num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
-  import { isStale, ratePct, type TftTierData } from '../../lib/tft';
+  import { isStale, ratePct } from '../../lib/tft';
 
-  let { data, stale, onrefresh }: { data: TftTierData; stale: boolean; onrefresh: () => void } = $props();
+  /** A tier file, a statistics file or a history file: `statDate` and `covered` are the ones with a coverage caveat. */
+  let {
+    data,
+    stale,
+    onrefresh,
+    through,
+  }: {
+    data: { fetchedAt: string; statDate?: string; covered?: number; boards?: number | null };
+    stale: boolean;
+    onrefresh: () => void;
+    /** Last day of a history file (it has no statDate). */
+    through?: string;
+  } = $props();
   const old = $derived(isStale(data.fetchedAt, stale));
   const fetched = $derived(Date.parse(data.fetchedAt));
+  const ago_ = $derived(Number.isFinite(fetched) ? ago(fetched) : '?');
 </script>
 
 <div class="fresh" class:old role={old ? 'status' : undefined}>
   <p class="line">
     {#if old}<Icon name="warn" size={15} />{/if}
-    <span>{t('tft.fresh', day(data.statDate), Number.isFinite(fetched) ? ago(fetched) : '?')}</span>
+    <span>{data.statDate ? t('tft.fresh', day(data.statDate), ago_) : through ? t('tft.freshHistory', day(through), ago_) : t('tft.freshFetched', ago_)}</span>
     {#if old}
       <b>{stale ? t('tft.staleSaved') : t('tft.staleOld')}</b>
       <button class="btn sm" onclick={onrefresh}><Icon name="refresh" size={14} />{t('tft.refresh')}</button>
     {/if}
   </p>
-  <p class="cav">{t('tft.coverage', ratePct(data.covered).replace(/\.0$/, ''), num(data.boards))}</p>
+  {#if data.covered != null && data.boards != null}<p class="cav">{t('tft.coverage', ratePct(data.covered).replace(/\.0$/, ''), num(data.boards))}</p>{/if}
 </div>
 
 <style>

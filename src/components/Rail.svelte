@@ -7,6 +7,8 @@
   import UpdateNotice from './UpdateNotice.svelte';
   import { app, go, setMode, type Route } from '../lib/state.svelte';
   import { t } from '../lib/i18n.svelte';
+  import { sectionOn } from '../lib/tft.svelte';
+  import { TFT_FLAG } from '../lib/tft-stats';
 
   /** A new version waits (until installed, even after its card is closed). */
   const update = $derived(app.update.phase === 'available' && Boolean(app.update.version));
@@ -22,7 +24,16 @@
     { route: 'patches', icon: 'news' },
   ];
 
-  const TFT_PAGES: { route: Route['name']; icon: string }[] = [{ route: 'tftComps', icon: 'grid' }];
+  const TFT_PAGES: { route: Route['name']; icon: string }[] = [
+    { route: 'tftComps', icon: 'grid' },
+    { route: 'tftUnits', icon: 'units' },
+    { route: 'tftItems', icon: 'gem' },
+    { route: 'tftTraits', icon: 'nodes' },
+    { route: 'tftAugments', icon: 'sparkle' },
+    { route: 'tftTrends', icon: 'trend' },
+  ];
+  /** A page whose section is switched off in the published index is not listed. */
+  const tftPages = $derived(TFT_PAGES.filter((p) => sectionOn(TFT_FLAG[p.route as keyof typeof TFT_FLAG])));
 
   const KEY = 'rail-collapsed';
   let collapsed = $state(read());
@@ -66,7 +77,7 @@
     <button role="radio" aria-checked={app.mode === 'league'} class:on={app.mode === 'league'} title={t('rail.league')} onclick={() => setMode('league')}>{t('rail.leagueShort')}</button>
     <button role="radio" aria-checked={app.mode === 'tft'} class:on={app.mode === 'tft'} title={t('rail.tft')} onclick={() => setMode('tft')}>{t('rail.tftShort')}</button>
   </div>
-  {#each app.mode === 'tft' ? TFT_PAGES : PAGES as p (p.route)}{@render item(p.route, p.icon)}{/each}
+  {#each app.mode === 'tft' ? tftPages : PAGES as p (p.route)}{@render item(p.route, p.icon)}{/each}
   <div class="grow"></div>
   {@render item('settings', 'settings', ['appearance', 'riotGuide'])}
 </nav>
