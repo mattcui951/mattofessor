@@ -10,11 +10,14 @@
   import PositionTab from './PositionTab.svelte';
   import TraitsStatsTab from './TraitsStatsTab.svelte';
   import UnitsItemsTab from './UnitsItemsTab.svelte';
+  import Icon from '../Icon.svelte';
   import Segmented from '../Segmented.svelte';
   import { num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
   import type { TftBracket, TftComp, TftTierData } from '../../lib/tft';
   import { sectionOn } from '../../lib/tft.svelte';
+  import { go } from '../../lib/state.svelte';
+  import { boardFromComp, encodeBoard } from '../../lib/tft-tools';
 
   let { comp, data, patch, tier }: { comp: TftComp; data: TftTierData; patch: string; tier: TftBracket } = $props();
 
@@ -27,12 +30,14 @@
       { value: 'augments', label: t('tft.tabAugments'), flag: 'augments' },
     ].filter((x) => sectionOn(x.flag)),
   );
+  const openBuilder = () => go({ name: 'tftBuilder', code: encodeBoard(boardFromComp(comp, data.set)) });
   const tab = $derived(tabs.some((x) => x.value === last) ? last : (tabs[0]?.value as typeof last));
 </script>
 
 <div class="detail">
   <div class="top">
     <Segmented label={t('tft.tabs')} value={tab} options={tabs.map(({ value, label }) => ({ value: value as typeof last, label }))} onchange={(v) => (last = v)} />
+    {#if sectionOn('builder')}<button class="btn sm" onclick={openBuilder} title={t('tft.openBuilderTip')}><Icon name="hexes" size={14} />{t('tft.openBuilder')}</button>{/if}
     <span class="tft-note">{t('tft.detailN', num(comp.boards), t(`tft.tier.${tier}`))}</span>
   </div>
   <div class="body">

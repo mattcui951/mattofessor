@@ -338,13 +338,17 @@ export type TftPageRoute =
   | { name: 'tftItems'; patch?: string; tier?: TftBracket; item?: string }
   | { name: 'tftTraits'; patch?: string; tier?: TftBracket }
   | { name: 'tftAugments'; patch?: string; tier?: TftBracket }
-  | { name: 'tftTrends'; tier?: TftBracket; kind?: HistoryKind; id?: string };
+  | { name: 'tftTrends'; tier?: TftBracket; kind?: HistoryKind; id?: string }
+  | { name: 'tftBuilder'; code?: string }
+  | { name: 'tftLists'; list?: string }
+  | { name: 'tftTables' }
+  | { name: 'tftRecipes'; item?: string };
 
 /** The page name of the address's second part ("comps", "units"...), or undefined. */
-const PAGE_OF: Record<string, TftPageRoute['name']> = { comps: 'tftComps', units: 'tftUnits', items: 'tftItems', traits: 'tftTraits', augments: 'tftAugments', trends: 'tftTrends' };
-export const TFT_PATH: Record<TftPageRoute['name'], string> = { tftComps: 'comps', tftUnits: 'units', tftItems: 'items', tftTraits: 'traits', tftAugments: 'augments', tftTrends: 'trends' };
+const PAGE_OF: Record<string, TftPageRoute['name']> = { comps: 'tftComps', units: 'tftUnits', items: 'tftItems', traits: 'tftTraits', augments: 'tftAugments', trends: 'tftTrends', builder: 'tftBuilder', lists: 'tftLists', tables: 'tftTables', recipes: 'tftRecipes' };
+export const TFT_PATH: Record<TftPageRoute['name'], string> = { tftComps: 'comps', tftUnits: 'units', tftItems: 'items', tftTraits: 'traits', tftAugments: 'augments', tftTrends: 'trends', tftBuilder: 'builder', tftLists: 'lists', tftTables: 'tables', tftRecipes: 'recipes' };
 /** The `sectionOn` flag each page honours. */
-export const TFT_FLAG: Record<TftPageRoute['name'], string> = { tftComps: 'comps', tftUnits: 'units', tftItems: 'items', tftTraits: 'traits', tftAugments: 'augments', tftTrends: 'trends' };
+export const TFT_FLAG: Record<TftPageRoute['name'], string> = { tftComps: 'comps', tftUnits: 'units', tftItems: 'items', tftTraits: 'traits', tftAugments: 'augments', tftTrends: 'trends', tftBuilder: 'builder', tftLists: 'lists', tftTables: 'tables', tftRecipes: 'recipes' };
 
 export const isTftRoute = (name: string): name is TftPageRoute['name'] => name in TFT_PATH;
 
@@ -365,6 +369,14 @@ export function tftRouteFrom(path: string): TftPageRoute {
   switch (name) {
     case 'tftTrends':
       return { name, tier: tier(a), kind: b === 'units' || b === 'comps' ? b : undefined, id: b === 'units' || b === 'comps' ? dec(c) : undefined };
+    case 'tftBuilder':
+      return { name, code: a ? dec(a) : undefined };
+    case 'tftLists':
+      return { name, list: a ? dec(a) : undefined };
+    case 'tftTables':
+      return { name };
+    case 'tftRecipes':
+      return { name, item: a ? dec(a) : undefined };
     case 'tftUnits':
       return { name, patch: a || undefined, tier: tier(b), unit: dec(c) };
     case 'tftItems':
@@ -383,6 +395,18 @@ export function tftPath(r: TftPageRoute): string {
   switch (r.name) {
     case 'tftTrends':
       parts = [r.tier, r.kind, r.id && r.kind ? encodeURIComponent(r.id) : undefined];
+      break;
+    case 'tftBuilder':
+      parts = [r.code ? encodeURIComponent(r.code) : undefined];
+      break;
+    case 'tftLists':
+      parts = [r.list ? encodeURIComponent(r.list) : undefined];
+      break;
+    case 'tftRecipes':
+      parts = [r.item ? encodeURIComponent(r.item) : undefined];
+      break;
+    case 'tftTables':
+      parts = [];
       break;
     case 'tftUnits':
       parts = [r.patch, r.tier, r.unit ? encodeURIComponent(r.unit) : undefined];

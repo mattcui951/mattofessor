@@ -72,6 +72,10 @@
     nodes: '<circle cx="12" cy="5.5" r="2"/><circle cx="5.5" cy="17.5" r="2"/><circle cx="18.5" cy="17.5" r="2"/><path d="M12 7.5v4M12 11.5l-5 4.5M12 11.5l5 4.5"/>',
     sparkle: '<path d="M12 3.5l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
     trend: '<path d="M4 18l5.5-6 4 3.5L20 7"/><path d="M15 7h5v5"/>',
+    hexes: '<path d="M8 3.5l3.5 2v4L8 11.5l-3.5-2v-4z"/><path d="M16 12.5l3.5 2v4l-3.5 2-3.5-2v-4z"/><path d="M8 12.5l3.5 2v4L8 20.5l-3.5-2v-4z" opacity=".55"/>',
+    tierlist: '<path d="M4 6h3M10 6h10M4 12h3M10 12h7M4 18h3M10 18h4"/>',
+    table: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15M15 4.5v15"/>',
+    recipe: '<circle cx="7.5" cy="7.5" r="3"/><circle cx="16.5" cy="7.5" r="3"/><path d="M5 17h14M12 13.5v7"/>',
     unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/>',
   };
 </script>

@@ -17,6 +17,10 @@
   import RiotGuide from './views/RiotGuide.svelte';
   import Settings from './views/Settings.svelte';
   import TftAugments from './views/TftAugments.svelte';
+  import TftBuilder from './views/TftBuilder.svelte';
+  import TftLists from './views/TftLists.svelte';
+  import TftRecipes from './views/TftRecipes.svelte';
+  import TftTables from './views/TftTables.svelte';
   import TftComps from './views/TftComps.svelte';
   import TftItems from './views/TftItems.svelte';
   import TftTraits from './views/TftTraits.svelte';
@@ -80,6 +84,14 @@
           <TftAugments patch={app.route.patch} tier={app.route.tier} />
         {:else if app.route.name === 'tftTrends'}
           <TftTrends tier={app.route.tier} kind={app.route.kind} id={app.route.id} />
+        {:else if app.route.name === 'tftBuilder'}
+          {#key app.route.code}<TftBuilder code={app.route.code} />{/key}
+        {:else if app.route.name === 'tftLists'}
+          <TftLists list={app.route.list} />
+        {:else if app.route.name === 'tftTables'}
+          <TftTables />
+        {:else if app.route.name === 'tftRecipes'}
+          <TftRecipes item={app.route.item} />
         {:else if app.route.name === 'appearance'}
           <Appearance />
         {:else if app.route.name === 'riotGuide'}

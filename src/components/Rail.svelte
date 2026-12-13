@@ -31,6 +31,10 @@
     { route: 'tftTraits', icon: 'nodes' },
     { route: 'tftAugments', icon: 'sparkle' },
     { route: 'tftTrends', icon: 'trend' },
+    { route: 'tftBuilder', icon: 'hexes' },
+    { route: 'tftLists', icon: 'tierlist' },
+    { route: 'tftTables', icon: 'table' },
+    { route: 'tftRecipes', icon: 'recipe' },
   ];
   /** A page whose section is switched off in the published index is not listed. */
   const tftPages = $derived(TFT_PAGES.filter((p) => sectionOn(TFT_FLAG[p.route as keyof typeof TFT_FLAG])));
