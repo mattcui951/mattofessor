@@ -6,6 +6,9 @@
 # `sources.cn`) until a Production key lets a region picker ship. The Riot steps never stop the CN
 # publish: they continue on error, and raw Riot data is never uploaded as an artifact.
 #
+# Started every 6 hours by tft-clock.yml (GitHub drops most of this repository's scheduled runs;
+# the cron below is a backup).
+#
 # The branch is one commit, replaced on each publish. A run that finds nothing new publishes
 # nothing (but publishes at least once a day, so the app can tell a quiet day from a stopped
 # job). A run that fails publishes nothing: the branch keeps its last good data and GitHub emails

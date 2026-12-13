@@ -1,0 +1,89 @@
+# Starts the TFT jobs on time. GitHub drops most scheduled runs of this repository (measured
+# 2026-12-13: the 6-hourly refresh-data ran about once a day for a week; tft-data and tft-riot,
+# 6-hourly and hourly, never ran on schedule in their first 20 and 4 hours), so their own `schedule`
+# lines cannot be relied on. This clock re-arms itself instead:
+#
+#   a tick waits CLOCK_MINUTES in the `tft-clock` environment (a wait timer: no runner is held
+#   while it waits), then starts tft-riot.yml (ingest) unless one is already queued or running,
+#   starts tft-data.yml when its last successful run is TFT_DATA_HOURS old, and dispatches the
+#   next tick unless one is already waiting.
+#
+# Dispatches made with GITHUB_TOKEN do start workflow_dispatch runs. The `schedule` below is only a
+# backstop: when the chain has stopped (a cancelled run, an outage) the next cron run that GitHub
+# does deliver starts it again. A manual run (Actions > TFT clock > Run workflow) does the same.
+# The `tft-clock` environment (Settings > Environments) must exist with a wait timer of
+# CLOCK_MINUTES; without it a chained tick runs at once and the chain would spin.
+name: TFT clock
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      chained:
+        description: 'Started by the previous tick (waits in the tft-clock environment first)'
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: read
+
+env:
+  CLOCK_MINUTES: 60
+  TFT_DATA_HOURS: 6
+
+jobs:
+  wait:
+    if: github.event_name == 'workflow_dispatch' && inputs.chained
+    runs-on: ubuntu-latest
+    environment: tft-clock
+    steps:
+      - run: echo "Waited the tft-clock environment's timer."
+
+  tick:
+    needs: wait
+    # Runs after the wait, or at once when there was none (backstop or manual run).
+    if: always() && (needs.wait.result == 'success' || needs.wait.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Start what is due
+        shell: bash
+        run: |
+          set -uo pipefail
+          active='select(.status != "completed")'
+
+          busy=$(gh run list --workflow tft-riot.yml --limit 20 --json status --jq "[.[] | $active] | length")
+          if [ "${busy:-0}" -gt 0 ]; then
+            echo "tft-riot: a run is already queued or running"
+          else
+            gh workflow run tft-riot.yml -f mode=ingest && echo "tft-riot: started" || echo "::warning::tft-riot could not be started (disabled?)"
+          fi
+
+          last=$(gh run list --workflow tft-data.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // ""')
+          busy=$(gh run list --workflow tft-data.yml --limit 20 --json status --jq "[.[] | $active] | length")
+          age=$(( $(date +%s) - $(date -d "${last:-1970-01-01T00:00:00Z}" +%s) ))
+          if [ "${busy:-0}" -gt 0 ]; then
+            echo "tft-data: a run is already queued or running"
+          elif [ "$age" -ge $(( TFT_DATA_HOURS * 3600 - 600 )) ]; then
+            gh workflow run tft-data.yml && echo "tft-data: started (last success $((age / 60)) min ago)" || echo "::warning::tft-data could not be started"
+          else
+            echo "tft-data: last success $((age / 60)) min ago, not due"
+          fi
+
+      - name: Arm the next tick
+        shell: bash
+        run: |
+          set -euo pipefail
+          waiting=$(gh run list --workflow tft-clock.yml --limit 30 --json databaseId,status \
+            --jq "[.[] | select(.status != \"completed\" and .databaseId != ${GITHUB_RUN_ID})] | length")
+          if [ "$waiting" -gt 0 ]; then
+            echo "A next tick is already armed ($waiting run(s) waiting or running)."
+          else
+            gh workflow run tft-clock.yml -f chained=true
+            echo "Next tick armed: in ${CLOCK_MINUTES} minutes."
+          fi

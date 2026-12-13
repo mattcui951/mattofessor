@@ -1,4 +1,6 @@
-# Collects ranked Teamfight Tactics matches from Riot's API for KR, EUW1 and NA1, every hour,
+# Collects ranked Teamfight Tactics matches from Riot's API for KR, EUW1 and NA1, every hour
+# (started by tft-clock.yml: GitHub drops most of this repository's scheduled runs; the cron below
+# is a backup),
 # with tools/tft/riot-ingest.mjs. Walks the challenger, grandmaster and master ladders, lists each
 # player's recent matches and stores every new ranked match as it came from Riot.
 #
