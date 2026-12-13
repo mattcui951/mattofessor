@@ -1,6 +1,10 @@
 # Keeps the `tft` branch current: Teamfight Tactics comp statistics for the app's TFT screens,
-# built by tools/tft. Now one source, Tencent's statistics for the Chinese servers (no key);
-# Riot's regions join later, never merged with CN.
+# built by tools/tft. Two sources, never merged: Tencent's statistics for the Chinese servers
+# (no key), and Riot's ranked matches for KR, EUW and NA, aggregated by tools/tft/riot-build.mjs
+# from the private raw store (mattofessor-tft-raw, read with the TFT_RAW_DEPLOY_KEY deploy key).
+# The Riot files are published next to the CN ones but hidden from the app (it reads only
+# `sources.cn`) until a Production key lets a region picker ship. The Riot steps never stop the CN
+# publish: they continue on error, and raw Riot data is never uploaded as an artifact.
 #
 # The branch is one commit, replaced on each publish. A run that finds nothing new publishes
 # nothing (but publishes at least once a day, so the app can tell a quiet day from a stopped
@@ -55,6 +59,36 @@ jobs:
         working-directory: tools/tft
         run: node build.mjs --out "$RUNNER_TEMP/out" --prev "$RUNNER_TEMP/tft" --raw "$RUNNER_TEMP/raw"
 
+      # Riot's regions: the raw matches of the current patch come from the private store (only that
+      # patch is checked out) and are aggregated into the same tree. Counts only in the logs.
+      - name: Set up the private Riot store
+        id: store
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.TFT_RAW_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/tft_raw
+          chmod 600 ~/.ssh/tft_raw
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tft_raw -o IdentitiesOnly=yes"
+          git clone --depth 1 --filter=blob:none --sparse git@github.com:mattcui951/mattofessor-tft-raw.git "$RUNNER_TEMP/store"
+          cd "$RUNNER_TEMP/store"
+          git sparse-checkout set state
+          patch=$(node -p "require(process.env.RUNNER_TEMP + '/out/index.json').current")
+          git sparse-checkout add "raw/$patch"
+
+      - name: Aggregate the Riot regions
+        id: riot
+        if: steps.build.outcome == 'success' && steps.store.outcome == 'success'
+        continue-on-error: true
+        working-directory: tools/tft
+        run: node riot-build.mjs --store "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/out" --prev "$RUNNER_TEMP/tft"
+
       # What Tencent sent (statistics only, no player data), for checking a bad run later.
       - name: Keep the raw answers
         if: always()
@@ -68,7 +102,7 @@ jobs:
       # One commit, no history: the files are rebuilt in full every run and the raw answers are kept
       # above, so old copies would only grow the repository (about 0.3 MB a day).
       - name: Publish to the tft branch when it changed
-        if: steps.build.outputs.changed == 'true'
+        if: steps.build.outputs.changed == 'true' || steps.riot.outputs.riot_changed == 'true'
         shell: bash
         run: |
           set -euo pipefail

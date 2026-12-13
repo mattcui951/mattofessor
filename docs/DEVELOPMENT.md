@@ -220,6 +220,15 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   hold player ids and are never published, and the logs hold counts only; nothing is aggregated or
   shown in the app yet. To see what the API returns (field names, ids against Data Dragon, limits):
   run the workflow with mode `probe`, or `cd tools/tft && RIOT_API_KEY=... node probe-riot.mjs`.
+  `tools/tft/riot-build.mjs` (run by `tft-data.yml` after the CN build, reading the private store with the
+  same deploy key) turns the current patch's raw matches into the CN file shape for `kr`, `euw`, `na`
+  and the combined `riot`: `<patch>/<region>/master.json` and `master.stats.json` (exact boards, no
+  augments, positions or history), listed in `index.json` as `sources.<region>` (a region needs 50
+  matches). A board's comp is its carry (the unit with the most completed items) plus its top two
+  non-unique active traits at the breakpoint they reach, so boards one unit apart share a comp. Every
+  match was found through Master+ ladder players, so there is one `master` bracket (`bracketBasis`
+  says so); games in the first 24 h after a patch are left out. The app reads only `sources.cn`, so
+  these stay hidden until a region picker ships (needs a Production key).
 - **TFT reference tables** (shop odds, pool, XP, gold, augment odds, the set mechanic): kept by
   hand per set in `src/lib/tft-tables/` (one file per set), each with its sources and the date
   they were checked; numbers with a single source are marked less certain in the app.

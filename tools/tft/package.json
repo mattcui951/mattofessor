@@ -8,6 +8,7 @@
     "probe:cn": "node probe-cn.mjs",
     "probe:riot": "node probe-riot.mjs",
     "ingest:riot": "node riot-ingest.mjs",
+    "build:riot": "node riot-build.mjs",
     "test": "node --test"
   }
 }
