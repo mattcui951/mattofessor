@@ -120,19 +120,18 @@ Version: 1.0.38
 
 ## Next
 
-- TFT mode (planned 2026-12-12; CN spike and CN pipeline built, nothing committed, app not built).
+- TFT mode (planned 2026-12-12; CN pipeline live since 2026-12-13, app not built).
   CN pipeline (1b): `tools/tft/build.mjs` + `.github/workflows/tft-data.yml` publish
   `index.json` and `<patch>/cn/<tier>.json` to a `tft` branch (one commit, replaced each time);
-  21 fixture tests pass (`node --test`), a local live build published 90 comps. Not verified:
-  that GitHub's runners reach mlol.qt.qq.com (lol.qq.com sometimes not); run the workflow once by
-  hand after pushing. Tencent's listed comps cover only about 38% of boards, and those place
+  21 fixture tests pass (`node --test`). The first run (manual, 2026-12-13) reached Tencent from
+  GitHub's runners and published 90 comps for all ranks. Tencent's listed comps cover only about 38% of boards, and those place
   better than average: the app must say so. For 1c: reqwest `gzip` feature (files are 1.3 MB,
   about 10x smaller gzipped). Plan, decisions and spike results in
   `.lavish/tft-mode-plan.html`; CN client, probe, tests and fixtures in `tools/tft/` (`node probe-cn.mjs`,
   `node --test`). Spike found: comp detail needs main + minor traits (`traitId,count;...`), carry and the full
   unit list; every CN id maps to Data Dragon 16.24.1; CN is on Set 19 / 16.24 like Riot; Master+ and
   Diamond+ samples are tiny; stage-round boards are not measured (Tencent has them only in editorial
-  guides), so they become Mattofessor-written guide content later. Next: push 1b (needs the OK), then 1c, the app.
+  guides), so they become Mattofessor-written guide content later. Next: 1c, the app.
   Decided: own League / TFT switch at the top of the rail; stats published by a scheduled GitHub
   Actions job to a `tft` branch the app follows (like `data`). CN first, from Tencent's TFT
   statistics (`POST https://mlol.qt.qq.com/go/exploit/proxy` with `req_alias`, e.g.
