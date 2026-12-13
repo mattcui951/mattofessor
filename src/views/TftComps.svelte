@@ -22,6 +22,7 @@
   import TftDetail from '../components/tft/TftDetail.svelte';
   import TftFreshness from '../components/tft/TftFreshness.svelte';
   import { compact, num } from '../lib/format';
+  import { loadContent } from '../lib/content.svelte';
   import { i18n, t } from '../lib/i18n.svelte';
   import { app, go } from '../lib/state.svelte';
   import { baseline, comparePatch, searchComps, sortComps, TFT_SORTS, TFT_TIERS, type TftBracket } from '../lib/tft';
@@ -31,6 +32,7 @@
   let { patch: routePatch, tier: routeTier, comp: openId }: { patch?: string; tier?: TftBracket; comp?: string } = $props();
 
   loadTftIndex();
+  loadContent();
   const saved = savedPick();
 
   const patches = $derived((tft.index?.patches.map((p) => p.patch) ?? []).sort(comparePatch));

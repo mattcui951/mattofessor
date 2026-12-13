@@ -9,13 +9,19 @@
   import { levelPlan, modalStar, ratePct, tierLetter, type TftComp } from '../../lib/tft';
   import { costOf, marks, nameOf, toggleMark } from '../../lib/tft.svelte';
   import { compName } from '../../lib/tft';
+  import { content } from '../../lib/content.svelte';
+  import { i18n } from '../../lib/i18n.svelte';
+  import { pickText } from '../../lib/tft-guide';
 
   let { comp, base, open, ontoggle, floor }: { comp: TftComp; base: number; open: boolean; ontoggle: () => void; floor: number } = $props();
 
   const letter = $derived(tierLetter(comp.avgPlace, comp.ci95, base, comp.ranked));
   const plan = $derived(levelPlan(comp, costOf));
   const build = $derived(comp.builds[0]);
-  const name = $derived(compName(comp, nameOf));
+  const generated = $derived(compName(comp, nameOf));
+  const guide = $derived(content.data.tftGuides?.[comp.id]);
+  const custom = $derived(pickText(guide?.name, i18n.lang));
+  const name = $derived(custom || generated);
   const fav = $derived(marks.fav.includes(comp.id));
   const n = $derived(num(comp.boards));
   const planText = $derived(plan ? (plan.kind === 'reroll' ? t('tft.planReroll', plan.level) : plan.kind === 'fast8' ? t('tft.planFast8') : plan.kind === 'fast9' ? t('tft.planFast9') : t('tft.planLevel', plan.level)) : '');
@@ -37,8 +43,10 @@
     </span>
     <span class="who">
       <b class="name">{name}</b>
+      {#if custom}<span class="gen">{generated}</span>{/if}
       <span class="tags">
         {#if planText}<span class="plan">{planText}</span>{/if}
+        {#if guide?.difficulty}<span class="diff {guide.difficulty}" title={t('tft.g.diffTip', t('tft.g.diff.' + guide.difficulty))}>{t('tft.g.diff.' + guide.difficulty)}</span>{/if}
         {#if !comp.ranked}<span class="small-tag" title={t('tft.smallTip', num(comp.boards), num(floor))}>{t('tft.small')}</span>{/if}
       </span>
     </span>
@@ -137,6 +145,31 @@
   .plan {
     background: var(--panel-3);
     color: var(--text-2);
+  }
+  .diff {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: var(--r-sm);
+    border: 1px dashed currentColor;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .diff.easy {
+    color: var(--win);
+  }
+  .diff.medium {
+    color: var(--objective);
+  }
+  .diff.hard {
+    color: var(--death);
+  }
+  .gen {
+    color: var(--text-3);
+    font-size: 11px;
+    overflow-wrap: anywhere;
   }
   .small-tag {
     background: color-mix(in oklab, var(--warn) 16%, transparent);

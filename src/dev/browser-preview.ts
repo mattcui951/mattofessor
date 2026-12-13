@@ -95,8 +95,54 @@ function stubBootstrap() {
     updatedFrom: null,
     ingame: null,
     live: { phase: tftGame ? 'InProgress' : '', connected: tftGame, queueId: 1100, mode: tftGame ? 'TFT' : '', mapId: 22, teams: [], bench: [] },
-    settings: { language: 'auto', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: 'Ctrl+Shift+S', openInChampSelect: true, showDuringLoading: true, spellsOnStart: false, autoImportRunes: false, autoImportItems: false, startWithWindows: false, checkUpdates: false, spellsPos: null, theme: 'graphite', customThemes: [], uiScale: 1, aramBracket: 'all', captureAugments: false, cardReader: false, matchView: 'overview', overlaySize: 'regular', admin: false, autoAccept: 'off', overlayOpacity: 0, lockSpells: false, goldDiff: false },
+    settings: { language: 'auto', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: 'Ctrl+Shift+S', openInChampSelect: true, showDuringLoading: true, spellsOnStart: false, autoImportRunes: false, autoImportItems: false, startWithWindows: false, checkUpdates: false, spellsPos: null, theme: 'graphite', customThemes: [], uiScale: 1, aramBracket: 'all', captureAugments: false, cardReader: false, matchView: 'overview', overlaySize: 'regular', admin: !new URLSearchParams(location.search).has('noadmin'), autoAccept: 'off', overlayOpacity: 0, lockSpells: false, goldDiff: false },
   };
+}
+
+/**
+ * ?standalone content: an admin copy whose edits stay in this page (nothing is published), with a
+ * guide for the second comp, an outdated one for the third and one for the fourth under an older
+ * id (to move). ?noguides starts empty, ?noadmin is a player's copy.
+ */
+let mockContent: any;
+function standaloneContent(cmd: string, a: Record<string, unknown>) {
+  const q = new URLSearchParams(location.search);
+  if (!mockContent) {
+    const sample0 = sample.comps as any[];
+    const text = (en: string, zh: string) => ({ en, zh });
+    const guideFor = (patch: string) => ({
+      patch,
+      updated: '2026-12-13T01:00:00Z',
+      difficulty: 'medium',
+      plan: [
+        { stage: '2-1', action: 'level', level: 4, note: text('Level on time, keep winning', '准时升级') },
+        { stage: '3-2', action: 'hold', level: null, note: text('Hold 50 gold, take the second augment', '') },
+        { stage: '4-1', action: 'level', level: 8, note: text('Fast 8 and roll for the carry', '') },
+        { stage: '4-1', action: 'roll', level: null, note: {} },
+        { stage: '5-1', action: 'pivot', level: null, note: text('Sell the frontline if no 3-star', '') },
+      ],
+      early: [{ stage: '2-5', units: (sample0[1]?.builds?.[0]?.core ?? []).slice(0, 4), items: {} }],
+      tips: { en: ['Contest the carry item first.', 'Play around the front row.'] },
+      name: { en: 'Sona Rainbow' },
+    });
+    mockContent = { updated: '', builds: {}, itemTiers: {}, championTiersByBracket: {}, tftGuides: {} };
+    if (!q.has('noguides')) {
+      mockContent.tftGuides[sample0[1].id] = guideFor('16.24');
+      mockContent.tftGuides[sample0[2].id] = { ...guideFor('16.23'), name: {} };
+      mockContent.tftGuides[sample0[3].id.replace('.6+', '.5+')] = { ...guideFor('16.23'), name: {}, difficulty: 'hard' };
+    }
+  }
+  if (cmd === 'content_status') return { publish: 'done', error: '', canEdit: !q.has('noadmin') };
+  if (cmd === 'content') return structuredClone(mockContent);
+  const e = a.edit as any;
+  if (e.kind === 'tftGuide') {
+    if (e.guide) mockContent.tftGuides[e.compId] = { ...e.guide, updated: new Date().toISOString() };
+    else delete mockContent.tftGuides[e.compId];
+  } else if (e.kind === 'renameTftGuide') {
+    mockContent.tftGuides[e.to] = mockContent.tftGuides[e.from];
+    delete mockContent.tftGuides[e.from];
+  }
+  return structuredClone(mockContent);
 }
 
 const label = ['#overlay', '#spells', '#cards', '#gold'].includes(location.hash) ? location.hash.slice(1) : 'main';
@@ -105,6 +151,7 @@ mockIPC(
   async (cmd, args) => {
     const a = (args ?? {}) as Record<string, unknown>;
     if (standalone && cmd === 'bootstrap') return stubBootstrap();
+    if (standalone && ['content', 'content_status', 'edit_content'].includes(cmd)) return standaloneContent(cmd, a);
     if (standalone && !cmd.startsWith('tft_') && !cmd.startsWith('plugin:')) return null;
     switch (cmd) {
       case 'bootstrap':
