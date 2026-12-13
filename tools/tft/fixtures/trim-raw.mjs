@@ -4,6 +4,7 @@
 //   node fixtures/trim-raw.mjs <raw.json.gz>
 //
 // Writes fixtures/cn/raw.json (Tencent, trimmed) and fixtures/cn/dd.json (Data Dragon's ids).
+// The unit, item and day rankings (stats.mjs) are cut to the most played rows of each cost.
 // Tencent's statistics hold no player data.
 
 import fs from 'node:fs';
@@ -37,6 +38,7 @@ for (const name of ['all', 'master']) {
       }),
       transfer_traits_data: [],
     },
+    rankings: raw.tiers[name].rankings,
     details: order.map((i) => {
       const d = details[i];
       // Most of a positions answer is the transition boards' own positions and items, which
@@ -55,6 +57,32 @@ for (const name of ['all', 'master']) {
   };
 }
 
+// Rankings: the most played units of each cost and items, the live and the previous patch row only.
+const PATCH = raw.static.version;
+const UNITS_PER_COST = 8;
+const ITEMS_KEPT = 40;
+for (const name of Object.keys(tiers)) {
+  const rk = raw.tiers[name].rankings;
+  if (!rk) continue;
+  const keepUnits = new Set();
+  const units = {};
+  for (const [cost, a] of Object.entries(rk.units)) {
+    const live = (a.details || []).filter((d) => d.list.some((l) => l.cycle === PATCH)).sort((x, y) => +y.list.find((l) => l.cycle === PATCH).use_rate - +x.list.find((l) => l.cycle === PATCH).use_rate).slice(0, UNITS_PER_COST);
+    live.forEach((d) => keepUnits.add(d.hero_id));
+    units[cost] = { ...a, details: live.map((d) => ({ ...d, list: d.list.slice(0, 2) })) };
+  }
+  const unitDays = {};
+  for (const [cost, a] of Object.entries(rk.unitDays)) unitDays[cost] = { ...a, details: (a.details || []).filter((d) => keepUnits.has(d.hero_id)) };
+  const liveItems = (rk.items.details || []).filter((d) => d.list.some((l) => l.data?.cycle === PATCH)).sort((x, y) => +y.list.find((l) => l.data?.cycle === PATCH).data.use_rate - +x.list.find((l) => l.data?.cycle === PATCH).data.use_rate).slice(0, ITEMS_KEPT);
+  const items = { ...rk.items, details: liveItems.map((d) => ({ ...d, list: d.list.slice(0, 2).map((l) => ({ ...l, hero_list: (l.hero_list || []).slice(0, 3).map(({ hero_id2 }) => ({ hero_id2 })) })) })) };
+  // The day comp list: the kept comps only (same group ids), four variants each.
+  const key = (g) => g.info.main_c_chess_id + "~" + g.main_trait_list.map((t) => t.trait_id + "." + t.chess_num).join("+");
+  const ids = new Set(tiers[name].list.main_traits_data.map(key));
+  const cd = rk.compsDay;
+  const compsDay = cd.error ? cd : { ...cd, main_traits_data: cd.main_traits_data.filter((g) => ids.has(key(g))).map((g) => ({ ...g, info: { ...g.info, list: g.info.list.slice(0, 4) } })), transfer_traits_data: [] };
+  tiers[name].rankings = { units, unitDays, items, compsDay };
+}
+
 // Static rows the kept comps use (every id string found in them), with the fields the build reads.
 const text = JSON.stringify(tiers);
 const used = (id) => text.includes(`"${id}"`);
@@ -63,11 +91,11 @@ const trimmed = {
   version: st.version,
   season: st.season,
   time: st.time,
-  chess: { ...st.chess, data: st.chess.data.filter((c) => used(c.chessId)).map(({ chessId, hero_EN_name, displayName, price }) => ({ chessId, hero_EN_name, displayName, price })) },
-  race: { ...st.race, data: st.race.data.filter((t) => used(t.traitId)).map(({ traitId, characterid, name, level }) => ({ traitId, characterid, name, level: Object.fromEntries(Object.keys(level || {}).map((k) => [k, ''])) })) },
-  job: { ...st.job, data: st.job.data.filter((t) => used(t.traitId)).map(({ traitId, characterid, name, level }) => ({ traitId, characterid, name, level: Object.fromEntries(Object.keys(level || {}).map((k) => [k, ''])) })) },
-  equip: { ...st.equip, data: st.equip.data.filter((e) => e.formula || e.englishName.startsWith('DA_Component_') || used(e.englishName)).map(({ equipId, englishName, formula }) => ({ equipId, englishName, formula })) },
-  hex: { data: {} },
+  chess: { ...st.chess, data: st.chess.data.filter((c) => used(c.chessId) || used(c.hero_EN_name)).map(({ chessId, hero_EN_name, displayName, price, raceIds, jobIds }) => ({ chessId, hero_EN_name, displayName, price, raceIds, jobIds })) },
+  race: { ...st.race, data: st.race.data.filter((t) => used(t.traitId)).map(({ traitId, characterid, name, level, race_color_list }) => ({ traitId, characterid, name, race_color_list, level: Object.fromEntries(Object.keys(level || {}).map((k) => [k, ''])) })) },
+  job: { ...st.job, data: st.job.data.filter((t) => used(t.traitId)).map(({ traitId, characterid, name, level, job_color_list }) => ({ traitId, characterid, name, job_color_list, level: Object.fromEntries(Object.keys(level || {}).map((k) => [k, ''])) })) },
+  equip: { ...st.equip, data: st.equip.data.filter((e) => e.formula || e.englishName.startsWith('DA_Component_') || used(e.englishName)).map(({ equipId, englishName, formula, type }) => ({ equipId, englishName, formula, type })) },
+  hex: { data: Object.fromEntries(Object.entries(st.hex.data).filter(([, h]) => used(h.augments)).map(([k, h]) => [k, { id: h.id, type: h.type, augments: h.augments, isShow: h.isShow }])) },
 };
 
 const dir = new URL('./cn/', import.meta.url);

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { buildCn, collectCn, writeBranch, BuildError, FLOORS, KEY_UNIT_MIN_SHARE, components, ci95 } from './build.mjs';
+import { fitPatchDays, mergeHistory, buildDays, nextDay, ITEMS_PER_BOARD, HISTORY_DAYS } from './stats.mjs';
 import { recipes } from './cn.mjs';
 
 const fixture = () => JSON.parse(fs.readFileSync(new URL('./fixtures/cn/raw.json', import.meta.url), 'utf8'));
@@ -132,15 +133,25 @@ test('missing data: an empty comp list for all ranks stops the run', () => {
   assert.throws(() => buildCn(raw, dd), (e) => e instanceof BuildError && /no comps/.test(e.message));
 });
 
-function client(raw, { failDetail = () => false, failComps = false, failPositions = false, failUnits = false } = {}) {
+function client(raw, { failDetail = () => false, failComps = false, failPositions = false, failUnits = false, failRanking = () => false } = {}) {
   const tierOf = (part) => ({ 255: 'all', 0: 'master' })[part];
   const byKey = new Map();
   for (const [name, t] of Object.entries(raw.tiers)) t.details.forEach((d) => byKey.set(`${name}|${JSON.stringify(d.params)}`, d));
   return {
     staticData: async () => raw.static,
-    comps: async ({ tier }) => {
+    comps: async ({ tier, window }) => {
+      if (window === 'd') return raw.tiers[tierOf(tier)]?.rankings?.compsDay || { main_traits_data: [] };
       if (failComps) throw new Error('HTTP 502');
       return raw.tiers[tierOf(tier)]?.list || { period: raw.static.version, main_traits_data: [] };
+    },
+    units: async ({ tier, cost, window }) => {
+      if (failRanking('units', cost, window)) throw new Error('HTTP 500');
+      const rk = raw.tiers[tierOf(tier)]?.rankings;
+      return (window === 'd' ? rk?.unitDays : rk?.units)?.[cost] || { details: [] };
+    },
+    items: async ({ tier }) => {
+      if (failRanking('items')) throw new Error('HTTP 500');
+      return raw.tiers[tierOf(tier)]?.rankings?.items || { details: [] };
     },
     compDetail: async (params) => {
       if (failDetail(params)) throw new Error('HTTP 502');
@@ -386,4 +397,235 @@ test('key units: units under 5% of the comp boards are left out', () => {
   const total = raw.tiers.all.details.reduce((n, d) => n + d.units.data.key_champion_data.length, 0);
   const kept = files.all.comps.reduce((n, c) => n + c.keyUnits.length, 0);
   assert.ok(kept < total, 'some units were under the floor');
+});
+
+// Statistics, set data and history (stats.mjs).
+// The saved comp lists round use rates to 0.0001, too coarse to estimate a tier's boards: give the variants real ones (300000 boards).
+const withBoards = (raw) => {
+  for (const t of Object.values(raw.tiers)) for (const g of t.list.main_traits_data) for (const v of g.info.list) v.use_rate = (+v.use_num / 300000).toFixed(5);
+  return raw;
+};
+const statsOf = (raw = fixture(), opts) => buildCn(withBoards(raw), dd, opts);
+
+test('stats: every row has Data Dragon ids, its sample, and never a win rate on augments', () => {
+  const { stats, header } = statsOf();
+  assert.deepEqual(Object.keys(stats).sort(), ['all', 'master']);
+  const s = stats.all;
+  assert.equal(s.patch, header.patch);
+  assert.equal(s.tier, 'all');
+  assert.equal(s.boardsEstimated, true);
+  assert.ok(s.rateKinds['units.playRate']);
+  const ids = { champs: new Set(dd.champs), traits: new Set(dd.traits), items: new Set(dd.items), augments: new Set(dd.augments) };
+  assert.ok(s.units.length > 20 && s.items.length > 20 && s.traits.length && s.augments.length);
+  for (const u of s.units) {
+    assert.ok(ids.champs.has(u.unit), u.unit);
+    assert.ok(u.cost >= 1 && u.cost <= 7);
+    assert.ok(u.avgPlace >= 1 && u.avgPlace <= 8 && u.top4 >= u.top1);
+    assert.equal(u.ranked, u.boards >= FLOORS.build);
+    for (const t of u.traits) assert.ok(ids.traits.has(t), t);
+    assert.ok(u.items.length <= 10 && u.builds.length <= 5);
+    for (const i of u.items) assert.ok(i.n >= FLOORS.option && ids.items.has(i.item));
+    for (const b of u.builds) assert.equal(b.items.length, 3);
+  }
+  for (const i of s.items) {
+    assert.ok(ids.items.has(i.item), i.item);
+    assert.ok(['item', 'emblem', 'radiant', 'artifact', 'component', 'support', 'unique', 'other'].includes(i.kind));
+    assert.ok(i.holders.length <= 5);
+  }
+  for (const a of s.augments) {
+    assert.ok(ids.augments.has(a.augment), a.augment);
+    assert.ok(!('top1' in a) && !('top4' in a) && a.byPick.every((p) => !('top1' in p) && !('top4' in p) && !('share' in p)));
+    assert.ok(a.avgPlace > 0 && a.n >= FLOORS.option);
+    for (const p of a.byPick) assert.ok(p.avgPlace > 0);
+  }
+  for (const t of s.traits) for (const l of t.levels) assert.ok(ids.traits.has(t.trait) && l.count >= 1 && l.boards > 0 && l.avgPlace >= 1);
+  assert.doesNotMatch(JSON.stringify(s), /\u2014/);
+});
+
+test('stats: units and items come from the live patch row, with the change against the patch before', () => {
+  const raw = fixture();
+  const { stats } = statsOf(raw);
+  const a = raw.tiers.all.rankings.units[4].details[0];
+  const live = a.list.find((l) => l.cycle === '16.24');
+  const prev = a.list.find((l) => l.cycle !== '16.24');
+  const u = stats.all.units.find((x) => x.unit === a.hero_id);
+  assert.equal(u.avgPlace, Math.round(+live.avg_rank * 100) / 100);
+  assert.equal(u.change, prev ? Math.round((+live.avg_rank - +prev.avg_rank) * 100) / 100 : null);
+  assert.equal(u.boards, Math.round(+live.use_rate * stats.all.boards * stats.all.estimates.unitsPerBoard));
+  const it = raw.tiers.all.rankings.items.details[0];
+  const row = stats.all.items.find((x) => x.item === it.equip_id);
+  assert.equal(row.boards, Math.round(+it.list.find((l) => l.data.cycle === '16.24').data.use_rate * stats.all.boards * ITEMS_PER_BOARD));
+  assert.ok(row.topHolders.length <= 3);
+});
+
+test('stats: unknown ids are dropped and counted, never published', () => {
+  const raw = fixture();
+  raw.tiers.all.rankings.units[4].details[0].hero_id = 'DA_NotInDataDragon';
+  raw.tiers.all.rankings.items.details[0].equip_id = 'DA_NoSuchItem';
+  const { stats, report } = statsOf(raw);
+  assert.ok(report.stats.all.unknown.includes('unit DA_NotInDataDragon') && report.stats.all.unknown.includes('item DA_NoSuchItem'));
+  assert.equal(stats.all.hidden.unknownIds, 2);
+  assert.ok(stats.all.units.every((u) => u.unit !== 'DA_NotInDataDragon') && stats.all.items.every((i) => i.item !== 'DA_NoSuchItem'));
+});
+
+test('stats: rows under the floor are kept and marked, their sub-rows dropped', () => {
+  const { stats } = statsOf(fixture(), { floors: { comp: 150, build: 1_000_000_000, option: 1_000_000_000 } });
+  assert.ok(stats.all.units.length > 20);
+  assert.ok(stats.all.units.every((u) => u.ranked === false && u.items.length === 0 && u.builds.length === 0));
+  assert.ok(stats.all.items.every((i) => i.ranked === false && i.holders.length === 0));
+  assert.ok(stats.all.traits.every((t) => t.levels.every((l) => l.ranked === false)));
+  assert.equal(stats.all.augments.length, 0);
+});
+
+test('stats: empty rankings (a tier Tencent has none for) still publish the comp roll-ups and say so', () => {
+  const raw = fixture();
+  const rk = raw.tiers.master.rankings;
+  for (const c of Object.keys(rk.units)) rk.units[c] = { dtstatdate: '', period: '', details: [] };
+  rk.unitDays = {};
+  rk.items = { details: [] };
+  const { stats, days } = statsOf(raw);
+  assert.equal(stats.master.units.length, 0);
+  assert.equal(stats.master.items.length, 0);
+  assert.ok(stats.master.missing.includes('rankings'));
+  assert.ok(stats.master.traits.length > 0);
+  assert.deepEqual(days.master, []);
+});
+
+test('stats: a failed required ranking fails the run; a failed optional cost is listed as missing', async () => {
+  const raw = fixture();
+  const bad = await collectCn(client(raw, { failRanking: (k, cost, window) => k === 'units' && cost === 3 && !window }));
+  assert.match(bad.tiers.all.rankings.units[3].error, /500/);
+  assert.throws(() => buildCn(bad, dd), (e) => e instanceof BuildError && /rankings failed/.test(e.message));
+  const items = await collectCn(client(raw, { failRanking: (k) => k === 'items' }));
+  assert.throws(() => buildCn(items, dd), BuildError);
+  const opt = await collectCn(client(raw, { failRanking: (k, cost, window) => k === 'units' && cost === 7 && !window }));
+  const { stats } = buildCn(opt, dd);
+  assert.deepEqual(stats.all.missing, ['units:7']);
+  assert.ok(stats.all.units.every((u) => u.cost !== 7));
+});
+
+test('stats: no unit rankings for all ranks stops the run', () => {
+  const raw = fixture();
+  for (const c of Object.keys(raw.tiers.all.rankings.units)) raw.tiers.all.rankings.units[c] = { details: [] };
+  assert.throws(() => buildCn(raw, dd), (e) => e instanceof BuildError && /no unit rankings/.test(e.message));
+});
+
+test('stats: a raw file from before rankings existed builds without stats or history', () => {
+  const raw = fixture();
+  for (const t of Object.values(raw.tiers)) delete t.rankings;
+  const r = buildCn(raw, dd);
+  assert.deepEqual(r.stats, {});
+  assert.deepEqual(r.days, {});
+  assert.ok(r.set.units.length > 0);
+});
+
+test('set: units, traits, items with recipes and augments with their tier, only the live set', () => {
+  const { set, header } = statsOf();
+  assert.equal(set.patch, header.patch);
+  const ids = { champs: new Set(dd.champs), traits: new Set(dd.traits), items: new Set(dd.items), augments: new Set(dd.augments) };
+  for (const u of set.units) assert.ok(ids.champs.has(u.unit) && u.cost >= 1 && u.traits.every((t) => ids.traits.has(t)));
+  for (const t of set.traits) assert.ok(ids.traits.has(t.trait) && t.breakpoints.every((b) => b.count >= 1 && ['bronze', 'silver', 'gold', 'prismatic', 'unique', null].includes(b.style)));
+  assert.ok(set.items.some((i) => i.recipe?.length === 2 && i.recipe.every((c) => /^DA_Component_/.test(c))));
+  assert.ok(set.items.every((i) => ids.items.has(i.item)));
+  assert.ok(set.augments.length && set.augments.every((a) => ids.augments.has(a.augment) && ['silver', 'gold', 'prismatic'].includes(a.tier)));
+  assert.ok(JSON.stringify(set).length < 80_000);
+});
+
+// History.
+test('history: the unit days split at the patch start, the newest day has the comps and the unit boards', () => {
+  const raw = fixture();
+  assert.equal(fitPatchDays(raw.tiers.all.rankings, '16.24'), 3);
+  const { days, report } = statsOf(raw);
+  const d = days.all;
+  assert.equal(d.length, 10);
+  assert.deepEqual(d.map((x) => x.date), [...d.map((x) => x.date)].sort());
+  assert.deepEqual([...new Set(d.slice(0, 7).map((x) => x.patch))], ['16.23']);
+  assert.deepEqual([...new Set(d.slice(7).map((x) => x.patch))], ['16.24']);
+  assert.equal(report.history.patchDays, 3);
+  const last = d.at(-1);
+  assert.ok(Object.keys(last.comps).length >= 1);
+  for (const [id, v] of Object.entries(last.comps)) assert.ok(id.includes('~') && v[0] >= 1 && v[0] <= 8 && v[2] >= FLOORS.option);
+  assert.ok(Object.values(last.units).every((v) => v.length === 3 && (v[2] === null || v[2] >= 0)));
+  assert.ok(Object.values(d[0].units).every((v) => v[2] === null), 'older days have no board count');
+  assert.deepEqual(d[0].comps, {});
+});
+
+test('history: a comp list of another day is left out, a failed one too, the units stay', () => {
+  const raw = fixture();
+  raw.tiers.all.rankings.compsDay.dtstatdate = '20261201';
+  const a = statsOf(raw);
+  assert.deepEqual(a.days.all.at(-1).comps, {});
+  assert.match(a.report.history.all.compsSkipped, /20261201/);
+  assert.ok(Object.keys(a.days.all.at(-1).units).length > 0);
+  const raw2 = fixture();
+  raw2.tiers.all.rankings.compsDay = { error: 'HTTP 502' };
+  assert.equal(statsOf(raw2).report.history.all.compsSkipped, 'HTTP 502');
+});
+
+test('history: append, replace the same date, keep comps of days the run has none for, trim to 90', () => {
+  const day = (date, avg, comps = {}) => ({ date, patch: '16.24', comps, units: { DA_Jhin19: [avg, 0.01, null] } });
+  const prev = [day('2026-12-10', 3, { c1: [3, 0.1, 100] }), day('2026-12-11', 3.1)];
+  const out = mergeHistory(prev, [day('2026-12-10', 3.5), day('2026-12-12', 3.3, { c1: [3.3, 0.1, 90] })]);
+  assert.deepEqual(out.map((x) => x.date), ['2026-12-10', '2026-12-11', '2026-12-12']);
+  assert.equal(out[0].units.DA_Jhin19[0], 3.5, 'units replaced');
+  assert.deepEqual(out[0].comps, { c1: [3, 0.1, 100] }, 'comps kept');
+  assert.deepEqual(out[2].comps, { c1: [3.3, 0.1, 90] });
+  const many = Array.from({ length: 100 }, (_, i) => day(`2026-${String(1 + Math.floor(i / 28)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}`, 3));
+  const cut = mergeHistory(many.slice(0, 60), many.slice(60));
+  assert.equal(cut.length, HISTORY_DAYS);
+  assert.equal(cut.at(-1).date, many.at(-1).date);
+  assert.equal(nextDay('20261231'), '20270101');
+});
+
+test('branch: stats, set and history are written, listed in the index and carried over; an identical rerun changes nothing', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tft-'));
+  const { header, files, stats, set, days } = statsOf();
+  const out1 = path.join(tmp, 'out1');
+  const first = writeBranch(out1, null, header, files, Date.parse(header.fetchedAt), { stats, set, days });
+  assert.equal(first.changed, true);
+  assert.ok(fs.existsSync(path.join(out1, '16.24', 'cn', 'all.stats.json')));
+  assert.ok(fs.existsSync(path.join(out1, '16.24', 'set.json')));
+  assert.ok(fs.existsSync(path.join(out1, 'history', 'cn', 'all.json')));
+  const idx = JSON.parse(fs.readFileSync(path.join(out1, 'index.json'), 'utf8'));
+  const p = idx.patches[0];
+  assert.deepEqual(Object.keys(p.sources.cn.tiers).sort(), ['all', 'master'], 'stats files are not tiers');
+  assert.equal(p.set, 19);
+  assert.deepEqual(p.setData, { file: '16.24/set.json' });
+  assert.equal(p.sources.cn.tiers.all.stats.file, '16.24/cn/all.stats.json');
+  assert.equal(p.sources.cn.tiers.all.stats.units, stats.all.units.length);
+  assert.equal(idx.history.cn.all.file, 'history/cn/all.json');
+  assert.equal(idx.history.cn.all.days, 10);
+  assert.equal(idx.schema, 1);
+
+  // Same data an hour later: nothing to commit.
+  const later = new Date(Date.parse(header.fetchedAt) + 3600e3).toISOString();
+  const re = statsOf();
+  const stamp = (f) => ({ ...f, fetchedAt: later });
+  const again = writeBranch(path.join(tmp, 'out2'), out1, stamp(re.header), Object.fromEntries(Object.entries(re.files).map(([k, f]) => [k, stamp(f)])), Date.parse(later), {
+    stats: Object.fromEntries(Object.entries(re.stats).map(([k, f]) => [k, stamp(f)])),
+    set: stamp(re.set),
+    days: re.days,
+  });
+  assert.equal(again.changed, false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(tmp, 'out2', 'history', 'cn', 'all.json'), 'utf8')).days, JSON.parse(fs.readFileSync(path.join(out1, 'history', 'cn', 'all.json'), 'utf8')).days);
+
+  // A new day: appended after the old ones, and a tier the run has no days for keeps its history.
+  const next = structuredClone(re.days);
+  next.all = [{ ...next.all.at(-1), date: '2026-12-13' }];
+  delete next.master;
+  const out3 = path.join(tmp, 'out3');
+  const third = writeBranch(out3, path.join(tmp, 'out2'), re.header, re.files, Date.parse(header.fetchedAt), { stats: re.stats, set: re.set, days: next });
+  assert.equal(third.changed, true);
+  const h = JSON.parse(fs.readFileSync(path.join(out3, 'history', 'cn', 'all.json'), 'utf8'));
+  assert.equal(h.to, '2026-12-13');
+  assert.equal(h.days.length, 11);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(out3, 'history', 'cn', 'master.json'), 'utf8')).days.length, 8);
+
+  // Old patches still carry over whole, with their stats.
+  const out4 = path.join(tmp, 'out4');
+  const newer = { ...re.header, patch: '16.25' };
+  writeBranch(out4, out3, newer, Object.fromEntries(Object.entries(re.files).map(([k, f]) => [k, { ...f, patch: '16.25' }])), Date.parse(header.fetchedAt), { days: {} });
+  assert.ok(fs.existsSync(path.join(out4, '16.24', 'cn', 'all.stats.json')));
+  assert.ok(fs.existsSync(path.join(out4, 'history', 'cn', 'all.json')));
+  fs.rmSync(tmp, { recursive: true, force: true });
 });

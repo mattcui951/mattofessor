@@ -9,7 +9,9 @@
 // (no player data in it), kept as a run artifact; --from-raw builds from such a file instead of
 // asking Tencent again.
 //
-// Output: index.json lists each patch's files; <patch>/cn/<tier>.json holds a rank tier's comps.
+// Output: index.json lists each patch's files; <patch>/cn/<tier>.json holds a rank tier's comps,
+// <patch>/cn/<tier>.stats.json its unit, item, trait and augment statistics, <patch>/set.json the
+// set's static data and history/cn/<tier>.json up to 90 days of daily numbers (see stats.mjs).
 //
 // The run fails, and the branch keeps its last good copy, when Tencent's patch is not Data
 // Dragon's, when no comps come back, or when too many comps fail or have unknown ids.
@@ -20,6 +22,7 @@ import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import * as cn from './cn.mjs';
 import { dataDragon, patchOf } from './dd.mjs';
+import { collectRankings, buildTierStats, buildSet, buildDays, fitPatchDays, mergeHistory, historyFile, pool, StatsError } from './stats.mjs';
 
 export const SCHEMA = 1;
 
@@ -47,13 +50,6 @@ export class BuildError extends Error {}
 const num = (v) => (v === '' || v == null || Number.isNaN(+v) ? null : +v);
 const round = (v, d) => (v == null ? null : Math.round(v * 10 ** d) / 10 ** d);
 export const ci95 = (boards) => (boards > 0 ? round((1.96 * PLACEMENT_SD) / Math.sqrt(boards), 2) : null);
-
-async function pool(items, n, fn) {
-  const queue = [...items.entries()];
-  await Promise.all(Array.from({ length: n }, async () => {
-    for (let next = queue.shift(); next; next = queue.shift()) await fn(next[1], next[0]);
-  }));
-}
 
 /**
  * Everything Tencent sends for one run. The client is cn.mjs, or a stand-in in tests. A failed
@@ -90,7 +86,11 @@ export async function collectCn(client = cn, { log = () => {} } = {}) {
     });
     const extrasFailed = details.filter((d) => d?.positions?.error || d?.units?.error).length;
     log(`${name}: ${groups.length} comps, ${details.filter((d) => d?.error).length} details failed, ${extrasFailed} with positions or unit stats failed`);
-    tiers[name] = { list, details };
+    // Unit, item and day rankings; a failed call is kept as { error } (see buildTierStats).
+    const rankings = await collectRankings(client, tier, st.version);
+    const failedRankings = Object.values({ ...rankings.units, items: rankings.items }).filter((a) => a?.error).length;
+    log(`${name}: rankings, ${failedRankings} failed`);
+    tiers[name] = { list, details, rankings };
   }
   return { fetchedAt, static: st, tiers };
 }
@@ -489,7 +489,44 @@ export function buildCn(raw, dd, { floors = FLOORS, maxDropped = MAX_DROPPED } =
     floors,
   };
   const files = Object.fromEntries(Object.entries(tiers).map(([tier, t]) => [tier, { ...header, tier, ...t }]));
-  return { header, files, report };
+
+  // Statistics, set data and days. Raw files from before these existed have no rankings: skipped.
+  const stats = {};
+  const days = {};
+  report.stats = {};
+  report.history = {};
+  const allRk = raw.tiers.all?.rankings;
+  if (allRk) {
+    const compId = (g) => {
+      const carry = must(L.unit(g.info.main_c_chess_id), `unit ${g.info.main_c_chess_id}`);
+      return `${carry}~${traitList(g.main_trait_list, L).map((t) => `${t.id}.${t.count}`).join('+')}`;
+    };
+    // Days of the live patch among the unit rankings' days (see fitPatchDays), and the patch before.
+    const k = fitPatchDays(allRk, patch);
+    const dates = [...new Set(Object.values(allRk.unitDays).flatMap((a) => (a.details || []).flatMap((d) => d.list.map((l) => l.cycle))))].filter((c) => /^\d{8}$/.test(c)).sort().reverse();
+    const patchStart = k && dates.length >= k ? dates[k - 1] : null;
+    const prevPatch = Object.values(allRk.units).flatMap((a) => (a.details || []).flatMap((d) => d.list.map((l) => l.cycle))).filter((c) => /^\d+\.\d+$/.test(c) && c !== patch).sort(byPatch).at(0) ?? null;
+    report.history.patchDays = k;
+    for (const [tier, file] of Object.entries(files)) {
+      const rk = raw.tiers[tier].rankings;
+      if (!rk) continue;
+      try {
+        const s = buildTierStats(rk, file, st, dd, header, { floors, maxDropped });
+        stats[tier] = s.file;
+        report.stats[tier] = s.report;
+        const d = buildDays(rk, file, dd, header, { tierBoards, compId }, { floors, patchStart, prevPatch, slots: s.file.estimates.unitsPerBoard });
+        days[tier] = d.days;
+        report.history[tier] = d.report;
+      } catch (e) {
+        if (e instanceof StatsError) throw new BuildError(e.message);
+        throw e;
+      }
+    }
+    if (!stats.all?.units.length) throw new BuildError('no unit rankings for all ranks');
+  }
+  const set = buildSet(st, dd, cn.recipes(st), header);
+  report.set = set.report;
+  return { header, files, report, stats, set: set.file, days };
 }
 
 /** A file without the fields that change on every run, for "did anything change". */
@@ -509,10 +546,13 @@ const REFRESH_AFTER_MS = 20 * 3600 * 1000;
 
 /**
  * Writes the branch tree to `out`: `index.json`, `<patch>/cn/<tier>.json` (one file per rank
- * tier, so the app reads only the one shown), the previous patch carried over from `prev`, a
- * README. Returns whether it differs from `prev` enough to commit.
+ * tier, so the app reads only the one shown) with its `.stats.json`, `<patch>/set.json`,
+ * `history/cn/<tier>.json`, the previous patch carried over from `prev`, a README. `extra` is
+ * { stats: {tier: file}, set: file, days: {tier: [day]} } from buildCn. History carries over from
+ * `prev` (the branch is replaced whole on each publish, so a file not written here is gone).
+ * Returns whether it differs from `prev` enough to commit.
  */
-export function writeBranch(out, prev, header, files, now = Date.now()) {
+export function writeBranch(out, prev, header, files, now = Date.now(), extra = {}) {
   fs.mkdirSync(out, { recursive: true });
   const prevPatches = prev && fs.existsSync(prev) ? fs.readdirSync(prev).filter((d) => PATCH_DIR.test(d)) : [];
   const patches = [...new Set([header.patch, ...prevPatches])].sort(byPatch).slice(0, KEEP_PATCHES);
@@ -521,26 +561,58 @@ export function writeBranch(out, prev, header, files, now = Date.now()) {
   }
   const dir = path.join(out, header.patch, 'cn');
   fs.mkdirSync(dir, { recursive: true });
-  for (const [tier, file] of Object.entries(files)) fs.writeFileSync(path.join(dir, `${tier}.json`), JSON.stringify(file) + '\n');
+  const written = []; // [relative path, content] of what this run produced, for "did anything change"
+  const put = (rel, file) => {
+    fs.mkdirSync(path.dirname(path.join(out, rel)), { recursive: true });
+    fs.writeFileSync(path.join(out, rel), JSON.stringify(file) + '\n');
+    written.push([rel, file]);
+  };
+  for (const [tier, file] of Object.entries(files)) put(`${header.patch}/cn/${tier}.json`, file);
+  for (const [tier, file] of Object.entries(extra.stats || {})) put(`${header.patch}/cn/${tier}.stats.json`, file);
+  if (extra.set) put(`${header.patch}/set.json`, extra.set);
+  // History: the previous days of every tier, plus what this run learned.
+  const histTiers = new Set([...Object.keys(extra.days || {})]);
+  const prevHist = path.join(prev || '', 'history', 'cn');
+  if (prev && fs.existsSync(prevHist)) for (const n of fs.readdirSync(prevHist)) if (n.endsWith('.json')) histTiers.add(n.slice(0, -5));
+  const history = {};
+  for (const tier of [...histTiers].sort()) {
+    const old = prev ? readJson(path.join(prevHist, `${tier}.json`)) : null;
+    const days = mergeHistory(old?.days, extra.days?.[tier] || []);
+    if (!days.length) continue;
+    const f = historyFile(tier, days, header);
+    // Untouched since the previous run: keep its fetchedAt, so it does not count as a change.
+    if (old && content({ ...f, fetchedAt: null }) === content({ ...old, fetchedAt: null })) f.fetchedAt = old.fetchedAt;
+    put(`history/cn/${tier}.json`, f);
+    history[tier] = { file: `history/cn/${tier}.json`, from: f.from, to: f.to, days: days.length };
+  }
 
   const patchInfo = (p) => {
     const tierDir = path.join(out, p, 'cn');
     const tiers = {};
     let head = null;
-    for (const name of fs.existsSync(tierDir) ? fs.readdirSync(tierDir).filter((n) => n.endsWith('.json')).sort() : []) {
+    for (const name of fs.existsSync(tierDir) ? fs.readdirSync(tierDir).filter((n) => n.endsWith('.json') && !n.endsWith('.stats.json')).sort() : []) {
       const f = readJson(path.join(tierDir, name));
       head ??= f;
-      tiers[f.tier] = { file: `${p}/cn/${name}`, boards: f.boards, comps: f.comps.length, ranked: f.comps.filter((c) => c.ranked).length, rankFloor: f.rankFloor };
+      const entry = { file: `${p}/cn/${name}`, boards: f.boards, comps: f.comps.length, ranked: f.comps.filter((c) => c.ranked).length, rankFloor: f.rankFloor };
+      const s = readJson(path.join(tierDir, name.replace(/\.json$/, '.stats.json')));
+      if (s) entry.stats = { file: `${p}/cn/${f.tier}.stats.json`, units: s.units.length, items: s.items.length, traits: s.traits.length, augments: s.augments.length };
+      tiers[f.tier] = entry;
     }
-    return { patch: p, set: head?.set ?? null, ddVersion: head?.ddVersion ?? null, sources: { cn: { statDate: head?.statDate ?? null, fetchedAt: head?.fetchedAt ?? null, tiers } } };
+    return {
+      patch: p,
+      set: head?.set ?? null,
+      ...(fs.existsSync(path.join(out, p, 'set.json')) && { setData: { file: `${p}/set.json` } }),
+      ddVersion: head?.ddVersion ?? null,
+      sources: { cn: { statDate: head?.statDate ?? null, fetchedAt: head?.fetchedAt ?? null, tiers } },
+    };
   };
-  const index = { schema: SCHEMA, current: header.patch, updatedAt: header.fetchedAt, patches: patches.map(patchInfo) };
+  const index = { schema: SCHEMA, current: header.patch, updatedAt: header.fetchedAt, patches: patches.map(patchInfo), ...(Object.keys(history).length && { history: { cn: history } }) };
   fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(index, null, 1) + '\n');
   fs.writeFileSync(path.join(out, 'README.md'), 'Written by .github/workflows/tft-data.yml on main. Do not edit by hand.\n');
 
   const prevIndex = prev ? readJson(path.join(prev, 'index.json')) : null;
-  const prevFiles = Object.keys(files).map((tier) => (prev ? readJson(path.join(prev, header.patch, 'cn', `${tier}.json`)) : null));
-  const same = prevFiles.every((f, i) => f && content(f) === content(Object.values(files)[i])) && prevIndex?.patches?.length === index.patches.length;
+  const prevFiles = written.map(([rel]) => (prev ? readJson(path.join(prev, rel)) : null));
+  const same = prevFiles.every((f, i) => f && content(f) === content(written[i][1])) && prevIndex?.patches?.length === index.patches.length;
   const fetched = prevFiles[0]?.fetchedAt ? Date.parse(prevFiles[0].fetchedAt) : 0;
   return { changed: !same || now - fetched > REFRESH_AFTER_MS, index };
 }
@@ -562,10 +634,12 @@ async function main() {
     fs.mkdirSync(rawDir, { recursive: true });
     fs.writeFileSync(path.join(rawDir, `cn-${raw.fetchedAt.replace(/[:.]/g, '-')}.json.gz`), zlib.gzipSync(JSON.stringify(raw)));
   }
-  const { header, files, report } = buildCn(raw, dd);
-  const { changed } = writeBranch(out, prev, header, files);
+  const { header, files, report, stats, set, days } = buildCn(raw, dd);
+  const { changed } = writeBranch(out, prev, header, files, Date.now(), { stats, set, days });
   console.log(JSON.stringify(report, null, 1));
-  for (const tier of Object.keys(files)) console.log(`${tier}: ${fs.statSync(path.join(out, header.patch, 'cn', `${tier}.json`)).size} bytes`);
+  const size = (rel) => (fs.existsSync(path.join(out, rel)) ? fs.statSync(path.join(out, rel)).size : 0);
+  for (const tier of Object.keys(files)) console.log(`${tier}: ${size(`${header.patch}/cn/${tier}.json`)} bytes, stats ${size(`${header.patch}/cn/${tier}.stats.json`)}, history ${size(`history/cn/${tier}.json`)}`);
+  console.log(`set: ${size(`${header.patch}/set.json`)} bytes`);
   console.log(`patch ${header.patch}, data of ${header.statDate}, ${changed ? 'changed' : 'unchanged'}`);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\npatch=${header.patch}\nstat_date=${header.statDate}\n`);
 }

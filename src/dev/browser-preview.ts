@@ -4,6 +4,9 @@
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import sample from './tft-sample.json';
+import statsSample from './tft-stats-sample.json';
+import setSample from './tft-set-sample.json';
+import historySample from './tft-history-sample.json';
 
 const BRIDGE = 'http://127.0.0.1:17431';
 
@@ -29,8 +32,15 @@ function tftMock(cmd: string, a: Record<string, unknown>) {
   const cur = index.patches[0];
   index.patches.push({ ...structuredClone(cur), patch: '16.23', ddVersion: '16.23.1' });
   if (q.has('tftnoaug')) index.flags = { augments: false };
+  // The files the pipeline lists beside the comps (statistics per bracket, set data, history).
+  for (const p of index.patches) {
+    p.setData = { file: `${p.patch}/set.json` };
+    for (const [t, e] of Object.entries(p.sources.cn.tiers) as [string, any][]) e.stats = { file: `${p.patch}/cn/${t}.stats.json`, units: statsSample.units.length, items: statsSample.items.length, traits: statsSample.traits.length, augments: statsSample.augments.length };
+  }
+  index.history = { cn: Object.fromEntries(Object.keys(cur.sources.cn.tiers).map((t) => [t, { file: `history/cn/${t}.json`, from: historySample.from, to: historySample.to, days: historySample.days.length }])) };
   if (stale) for (const p of index.patches) p.sources.cn.fetchedAt = old;
   if (cmd === 'tft_index') return { index, stale };
+  if (cmd === 'tft_file') return { data: tftMockFile(String(a.path), stale, old), stale };
   // Other brackets reuse the sample with fewer comps.
   const tier = String(a.tier);
   const keep: Record<string, number> = { all: 12, master: 5, diamond: 7, gold_emerald: 9, below_gold: 10 };
@@ -49,6 +59,23 @@ function tftMock(cmd: string, a: Record<string, unknown>) {
     comps: q.has('tftempty') ? [] : [...ranked, ...small],
   };
   return { data, stale };
+}
+
+/** A statistics, set or history file for the standalone mock: the committed samples, named for the path asked. */
+function tftMockFile(path: string, stale: boolean, old: string) {
+  const fetchedAt = stale ? old : new Date(Date.now() - 3 * 3600_000).toISOString();
+  const patch = path.split('/')[0];
+  const empty = new URLSearchParams(location.search).has('tftempty');
+  if (path.endsWith('.stats.json')) {
+    const tier = path.split('/')[2].replace('.stats.json', '');
+    const keep: Record<string, number> = { all: 1, master: 0.4, diamond: 0.6, gold_emerald: 0.8, below_gold: 0.5 };
+    const f = keep[tier] ?? 1;
+    const part = <T,>(a: T[]) => a.slice(0, Math.max(1, Math.round(a.length * f)));
+    return { ...statsSample, patch, tier, fetchedAt, units: empty ? [] : part(statsSample.units), items: empty ? [] : part(statsSample.items), traits: empty ? [] : statsSample.traits, augments: empty ? [] : statsSample.augments };
+  }
+  if (path.endsWith('/set.json')) return { ...setSample, patch, fetchedAt };
+  const tier = path.split('/')[2].replace('.json', '');
+  return { ...historySample, tier, fetchedAt, days: empty ? [] : historySample.days };
 }
 
 /**
@@ -91,7 +118,9 @@ mockIPC(
         }
       case 'tft_index':
       case 'tft_tier':
+      case 'tft_file':
         if (standalone || /[?&]tft(stale|offline|empty|noaug)/.test(location.search)) return tftMock(cmd, a);
+        if (cmd === 'tft_file') return call(cmd, { path: a.path });
         return cmd === 'tft_index' ? call(cmd) : call(cmd, { patch: a.patch, region: a.region, tier: a.tier });
       case 'live_state':
       case 'taken_augments':

@@ -50,6 +50,7 @@ async fn route(core: &Core, path: &str, p: &HashMap<String, String>) -> Result<V
         "/bootstrap" => Ok(commands::boot_value(core)),
         "/tft_index" => crate::tft::index().await.map(|v| json!(v)).map_err(e),
         "/tft_tier" => crate::tft::tier(&arg("patch"), &arg("region"), &arg("tier")).await.map(|v| json!(v)).map_err(e),
+        "/tft_file" => crate::tft::file(&arg("path")).await.map(|v| json!(v)).map_err(e),
         "/live_state" => Ok(json!({ "live": *core.live.lock(), "ingame": *core.ingame.lock() })),
         "/static_data" => dd::get(&arg("lang")).await.map(|d| json!(*d)).map_err(e),
         "/profile" => commands::load_profile(core, Some(arg("puuid")).filter(|s| !s.is_empty())).await.map(|v| json!(v)).map_err(e),

@@ -10,16 +10,24 @@ export const TFT_SCHEMA = 1;
 export const TFT_TIERS = ['all', 'master', 'diamond', 'gold_emerald', 'below_gold'] as const;
 export type TftBracket = (typeof TFT_TIERS)[number];
 
-export type TftTierEntry = { file: string; boards: number; comps: number; ranked: number; rankFloor: number };
+/** A file of the index (statistics, set data, history): read with `tftFile(path)`. */
+export type TftFileRef = { file: string };
+export type TftStatsRef = TftFileRef & { units: number; items: number; traits: number; augments: number };
+export type TftTierEntry = { file: string; boards: number; comps: number; ranked: number; rankFloor: number; stats?: TftStatsRef };
+export type TftHistoryRef = TftFileRef & { from: string; to: string; days: number };
 export type TftIndex = {
   schema: number;
   current: string;
   updatedAt: string;
   /** Per-section kill switches: a section whose flag is false is hidden. */
   flags?: Record<string, boolean>;
+  /** Daily history per region and rank bracket. */
+  history?: { cn?: Partial<Record<TftBracket, TftHistoryRef>> };
   patches: {
     patch: string;
     set: number;
+    /** The set's static data (`<patch>/set.json`); `set` above stays the set number. */
+    setData?: TftFileRef;
     ddVersion: string;
     sources: { cn?: { statDate: string; fetchedAt: string; tiers: Partial<Record<TftBracket, TftTierEntry>> } };
   }[];
@@ -96,6 +104,113 @@ export type TftTierData = {
   comps: TftComp[];
   /** Optional: the bracket's average place over all boards, when the pipeline publishes it (else computed from the ranked comps). */
   baselinePlace?: number;
+};
+
+/** A statistics row is `ranked` when its (estimated) boards reach the floor; smaller rows are listed, marked. */
+export type TftItemKind = 'item' | 'emblem' | 'radiant' | 'artifact' | 'component' | 'support' | 'unique' | 'other';
+export type TftTraitStyle = 'bronze' | 'silver' | 'gold' | 'prismatic' | 'unique';
+export type TftUnitStat = {
+  unit: string;
+  cost: number;
+  avgPlace: number;
+  top1: number;
+  top4: number;
+  /** Share of all unit appearances on final boards (adds up to 1 over all units), not of boards. */
+  playRate: number;
+  /** Estimated boards with the unit (playRate x the tier's boards x boards' mean unit count). */
+  boards: number | null;
+  /** Average place now minus the previous patch's (negative = better); null without one. */
+  change: number | null;
+  ranked: boolean;
+  traits: string[];
+  /** Rolled up from the listed comps: share of the unit's boards in them, n = boards. */
+  items: { item: string; share: number; avgPlace: number; n: number }[];
+  /** The carry's full 3-item builds in the listed comps, most played first. */
+  builds: { items: string[]; share: number; avgPlace: number; n: number }[];
+};
+export type TftItemStat = {
+  item: string;
+  kind: TftItemKind;
+  avgPlace: number;
+  top1: number;
+  top4: number;
+  playRate: number;
+  boards: number | null;
+  change: number | null;
+  ranked: boolean;
+  /** Tencent's three most common holders over all boards. */
+  topHolders: string[];
+  holders: { unit: string; share: number; avgPlace: number; n: number }[];
+};
+export type TftTraitStat = {
+  trait: string;
+  levels: { count: number; style: TftTraitStyle | null; avgPlace: number; top1: number; top4: number; playRate: number | null; boards: number; ranked: boolean }[];
+};
+/** Augments carry average place and pick share only: no top 1, top 4 or win rate, ever. */
+export type TftAugmentStat = {
+  augment: string;
+  tier: 'silver' | 'gold' | 'prismatic' | null;
+  /** Average place by pick slot; `n` is the augment's boards (Tencent has no per-pick counts). */
+  byPick: { pick: 1 | 2 | 3; avgPlace: number; n: number }[];
+  avgPlace: number;
+  /** Share of the listed comps' boards that took it. */
+  share: number | null;
+  n: number;
+  ranked: boolean;
+};
+export type TftStats = {
+  schema: number;
+  source: string;
+  region: string;
+  queue: number;
+  set: number;
+  patch: string;
+  ddVersion: string;
+  window: string;
+  statDate: string;
+  fetchedAt: string;
+  floors: { comp: number; build: number; option: number };
+  tier: TftBracket;
+  boards: number | null;
+  boardsEstimated: boolean;
+  estimates: { unitsPerBoard: number; itemsPerBoard: number };
+  /** What a rate's denominator is, by field path. */
+  rateKinds: Record<string, string>;
+  covered: number;
+  /** Parts Tencent did not answer (`units:7`, `items`, `rankings` for a bracket without rankings). */
+  missing: string[];
+  hidden: { unknownIds: number };
+  units: TftUnitStat[];
+  items: TftItemStat[];
+  traits: TftTraitStat[];
+  augments: TftAugmentStat[];
+};
+export type TftSet = {
+  schema: number;
+  source: string;
+  region: string;
+  set: number;
+  patch: string;
+  ddVersion: string;
+  staticTime: string | null;
+  fetchedAt: string;
+  units: { unit: string; cost: number; traits: string[] }[];
+  traits: { trait: string; breakpoints: { count: number; style: TftTraitStyle | null }[] }[];
+  items: { item: string; kind: TftItemKind; recipe?: [string, string] }[];
+  augments: { augment: string; tier: 'silver' | 'gold' | 'prismatic' | null }[];
+};
+/** [avgPlace, playRate, boards]; boards is null for days learned afterwards. */
+export type TftDayRow = [number, number | null, number | null];
+export type TftHistory = {
+  schema: number;
+  region: string;
+  tier: TftBracket;
+  fetchedAt: string;
+  rows: string[];
+  from: string | null;
+  to: string | null;
+  /** Oldest first, at most 90; each day names its patch. Comps only exist for days since the first run. */
+  days: { date: string; patch: string; comps: Record<string, TftDayRow>; units: Record<string, TftDayRow> }[];
 };
 
 /** Names for an id, by kind; '' when unknown. */
@@ -253,4 +368,32 @@ export function modalStar(stars: number[] | undefined): number {
 export function signed(n: number, digits = 2): string {
   const s = n.toFixed(digits);
   return n > 0 ? `+${s}` : s;
+}
+
+/** Where the index says a bracket's statistics file is (undefined when the pipeline has none). */
+export function statsPath(index: TftIndex | null, patch: string, tier: TftBracket): string | undefined {
+  return index?.patches.find((p) => p.patch === patch)?.sources.cn?.tiers[tier]?.stats?.file;
+}
+
+/** The set data file of a patch. */
+export function setPath(index: TftIndex | null, patch: string): string | undefined {
+  return index?.patches.find((p) => p.patch === patch)?.setData?.file;
+}
+
+/** The daily history file of a bracket (spans patches). */
+export function historyPath(index: TftIndex | null, tier: TftBracket): string | undefined {
+  return index?.history?.cn?.[tier]?.file;
+}
+
+/**
+ * A history series: one value per day for an id, oldest first, with the day's patch.
+ * `field` picks avgPlace (0) or playRate (1); days without the id are skipped.
+ */
+export function series(h: TftHistory, kind: 'units' | 'comps', id: string, field: 0 | 1 = 0): { date: string; patch: string; value: number }[] {
+  const out: { date: string; patch: string; value: number }[] = [];
+  for (const d of h.days) {
+    const v = d[kind][id]?.[field];
+    if (v != null) out.push({ date: d.date, patch: d.patch, value: v });
+  }
+  return out;
 }

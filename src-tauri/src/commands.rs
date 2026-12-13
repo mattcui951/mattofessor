@@ -383,6 +383,13 @@ pub async fn tft_tier(patch: String, region: String, tier: String) -> Res<crate:
     crate::tft::tier(&patch, &region, &tier).await.map_err(err)
 }
 
+/// Any other file of the TFT branch the index lists (statistics, set data, history), by its path
+/// as the index gives it, e.g. `16.24/cn/all.stats.json`.
+#[tauri::command]
+pub async fn tft_file(path: String) -> Res<crate::tft::TierReply> {
+    crate::tft::file(&path).await.map_err(err)
+}
+
 /// Apply an admin edit (a build or a tier list) and publish it shortly. Admin only: admin mode on,
 /// in the copy whose GitHub account can push to the repository.
 #[tauri::command]

@@ -6,7 +6,8 @@
 //! only when the commit changed). A tier file is downloaded only when the index's `fetchedAt` for
 //! its source differs from the copy kept on disk; otherwise the disk copy is used. Every copy is
 //! kept in the app's data folder (`tft/`), so the last good one works offline (`stale: true`).
-//! The JSON goes to the page as it is. A file whose `schema` this app does not know is refused
+//! Other files the index lists (`"file"` keys: statistics, set data, history) are read the same way
+//! through `file`. The JSON goes to the page as it is. A file whose `schema` this app does not know is refused
 //! with an error starting `tft.schema` (the page says to update the app).
 
 use anyhow::{anyhow, bail, Context as _, Result};
@@ -114,6 +115,42 @@ fn valid_path(p: &str) -> bool {
     digits(major) && digits(minor) && !region.is_empty() && region.bytes().all(|b| b.is_ascii_lowercase()) && !tier.is_empty() && tier.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
 }
 
+/// Any file the index may list: `<patch>/set.json`, `<patch>/<region>/<name>.stats.json`,
+/// `history/<region>/<tier>.json`, ...: two or three segments of lowercase letters, digits, `_`
+/// and inner dots, the last one ending `.json`. Nothing that climbs out of the data folder.
+fn valid_file_path(p: &str) -> bool {
+    let parts: Vec<&str> = p.split('/').collect();
+    let segment = |s: &str| {
+        !s.is_empty() && s.len() <= 40 && !s.starts_with('.') && !s.contains("..") && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'.')
+    };
+    (2..=3).contains(&parts.len()) && parts.iter().all(|s| segment(s)) && parts.last().is_some_and(|f| f.len() > 5 && f.ends_with(".json"))
+}
+
+/// Whether `path` is the value of a `file` key anywhere in the index.
+fn listed(v: &Value, path: &str) -> bool {
+    match v {
+        Value::Object(m) => m.iter().any(|(k, x)| (k == "file" && x.as_str() == Some(path)) || listed(x, path)),
+        Value::Array(a) => a.iter().any(|x| listed(x, path)),
+        _ => false,
+    }
+}
+
+/// What tells that a listed file may have changed: the `fetchedAt` of the patch's source for files
+/// under a patch, else the index's `updatedAt` (history files).
+fn stamp(index: &Value, path: &str) -> String {
+    let first = path.split('/').next().unwrap_or_default();
+    index
+        .get("patches")
+        .and_then(Value::as_array)
+        .and_then(|ps| ps.iter().find(|p| p.get("patch").and_then(Value::as_str) == Some(first)))
+        .and_then(|p| p.get("sources"))
+        .and_then(Value::as_object)
+        .and_then(|m| m.values().find_map(|s| s.get("fetchedAt").and_then(Value::as_str)))
+        .or_else(|| index.get("updatedAt").and_then(Value::as_str))
+        .unwrap_or_default()
+        .to_string()
+}
+
 /// A request's names are plain words before they reach a path.
 fn valid_request(patch: &str, region: &str, tier: &str) -> bool {
     valid_path(&format!("{patch}/{region}/{tier}.json"))
@@ -132,10 +169,6 @@ fn write_atomic(path: &std::path::Path, bytes: &[u8]) -> Result<()> {
 impl Tft {
     fn new(dir: PathBuf, check_every: Duration) -> Tft {
         Tft { dir, check_every, state: tokio::sync::Mutex::new(State::default()) }
-    }
-
-    fn tier_path(&self, patch: &str, region: &str, tier: &str) -> PathBuf {
-        self.dir.join(patch).join(region).join(format!("{tier}.json"))
     }
 
     /// The index (the last good copy when the branch cannot be read) and whether it is stale.
@@ -204,14 +237,36 @@ impl Tft {
             bail!("tft: the index names {file:?} for {want}");
         }
         let fetched_at = entry.get("fetchedAt").and_then(Value::as_str).unwrap_or_default().to_string();
-        let path = self.tier_path(patch, region, tier);
+        let rev = st.rev.clone();
+        self.load(src, rev, file, fetched_at, stale).await
+    }
+
+    /// Any file the current index lists (see `valid_file_path`), from the disk copy unless the
+    /// index says it may have changed.
+    async fn file<S: Source>(&self, src: &S, path: &str) -> Result<TierReply> {
+        if !valid_file_path(path) {
+            bail!("tft: unknown file {path:?}");
+        }
+        let mut st = self.state.lock().await;
+        let (index, stale) = self.current_index(src, &mut st).await?;
+        if !listed(&index, path) {
+            bail!("tft: {path} is not listed in the index");
+        }
+        let rev = st.rev.clone();
+        self.load(src, rev, path, stamp(&index, path), stale).await
+    }
+
+    /// The file's disk copy when it was saved for the same `fetched_at`, else a download (saved
+    /// for next time); the last saved copy, stale, when the download fails.
+    async fn load<S: Source>(&self, src: &S, rev: Option<String>, file: &str, fetched_at: String, stale: bool) -> Result<TierReply> {
+        let path = self.dir.join(file);
         let cached = read_cached(&path);
         if let Some((at, data)) = &cached {
             if *at == fetched_at && !fetched_at.is_empty() {
                 return Ok(TierReply { data: data.clone(), stale });
             }
         }
-        let rev = st.rev.clone().unwrap_or_else(branch);
+        let rev = rev.unwrap_or_else(branch);
         let downloaded = async {
             let bytes = src.file(&rev, file).await?;
             let data = parse(&bytes, file)?;
@@ -254,6 +309,11 @@ pub async fn index() -> Result<IndexReply> {
 
 pub async fn tier(patch: &str, region: &str, tier: &str) -> Result<TierReply> {
     global().tier(&Github, patch, region, tier).await
+}
+
+/// Any file the index lists: statistics, the set's data, history (`tft_file`).
+pub async fn file(path: &str) -> Result<TierReply> {
+    global().file(&Github, path).await
 }
 
 #[cfg(test)]
@@ -467,6 +527,135 @@ mod tests {
         assert!(e.to_string().starts_with("tft.offline"), "{e:#}");
         let e = tft.tier(&fake, "16.24", "cn", "all").await.unwrap_err();
         assert!(e.to_string().starts_with("tft.offline"), "{e:#}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// An index that lists a stats file next to the tier file, a set file, and history, the way
+    /// the pipeline writes them (`file` keys at different depths).
+    fn rich_index(fetched_at: &str) -> String {
+        json!({
+            "schema": 1, "current": "16.24", "updatedAt": "u1",
+            "patches": [{"patch": "16.24", "set": 19, "setData": {"file": "16.24/set.json"}, "sources": {"cn": {
+                "statDate": "2026-12-11", "fetchedAt": fetched_at,
+                "tiers": {"all": {"file": "16.24/cn/all.json", "stats": {"file": "16.24/cn/all.stats.json", "units": 1}}}
+            }}}],
+            "history": {"cn": {"all": {"file": "history/cn/all.json", "days": 1}}}
+        })
+        .to_string()
+    }
+
+    fn rich() -> (Fake, Tft, PathBuf) {
+        let (fake, tft, dir) = fixture();
+        fake.set(INDEX, &rich_index("t1"));
+        fake.set("16.24/cn/all.stats.json", &tier_text(1, "stats"));
+        fake.set("16.24/set.json", &tier_text(1, "set"));
+        fake.set("history/cn/all.json", &tier_text(1, "history"));
+        (fake, tft, dir)
+    }
+
+    #[test]
+    fn file_paths_are_checked() {
+        for ok in ["16.24/cn/all.stats.json", "16.24/set.json", "history/cn/gold_emerald.json", "16.24/cn/all.json"] {
+            assert!(valid_file_path(ok), "{ok}");
+        }
+        for bad in [
+            "index.json",
+            "../16.24/set.json",
+            "16.24/../set.json",
+            "16.24/cn/../set.json",
+            "16.24/.hidden.json",
+            "/16.24/set.json",
+            "16.24//set.json",
+            "16.24/set.JSON",
+            "16.24/set.txt",
+            "16.24/.json",
+            "a/b/c/d.json",
+            "16.24\\set.json",
+            "16.24/a-b.json",
+            "",
+        ] {
+            assert!(!valid_file_path(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn listed_finds_file_keys_at_any_depth() {
+        let i: Value = serde_json::from_str(&rich_index("t1")).unwrap();
+        for p in ["16.24/set.json", "16.24/cn/all.json", "16.24/cn/all.stats.json", "history/cn/all.json"] {
+            assert!(listed(&i, p), "{p}");
+        }
+        // Not a `file` value: a key, a different key, or a path that is not named.
+        for p in ["16.24/cn/master.json", "16.24/cn/all.stats", "16.25/set.json", "patch"] {
+            assert!(!listed(&i, p), "{p}");
+        }
+        let other: Value = json!({"note": "16.24/set.json", "x": [{"files": "16.24/set.json"}]});
+        assert!(!listed(&other, "16.24/set.json"));
+    }
+
+    #[tokio::test]
+    async fn a_listed_file_is_downloaded_then_saved() {
+        let (fake, tft, dir) = rich();
+        for (path, mark) in [("16.24/cn/all.stats.json", "stats"), ("16.24/set.json", "set"), ("history/cn/all.json", "history")] {
+            let r = tft.file(&fake, path).await.unwrap();
+            assert!(!r.stale);
+            assert_eq!(r.data["mark"], mark);
+            assert!(dir.join(path).exists(), "{path}");
+        }
+        // Asked again: the disk copy (the patch's fetchedAt did not move).
+        let n = fake.downloads.load(Ordering::Relaxed);
+        tft.file(&fake, "16.24/set.json").await.unwrap();
+        assert_eq!(fake.downloads.load(Ordering::Relaxed), n);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[tokio::test]
+    async fn a_file_the_index_does_not_list_is_refused() {
+        let (fake, tft, dir) = rich();
+        fake.set("16.24/cn/master.json", &tier_text(1, "master"));
+        fake.set("16.24/secret.json", &tier_text(1, "secret"));
+        for p in ["16.24/cn/master.json", "16.24/secret.json", "../../x.json", "index.json", "history/cn/other.json"] {
+            let e = tft.file(&fake, p).await.unwrap_err();
+            assert!(e.to_string().starts_with("tft: "), "{p}: {e:#}");
+        }
+        assert_eq!(fake.downloads.load(Ordering::Relaxed), 1, "only the index was downloaded");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[tokio::test]
+    async fn a_listed_file_with_a_newer_schema_is_refused() {
+        let (fake, tft, dir) = rich();
+        fake.set("16.24/set.json", &tier_text(2, "set"));
+        let e = tft.file(&fake, "16.24/set.json").await.unwrap_err();
+        assert!(e.to_string().starts_with("tft.schema"), "{e:#}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[tokio::test]
+    async fn listed_files_work_offline_from_the_saved_copy() {
+        let (fake, tft, dir) = rich();
+        tft.file(&fake, "history/cn/all.json").await.unwrap();
+        // Offline, with a new copy of the app: the saved index and file, stale.
+        fake.offline.store(true, Ordering::Relaxed);
+        let again = Tft::new(dir.clone(), Duration::from_secs(600));
+        let r = again.file(&fake, "history/cn/all.json").await.unwrap();
+        assert!(r.stale);
+        assert_eq!(r.data["mark"], "history");
+        // Never saved and offline: tft.offline.
+        let e = again.file(&fake, "16.24/set.json").await.unwrap_err();
+        assert!(e.to_string().starts_with("tft.offline"), "{e:#}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[tokio::test]
+    async fn a_moved_fetched_at_downloads_a_patch_file_again() {
+        let (fake, tft, dir) = rich();
+        tft.file(&fake, "16.24/cn/all.stats.json").await.unwrap();
+        *fake.commit.lock().unwrap() = sha('b');
+        fake.set(INDEX, &rich_index("t2"));
+        fake.set("16.24/cn/all.stats.json", &tier_text(1, "stats2"));
+        let fresh = Tft::new(dir.clone(), Duration::from_secs(600));
+        let r = fresh.file(&fake, "16.24/cn/all.stats.json").await.unwrap();
+        assert_eq!(r.data["mark"], "stats2");
         let _ = std::fs::remove_dir_all(dir);
     }
 }

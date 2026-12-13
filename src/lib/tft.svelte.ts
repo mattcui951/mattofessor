@@ -7,7 +7,7 @@ import { api } from './api';
 import { cached, show } from './cache';
 import { i18n } from './i18n.svelte';
 import { locale } from './locales';
-import { TFT_SCHEMA, type NameOf, type TftBracket, type TftIndex, type TftTierData } from './tft';
+import { TFT_SCHEMA, historyPath, setPath, statsPath, type NameOf, type TftBracket, type TftHistory, type TftIndex, type TftSet, type TftStats, type TftTierData } from './tft';
 
 const CDN = 'https://ddragon.leagueoflegends.com/cdn';
 /** The files change about daily; asking again after 10 minutes is cheap (the backend has its own copy). */
@@ -70,6 +70,41 @@ export async function loadTier(patch: string, tier: TftBracket, force = false) {
     tiers[k] = /not[- ]found|no such|missing|404/i.test(msg) ? { status: 'missing', error: msg } : { status: 'error', error: msg };
   }
 }
+
+export type FileState<T> = { status: 'loading' | 'ok' | 'error' | 'tooNew' | 'missing'; data?: T; stale?: boolean; error?: string };
+/** Statistics per `patch/tier`, set data per patch, history per tier: filled as pages ask. */
+export const statsStates = $state<Record<string, FileState<TftStats>>>({});
+export const setStates = $state<Record<string, FileState<TftSet>>>({});
+export const historyStates = $state<Record<string, FileState<TftHistory>>>({});
+
+export const statsState = (patch: string, tier: TftBracket) => statsStates[key(patch, tier)];
+export const setState = (patch: string) => setStates[patch];
+export const historyState = (tier: TftBracket) => historyStates[tier];
+
+/** Loads one listed file into `store[k]`; no path (the index does not list it) is a missing file, not a failure. */
+async function loadListed<T extends { schema: number }>(store: Record<string, FileState<T>>, k: string, path: string | undefined, force: boolean) {
+  const have = store[k];
+  if (have?.status === 'loading') return;
+  if (!path) {
+    store[k] = { status: 'missing' };
+    return;
+  }
+  if (have?.status !== 'ok') store[k] = { status: 'loading', data: have?.data, stale: have?.stale };
+  try {
+    const r = await cached(`tft:file:${path}`, force ? 0 : TTL, () => api.tftFile<T>(path));
+    store[k] = (r.data.schema ?? 0) > TFT_SCHEMA ? { status: 'tooNew' } : { status: 'ok', data: r.data, stale: r.stale };
+  } catch (e) {
+    const msg = errText(e);
+    store[k] = /not[- ]found|no such|missing|404|not listed/i.test(msg) ? { status: 'missing', error: msg } : { status: 'error', error: msg };
+  }
+}
+
+/** A bracket's unit, item, trait and augment statistics (once; `force` asks again). Needs the index loaded. */
+export const loadStats = (patch: string, tier: TftBracket, force = false) => loadListed(statsStates, key(patch, tier), statsPath(tft.index, patch, tier), force);
+/** A patch's static set data (units, traits, recipes, augments). */
+export const loadSet = (patch: string, force = false) => loadListed(setStates, patch, setPath(tft.index, patch), force);
+/** A bracket's daily history, across patches. */
+export const loadHistory = (tier: TftBracket, force = false) => loadListed(historyStates, tier, historyPath(tft.index, tier), force);
 
 /** A bracket the index lists for a patch (the picker shows these). */
 export function entryOf(patch: string, tier: TftBracket) {

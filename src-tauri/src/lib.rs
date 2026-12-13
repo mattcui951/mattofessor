@@ -215,6 +215,7 @@ pub fn run() {
             commands::game_data,
             commands::tft_index,
             commands::tft_tier,
+            commands::tft_file,
             commands::champion_keywords,
             commands::edit_content,
             commands::publish_content,
