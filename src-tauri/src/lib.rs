@@ -36,6 +36,7 @@ pub mod secret;
 pub mod settings;
 pub mod store;
 pub mod tft;
+pub mod tftcard;
 pub mod update;
 pub mod warm;
 
@@ -230,6 +231,12 @@ pub fn run() {
             commands::toggle_spells,
             commands::hide_spells,
             commands::fit_spells,
+            commands::tft_pin_get,
+            commands::tft_pin_set,
+            commands::tft_card_get,
+            commands::fit_tft_card,
+            commands::hide_tft_card,
+            commands::toggle_tft_card,
             commands::open_profile,
             commands::set_riot_key,
             commands::check_update,

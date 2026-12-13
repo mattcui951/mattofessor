@@ -40,6 +40,12 @@ pub struct Core {
     /// stayed closed): told once the game is over.
     fullscreen_tried: AtomicBool,
     spells_content: AtomicU32,
+    /// The pinned TFT comp card of the game that is running: a copy of the pin taken when the
+    /// game started (`tftcard`), none outside a TFT game. The card never reads the pin again.
+    tft_card: Mutex<Option<serde_json::Value>>,
+    tft_card_content: AtomicU32,
+    /// Where the card was last placed, to tell a user's drag from our own placement.
+    tft_card_placed: Mutex<Option<(i32, i32)>>,
     /// Where the spell timers were last placed, to tell a user's drag from our own placement.
     spells_placed: Mutex<Option<(i32, i32)>>,
     /// The thread the app's windows live on (`on_main`).
@@ -73,6 +79,9 @@ impl Core {
             overlay_zoom: AtomicU64::new(0),
             fullscreen_tried: AtomicBool::new(false),
             spells_content: AtomicU32::new(300),
+            tft_card: Mutex::new(None),
+            tft_card_content: AtomicU32::new(420),
+            tft_card_placed: Mutex::new(None),
             spells_placed: Mutex::new(None),
             // `init` runs in the app's setup, on the main thread.
             main_thread: std::thread::current().id(),
@@ -480,6 +489,102 @@ impl Core {
         }
     }
 
+    // ---- the pinned TFT comp card (tftcard.rs) -------------------------------------------
+
+    /// The card of the TFT game that is running, as it was when the game started.
+    pub fn tft_card(&self) -> Option<serde_json::Value> {
+        self.tft_card.lock().clone()
+    }
+
+    pub fn tft_card_visible(&self) -> bool {
+        self.visible("tftcard")
+    }
+
+    /// A TFT game started: fix the card from what is pinned now and take the card's hotkey (only
+    /// when there is a card). Whether it shows by itself is `tft_card_on_start` (the watcher shows
+    /// it once the game window is up, so it lands on the game).
+    pub fn tft_game_started(&self) -> bool {
+        let has = crate::tftcard::start_game(&mut self.tft_card.lock(), true, crate::tftcard::pin_get(crate::store::get()));
+        log::info!("TFT game: {}", if has { "pinned comp card ready" } else { "no comp pinned" });
+        if has {
+            self.register_hotkeys(true);
+        }
+        has
+    }
+
+    pub fn tft_card_on_start(&self) -> bool {
+        self.settings.read().tft_card_on_start
+    }
+
+    /// The game is over (any mode): the card and its window go.
+    pub fn tft_game_ended(&self) {
+        crate::tftcard::end_game(&mut self.tft_card.lock());
+        self.hide_tft_card();
+    }
+
+    pub fn show_tft_card(&self) {
+        if self.tft_card.lock().is_none() {
+            return;
+        }
+        if self.held_back() {
+            return;
+        }
+        let Some(w) = self.overlay_window("tftcard") else { return };
+        let area = self.game_area();
+        let scale = self.scale_at(area);
+        let ui = self.ui_scale();
+        let (width, height) = ((TFT_CARD_WIDTH * scale * ui) as i32, (self.tft_card_content.load(Ordering::Relaxed) as f64 * scale) as i32);
+        let height = height.min(area.h - (24.0 * scale) as i32).max(0);
+        let (x, y) = self.settings().tft_card_pos.unwrap_or((area.x + area.w - width - (12.0 * scale) as i32, area.y + (area.h - height) / 2));
+        os::show_topmost(&w, os::Rect { x, y, w: width, h: height });
+        *self.tft_card_placed.lock() = Some((x, y));
+        // The page reads the card again each time it is shown.
+        let _ = self.app.emit_to("tftcard", "tft-card", true);
+    }
+
+    /// The card page reports its content height (CSS pixels, at the window's zoom).
+    pub fn fit_tft_card(&self, css_height: f64) {
+        let h = css_height.clamp(120.0, 1200.0).round() as u32;
+        if self.tft_card_content.swap(h, Ordering::Relaxed) == h || !self.tft_card_visible() {
+            return;
+        }
+        if let Some(w) = self.app.get_webview_window("tftcard") {
+            if let Some(r) = os::own_rect(&w) {
+                let scale = self.scale_at(r);
+                let max = self.game_area().h - (24.0 * scale) as i32;
+                os::show_topmost(&w, os::Rect { h: ((h as f64 * scale) as i32).min(max).max(0), ..r });
+            }
+        }
+    }
+
+    pub fn hide_tft_card(&self) {
+        if let Some(w) = self.app.get_webview_window("tftcard") {
+            if let Some(p) = os::own_rect(&w) {
+                // Remember the position only when the user dragged the window somewhere.
+                let mut s = self.settings();
+                let moved = *self.tft_card_placed.lock() != Some((p.x, p.y));
+                if moved && s.tft_card_pos != Some((p.x, p.y)) && self.tft_card_visible() {
+                    s.tft_card_pos = Some((p.x, p.y));
+                    let _ = s.save();
+                    *self.settings.write() = s;
+                }
+            }
+        }
+        self.hide_window("tftcard");
+    }
+
+    pub fn toggle_tft_card(&self) {
+        if self.tft_card_visible() {
+            self.hide_tft_card();
+        } else if self.tft_card.lock().is_none() {
+            // Nothing was pinned when this game started: no card, and no key was taken.
+        } else if self.held_back() {
+            self.tried_in_fullscreen();
+        } else {
+            self.show_tft_card();
+        }
+    }
+
     /// The hotkeys exist only from champ select to the end of a game (`game::keys_phase`), so
     /// they never take over keys in other apps.
     pub fn register_hotkeys(&self, in_game: bool) {
@@ -490,7 +595,9 @@ impl Core {
         }
         let s = self.settings();
         let mut bindings = Vec::new();
-        for (key, action) in [(s.hotkey_overlay, Action::Overlay), (s.hotkey_spells, Action::Spells)] {
+        // A TFT game with a pinned card holds only the card's key.
+        let card = self.tft_card.lock().is_some();
+        for (key, action) in crate::tftcard::bindings(card, s.hotkey_overlay, s.hotkey_spells) {
             if key.is_empty() {
                 continue;
             }
@@ -507,11 +614,15 @@ impl Core {
     }
 
     pub fn on_hotkey(&self, action: Action) {
-        match action {
-            Action::Overlay => self.toggle_overlay(),
+        use crate::tftcard::Route;
+        let card = self.tft_card.lock().is_some();
+        let in_game = crate::game::in_game_phase(&self.live.lock().phase);
+        match crate::tftcard::route(action, card, in_game) {
+            Route::Card => self.toggle_tft_card(),
+            Route::Panel => self.toggle_overlay(),
             // The spell timers are for a running game (champ select has the panel only).
-            Action::Spells if crate::game::in_game_phase(&self.live.lock().phase) => self.toggle_spells(),
-            Action::Spells => {}
+            Route::Spells => self.toggle_spells(),
+            Route::Nothing => {}
         }
     }
 }
@@ -538,6 +649,9 @@ fn dev_data<'a>(b: WebviewWindowBuilder<'a, tauri::Wry, AppHandle>) -> WebviewWi
 /// Width the in-game panel is laid out at (CSS pixels): both teams side by side with their last
 /// games. The size setting zooms it as a whole, so nothing stretches or leaves gaps.
 const OVERLAY_WIDTH: f64 = 1520.0;
+
+/// Width of the pinned TFT comp card (CSS pixels, before the UI scale).
+const TFT_CARD_WIDTH: f64 = 340.0;
 
 /// Room the panel leaves above and below it in the game (CSS pixels, both together).
 const OVERLAY_MARGIN: f64 = 40.0;

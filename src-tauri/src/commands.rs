@@ -364,6 +364,44 @@ pub async fn champion_keywords() -> Res<crate::keywords::Keywords> {
     crate::keywords::all().await.map_err(err)
 }
 
+/// The comp pinned for the player's TFT games (a self-contained snapshot built by the main
+/// window), if any.
+#[tauri::command]
+pub fn tft_pin_get() -> Option<Value> {
+    crate::tftcard::pin_get(store::get())
+}
+
+/// Pins a comp (or unpins with none). A game that is running keeps the card it started with: the
+/// pin applies to the next game. Every window is told (`tft-pin`).
+#[tauri::command]
+pub fn tft_pin_set(core: State<'_, Arc<Core>>, pin: Option<Value>) -> Res<()> {
+    crate::tftcard::pin_set(store::get(), pin.as_ref())?;
+    let _ = core.app.emit("tft-pin", pin);
+    Ok(())
+}
+
+/// The card of the TFT game that is running (fixed when it started); none outside one.
+#[tauri::command]
+pub fn tft_card_get(core: State<'_, Arc<Core>>) -> Option<Value> {
+    core.tft_card()
+}
+
+#[tauri::command]
+pub fn fit_tft_card(core: State<'_, Arc<Core>>, height: f64) {
+    core.fit_tft_card(height);
+}
+
+#[tauri::command]
+pub fn hide_tft_card(core: State<'_, Arc<Core>>) {
+    core.hide_tft_card();
+}
+
+/// Runs off the main thread (`async`) like `toggle_spells`: it can create the window.
+#[tauri::command(async)]
+pub fn toggle_tft_card(core: State<'_, Arc<Core>>) {
+    core.toggle_tft_card();
+}
+
 /// The refreshed game data: Hextech ARAM modifiers and rules, patch notes.
 #[tauri::command]
 pub fn game_data() -> crate::data::Data {

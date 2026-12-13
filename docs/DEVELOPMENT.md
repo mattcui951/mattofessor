@@ -23,6 +23,7 @@ For contributors: how the app is laid out, where its data comes from in detail, 
 | `src-tauri/src/os/` | The system: processes, other apps' windows, the in-game windows over the game, screen capture (Win32 on Windows; libproc, Quartz, AppKit panels and ScreenCaptureKit on macOS) |
 | `src-tauri/src/hotkeys/` | In-game hotkeys: a keyboard hook on Windows, system hotkeys on macOS |
 | `src-tauri/src/augments.rs` | Augment names, rarity and icons |
+| `src-tauri/src/tftcard.rs` | The pinned TFT comp card's rules: the stored pin, the snapshot a TFT game starts with, hotkey routing (unit tested); the window is in `core.rs` (`tftcard`), the page `src/overlay/TftCard.svelte`, the snapshot `src/lib/tft-pin.ts` |
 | `src-tauri/src/core.rs` | The app's windows (main, overlay, spell timers), hotkeys |
 | `src-tauri/src/store.rs` | SQLite cache in `%APPDATA%\Mattofessor\cache.db` (checked at start; a damaged file is rebuilt from its readable rows) |
 | `src/` | Svelte UI; `src/lib/i18n.svelte.ts` holds every string in both languages |
@@ -81,7 +82,7 @@ read the page (e.g. to check zoom). To check the reader against saved samples:
 `MF_SAMPLES=<capture folder> MF_AUGMENTS=<cherry-augments.json> cargo test --lib scan_samples -- --ignored --nocapture`
 (add `MF_LINES=1` to print every line the OCR read). Frames from a game video work too: cut them
 to the same band, e.g. `ffmpeg -i match.mp4 -vf "fps=1,scale=3440:1440,crop=3440:1094:0:172" -pix_fmt rgba frames/t%06d.png`.
-`--tft` acts as a Teamfight Tactics game (queue 1100, map 22; Lobby, Matchmaking, InProgress, EndOfGame, no champ select, no Live Client API): the app must show it as a TFT game and look up nobody.
+`--tft` acts as a Teamfight Tactics game (queue 1100, map 22; Lobby, Matchmaking, InProgress, EndOfGame, no champ select, no Live Client API): the app must show it as a TFT game and look up nobody. Add `--no-client` (TFT only) when no League client is running: a stand-in account and game, nothing forwarded (set `MATTOFESSOR_DEVTOOLS_PORT` for the dev app to drive its pages from a script).
 `--summoner-down 60` keeps the signed-in account unanswered for the first 60 s, like a client
 that is still starting (e.g. right after switching accounts).
 `--history-lag 120` acts like the real client after a game: your match history answers 500 for

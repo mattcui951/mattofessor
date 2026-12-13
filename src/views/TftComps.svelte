@@ -21,6 +21,8 @@
   import TftCompRow from '../components/tft/TftCompRow.svelte';
   import TftDetail from '../components/tft/TftDetail.svelte';
   import TftFreshness from '../components/tft/TftFreshness.svelte';
+  import TftPinBar from '../components/tft/TftPinBar.svelte';
+  import { loadPin } from '../lib/tft-pin.svelte';
   import { compact, num } from '../lib/format';
   import { loadContent } from '../lib/content.svelte';
   import { i18n, t } from '../lib/i18n.svelte';
@@ -33,6 +35,7 @@
 
   loadTftIndex();
   loadContent();
+  loadPin();
   const saved = savedPick();
 
   const patches = $derived((tft.index?.patches.map((p) => p.patch) ?? []).sort(comparePatch));
@@ -123,6 +126,8 @@
     </div>
   </header>
 
+  <div class="pinwrap"><TftPinBar /></div>
+
   {#if tft.index && !tft.tooNew}
     <div class="bar">
       <div class="ctl w-patch"><Select label={t('tft.patch')} value={patch} options={patches.map((p) => ({ value: p, label: p === tft.index?.current ? t('tft.patchNow', p) : p }))} onchange={(p) => pick({ patch: p, comp: undefined })} /></div>
@@ -190,6 +195,9 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+  }
+  .pinwrap:not(:empty) {
+    padding: 0 20px 8px;
   }
   .head {
     padding: 14px 20px 10px;

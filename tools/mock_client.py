@@ -100,6 +100,16 @@ class Real:
         return json.loads(body)
 
 
+class NoClient:
+    """--no-client: no real client behind the mock; whatever would be forwarded is not found."""
+
+    def request(self, method, path, body=None):
+        return 404, b"{}"
+
+    def get(self, path):
+        raise RuntimeError(f"{path}: no client")
+
+
 def ddragon():
     def get(url):
         with urllib.request.urlopen(url, timeout=20) as r:
@@ -432,21 +442,35 @@ def main():
     ap.add_argument("--summoner-down", type=float, default=0, help="seconds the signed-in account is not answered yet (a client still starting)")
     ap.add_argument("--ready-check", type=float, default=0, help="seconds of ready check between the lobby and champ select (the app's auto-accept answers it)")
     ap.add_argument("--history-lag", type=float, default=0, help="seconds after the game before your match history lists it, like the real client (500 errors for the first quarter, the full game readable from half way)")
+    ap.add_argument("--no-client", action="store_true", help="with --tft: no real League client needed (a stand-in account and game; every request it would forward answers 404), to test the TFT flow on a PC without League running")
     ap.add_argument("--tft", action="store_true", help="act as a Teamfight Tactics game (queue 1100, map 22): Lobby, Matchmaking, InProgress, EndOfGame; no champ select and no Live Client API (the app must not scout)")
     args = ap.parse_args()
 
     WORK.mkdir(exist_ok=True)
-    real = Real()
-    me = real.get("/lol-summoner/v1/current-summoner")["puuid"]
+    if args.no_client and not args.tft:
+        sys.exit("--no-client works with --tft only")
+    real = NoClient() if args.no_client else Real()
+    me = "00000000-0000-0000-0000-000000000001" if args.no_client else real.get("/lol-summoner/v1/current-summoner")["puuid"]
     game_id = args.game
-    if not game_id:
+    if args.no_client:
+        game_id = 1
+        game = {
+            "gameId": 1,
+            "queueId": 1100,
+            "gameMode": "TFT",
+            "mapId": 22,
+            "participantIdentities": [{"participantId": 1, "player": {"puuid": me, "gameName": "Mock", "tagLine": "TFT"}}],
+            "participants": [{"participantId": 1, "teamId": 100, "championId": 0, "spell1Id": 0, "spell2Id": 0, "stats": {}}],
+        }
+    elif not game_id:
         hist = real.get(f"/lol-match-history/v1/products/lol/{me}/matches?begIndex=0&endIndex=39")["games"]["games"]
         rift = [g for g in hist if g["mapId"] == 11 and g["gameMode"] == "CLASSIC"]
         if not rift and not hist:
             sys.exit("no recent games on this account: pass --game <gameId>")
         game_id = (rift or hist)[0]["gameId"]
-    game = real.get(f"/lol-match-history/v1/games/{game_id}")
-    champ_keys, spell_keys = ddragon()
+    if not args.no_client:
+        game = real.get(f"/lol-match-history/v1/games/{game_id}")
+    champ_keys, spell_keys = ({}, {}) if args.no_client else ddragon()
     script = Script(game, me, 0 if args.tft else args.champ_select, args.length, champ_keys, spell_keys)
     if args.tft:
         script.tft = True

@@ -10,6 +10,8 @@
   import { champName } from '../lib/dd.svelte';
   import { positionRole, queueName } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
+  import TftPinBar from '../components/tft/TftPinBar.svelte';
+  import { loadPin } from '../lib/tft-pin.svelte';
   import { isAramMode } from '../lib/meta.svelte';
   import { app, errorText, go, toast } from '../lib/state.svelte';
 
@@ -24,6 +26,7 @@
   let importing = $state(false);
   const hextech = $derived(app.live.mode === 'KIWI');
   loadContent();
+  loadPin();
   const buildMode = $derived(isAramMode(app.live.mode) ? 'aram' : 'rift');
 
   async function importBuild() {
@@ -48,6 +51,7 @@
       <h3>{t('live.tftTitle')}</h3>
       <p>{t('live.tftHint')}</p>
       <button class="btn" onclick={() => go({ name: 'tftComps' })}>{t('live.tftOpen')}</button>
+      <div class="tftpin"><TftPinBar open={false} /></div>
     </div>
   </div>
 {:else}
@@ -101,6 +105,11 @@
 {/if}
 
 <style>
+  .tftpin {
+    width: min(640px, 100%);
+    margin-top: 12px;
+    text-align: left;
+  }
   .page {
     height: 100%;
     display: flex;

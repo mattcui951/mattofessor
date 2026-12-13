@@ -1,12 +1,14 @@
 // Dev-only: lets the UI run in a plain browser tab for visual checks, against the running
 // debug app's JSON bridge (src-tauri/src/dev.rs). Open http://localhost:1431/ (main window),
-// /#overlay, /#spells, /#cards or /#gold. Writes are no-ops except the few the bridge allows.
+// /#overlay, /#spells, /#cards, /#gold or /#tftcard (with ?standalone: a sample pinned comp). Writes are no-ops except the few the bridge allows.
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import sample from './tft-sample.json';
 import statsSample from './tft-stats-sample.json';
 import setSample from './tft-set-sample.json';
 import historySample from './tft-history-sample.json';
+import { en } from '../lib/locales/en';
+import { pinFromComp } from '../lib/tft-pin';
 
 const BRIDGE = 'http://127.0.0.1:17431';
 
@@ -145,7 +147,35 @@ function standaloneContent(cmd: string, a: Record<string, unknown>) {
   return structuredClone(mockContent);
 }
 
-const label = ['#overlay', '#spells', '#cards', '#gold'].includes(location.hash) ? location.hash.slice(1) : 'main';
+/** The pin of this page (the main window's Pin button works in memory), and the sample card for #tftcard. */
+let memoryPin: unknown = null;
+function samplePin() {
+  const comp = (sample.comps as any[]).find((c) => c.positions?.boards?.length) ?? (sample.comps as any[])[1];
+  const pin = pinFromComp({
+    comp,
+    patch: sample.header.patch,
+    region: 'cn',
+    tier: 'all',
+    ddVersion: sample.header.ddVersion,
+    lang: 'en',
+    nameOf: () => '',
+    costOf: () => 0,
+    text: (k) => (en as Record<string, string>)[k] ?? '',
+    set: setSample as any,
+    guide: {
+      patch: sample.header.patch,
+      updated: '',
+      difficulty: 'medium',
+      plan: [],
+      early: [],
+      tips: { en: ['Contest the carry item first.', 'Play around the front row.'] },
+      name: { en: 'Sample pinned comp' },
+    },
+  });
+  return pin;
+}
+
+const label = ['#overlay', '#spells', '#cards', '#gold', '#tftcard'].includes(location.hash) ? location.hash.slice(1) : 'main';
 mockWindows(label);
 mockIPC(
   async (cmd, args) => {
@@ -163,6 +193,15 @@ mockIPC(
             await new Promise((r) => setTimeout(r, 1000));
           }
         }
+      case 'tft_pin_get':
+        return memoryPin;
+      case 'tft_pin_set':
+        memoryPin = a.pin;
+        return null;
+      case 'tft_card_get':
+        return standalone ? samplePin() : call(cmd);
+      case 'fit_tft_card':
+        return null;
       case 'tft_index':
       case 'tft_tier':
       case 'tft_file':

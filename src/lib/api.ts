@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { GameData } from './gamedata.svelte';
 import type { LangId } from './locales';
+import type { TftPin } from './tft-pin';
 import type { TftBracket, TftHistory, TftIndex, TftSet, TftStats, TftTierData } from './tft';
 import type { AugBoard, Board, ChampionPage, Combos } from './types';
 import type { AramBracket, AramChampion, AramOverview, AramPicks, Augment, Build, BuildMode, Content, ContentEdit, ContentStatus, FullGame, ImportResult, InGame, ItemOverview, LiveState, MyScore, PlayerScore, Profile, RiftTiers, RiotStatus, Settings, StaticData, Summoner, UpdateState } from './types';
@@ -45,6 +46,14 @@ export const api = {
   toggleSpells: () => invoke<void>('toggle_spells'),
   hideSpells: () => invoke<void>('hide_spells'),
   fitSpells: (height: number) => invoke<void>('fit_spells', { height }),
+  /** The pinned TFT comp (a snapshot, `tft-pin.ts`) for the player's next games; null unpins. */
+  tftPinGet: () => invoke<TftPin | null>('tft_pin_get'),
+  tftPinSet: (pin: TftPin | null) => invoke<void>('tft_pin_set', { pin }),
+  /** The card of the TFT game that is running, fixed when it started; null outside one. */
+  tftCardGet: () => invoke<TftPin | null>('tft_card_get'),
+  toggleTftCard: () => invoke<void>('toggle_tft_card'),
+  hideTftCard: () => invoke<void>('hide_tft_card'),
+  fitTftCard: (height: number) => invoke<void>('fit_tft_card', { height }),
   openProfile: (puuid: string) => invoke<void>('open_profile', { puuid }),
   takeMainRoute: () => invoke<string | null>('take_main_route'),
   logError: (message: string) => invoke<void>('log_error', { message }),

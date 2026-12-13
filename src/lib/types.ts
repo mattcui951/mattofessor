@@ -28,6 +28,9 @@ export type Settings = {
   lockSpells: boolean;
   /** Team item values at the top of the game while Tab is held. */
   goldDiff: boolean;
+  /** Show the pinned TFT comp card when a TFT game starts. */
+  tftCardOnStart: boolean;
+  tftCardPos: [number, number] | null;
 };
 
 export type AutoAccept = 'off' | 'hextech' | 'all';

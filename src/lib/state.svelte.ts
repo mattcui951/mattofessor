@@ -296,7 +296,7 @@ export async function init() {
   await applyPrefs();
   app.ready = true;
   // The main window opened from the tray, or brought back to the front, looks for a new version.
-  if (!['#overlay', '#spells', '#cards'].includes(location.hash)) {
+  if (!['#overlay', '#spells', '#cards', '#tftcard'].includes(location.hash)) {
     setTimeout(checkUpdateIfStale, 3000);
     window.addEventListener('focus', () => checkUpdateIfStale());
     document.addEventListener('visibilitychange', () => {

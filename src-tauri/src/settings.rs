@@ -52,6 +52,11 @@ pub struct Settings {
     pub lock_spells: bool,
     /// While Tab is held in a game, show each team's item value and the gap at the top.
     pub gold_diff: bool,
+    /// Show the pinned TFT comp card when a TFT game starts (it can still be toggled with the
+    /// panel hotkey). Only a comp pinned before the game ever shows.
+    pub tft_card_on_start: bool,
+    /// Last TFT comp card position (physical pixels), if the user moved it.
+    pub tft_card_pos: Option<(i32, i32)>,
 }
 
 impl Default for Settings {
@@ -81,6 +86,8 @@ impl Default for Settings {
             overlay_opacity: 0.0,
             lock_spells: false,
             gold_diff: true,
+            tft_card_on_start: true,
+            tft_card_pos: None,
         }
     }
 }
@@ -133,6 +140,7 @@ mod tests {
         assert_eq!(s.overlay_size, "regular");
         assert_eq!(s.auto_accept, "off", "never accepts a game unless asked");
         assert!(s.gold_diff && !s.lock_spells);
+        assert!(s.tft_card_on_start && s.tft_card_pos.is_none());
         assert_eq!(s.overlay_opacity, 0.0, "the theme's opacity");
     }
 }

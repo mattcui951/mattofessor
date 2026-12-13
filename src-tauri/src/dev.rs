@@ -114,6 +114,12 @@ async fn route(core: &Core, path: &str, p: &HashMap<String, String>) -> Result<V
             core.toggle_overlay();
             Ok(Value::Null)
         }
+        "/toggle_tft_card" => {
+            core.toggle_tft_card();
+            Ok(Value::Null)
+        }
+        "/tft_pin_get" => Ok(json!(crate::tftcard::pin_get(store::get()))),
+        "/tft_card_get" => Ok(json!(core.tft_card())),
         "/toggle_spells" => {
             core.toggle_spells();
             Ok(Value::Null)

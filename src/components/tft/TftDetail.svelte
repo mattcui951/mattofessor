@@ -16,7 +16,11 @@
   import { num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
   import type { TftBracket, TftComp, TftTierData } from '../../lib/tft';
-  import { sectionOn } from '../../lib/tft.svelte';
+  import { costOf, loadSet, nameOf, REGION, sectionOn, setState, tft } from '../../lib/tft.svelte';
+  import { i18n } from '../../lib/i18n.svelte';
+  import { pinFromComp } from '../../lib/tft-pin';
+  import { loadPin, pinned, setPin } from '../../lib/tft-pin.svelte';
+  import { errorText, toast } from '../../lib/state.svelte';
   import { content } from '../../lib/content.svelte';
   import { go } from '../../lib/state.svelte';
   import { boardFromComp, encodeBoard } from '../../lib/tft-tools';
@@ -35,6 +39,31 @@
     ...(hasGuide ? [] : [{ value: 'guide', label: t('tft.tabGuide'), flag: 'guides' }]),
     ].filter((x) => sectionOn(x.flag)),
   );
+  loadPin();
+  const isPinned = $derived(pinned.pin?.compId === comp.id);
+  let pinning = $state(false);
+  /** Freezes this comp as it shows now (a static reference for the next games); one comp at a time. */
+  async function pin() {
+    pinning = true;
+    try {
+      await loadSet(patch);
+      const ddVersion = tft.index?.patches.find((x) => x.patch === patch)?.ddVersion ?? data.ddVersion;
+      const snap = pinFromComp({ comp, patch, region: REGION, tier, ddVersion, lang: i18n.lang, nameOf, costOf, text: (k) => t(k), guide: content.data.tftGuides?.[comp.id], set: setState(patch)?.data });
+      await setPin(snap);
+      toast(t('tft.pin.done', snap.name), 'good');
+    } catch (e) {
+      toast(errorText(e), 'error');
+    } finally {
+      pinning = false;
+    }
+  }
+  async function unpin() {
+    try {
+      await setPin(null);
+    } catch (e) {
+      toast(errorText(e), 'error');
+    }
+  }
   const openBuilder = () => go({ name: 'tftBuilder', code: encodeBoard(boardFromComp(comp, data.set)) });
   type Tab = NonNullable<typeof last>;
   const tab = $derived((tabs.some((x) => x.value === last) ? last : tabs[0]?.value) as Tab);
@@ -43,6 +72,12 @@
 <div class="detail">
   <div class="top">
     <Segmented label={t('tft.tabs')} value={tab} options={tabs.map(({ value, label }) => ({ value: value as Tab, label }))} onchange={(v) => (last = v)} />
+    {#if isPinned}
+      <span class="pinned"><Icon name="pin" size={14} />{t('tft.pin.pinned')}</span>
+      <button class="btn sm ghost" onclick={unpin}>{t('tft.pin.unpin')}</button>
+    {:else}
+      <button class="btn sm" disabled={pinning} onclick={pin} title={t('tft.pin.tip')}><Icon name="pin" size={14} />{t('tft.pin.pin')}</button>
+    {/if}
     {#if sectionOn('builder')}<button class="btn sm" onclick={openBuilder} title={t('tft.openBuilderTip')}><Icon name="hexes" size={14} />{t('tft.openBuilder')}</button>{/if}
     <span class="tft-note">{t('tft.detailN', num(comp.boards), t(`tft.tier.${tier}`))}</span>
   </div>
@@ -71,6 +106,13 @@
     gap: 12px;
     flex-wrap: wrap;
     margin-bottom: 8px;
+  }
+  .pinned {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--you);
+    font: 600 12.5px var(--font-ui);
   }
   .top :global(.seg) {
     flex: none;

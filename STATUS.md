@@ -136,8 +136,19 @@ Version: 1.0.39
 ## Next
 
 - TFT mode (planned 2026-12-12). Done: CN pipeline (1b), Comps screen (1c), stat pages (2), tools
-  (2b), trends (2c) and comp guides (3), all 2026-12-13. Next: the static pinned comp card in game
-  (5). Riot side (R0-R1c) live 2026-12-13.
+  (2b), trends (2c), comp guides (3) and the pinned comp card (5), all 2026-12-13. Riot side
+  (R0-R1c) live 2026-12-13.
+  Pinned comp card (5, built 2026-12-13, not released): "Pin for my games" in a comp's
+  detail freezes a snapshot (`tft-pin.ts`, ~3 KB; backend `tft_pin_get/set`, store key `tft_pin`, event
+  `tft-pin`); a TFT game copies it once when it starts (`Core.tft_card`, `tft_card_get`) and the
+  `tftcard` window (`TftCard.svelte`: Board, Items, Plan tabs) shows that copy, never the pin or the
+  game. Hotkeys are taken in a TFT game only when a card exists; the panel key toggles the card.
+  Setting `tft_card_on_start`, position `tft_card_pos`. Checked in the debug app with
+  `mock_client.py --tft --no-client`: card shown on the game window, hotkey toggles it, a comp pinned
+  mid-game left it unchanged, it hid and cleared at game end. Unverified: macOS, a real TFT game
+  (the card shows when the game window is first found, or after 15 s), Full screen (held back like
+  the panel). zh and zh-TW: its 27 strings (last block of each file) are still English; the
+  Chinese agent hit its usage limit, rerun it.
   Key: `RIOT_API_KEY` holds the user's 24-hour Development key (expires 2026-12-14 17:35 UTC);
   their old Personal key is League-only (every TFT call 403). Product "Mattofessor TFT stats" (app
   922755, TFT) registered 2026-12-13, Pending Review: when approved, its Personal key goes in the

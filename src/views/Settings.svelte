@@ -37,6 +37,7 @@
       { id: 'hotkeys', label: t('settings.hotkeys') },
       { id: 'panel', label: t('panel.title') },
       { id: 'behavior', label: t('settings.behavior') },
+      { id: 'tft', label: t('settings.tftTitle') },
       { id: 'admin', label: t('settings.adminTitle'), on: content.status.canEdit },
       { id: 'imports', label: t('settings.imports') },
       { id: 'capture', label: t('capture.title') },
@@ -247,6 +248,12 @@
           />
         </div>
         <p class="note">{t('settings.autoAcceptNote')}</p>
+      </section>
+
+      <section id="s-tft">
+        <h3>{t('settings.tftTitle')}</h3>
+        {@render toggleRow(t('settings.tftCardOnStart'), 'tftCardOnStart')}
+        <p class="note">{t('settings.tftCardNote', s.hotkeyOverlay)}</p>
       </section>
 
       {#if content.status.canEdit}

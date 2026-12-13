@@ -464,6 +464,11 @@ struct Watch {
     /// Whether this phase's game is Teamfight Tactics, from the client's session; none until the
     /// session has been read (League features wait for it in champ select and in game).
     tft: Option<bool>,
+    /// This TFT game's pinned comp card was fixed (`Core::tft_game_started`); once per game.
+    tft_card_started: bool,
+    /// When it started, and whether the card was shown by itself (or the setting says not to).
+    tft_card_at: Option<Instant>,
+    tft_card_shown: bool,
 }
 
 pub(crate) fn in_game_phase(p: &str) -> bool {
@@ -585,6 +590,9 @@ fn on_phase_change(core: &Core, w: &mut Watch, old: &str, new: &str) {
         crate::capture::game_over();
         core.hide_overlay();
         core.hide_spells();
+        core.tft_game_ended();
+        w.tft_card_started = false;
+        w.tft_card_shown = false;
         *core.ingame.lock() = None;
         // The panel was asked for but kept closed (Full screen): say why, now the game is over.
         if core.fullscreen_tried() {
@@ -788,6 +796,19 @@ async fn tick(core: &Arc<Core>, w: &mut Watch) {
     if phase != w.phase {
         let old = std::mem::replace(&mut w.phase, phase.clone());
         on_phase_change(core, w, &old, &phase);
+    }
+    // A TFT game that is running: fix its pinned card now (the mode may be learned a moment after
+    // the phase changed). A static reference only: nothing here reads the game itself.
+    if w.tft == Some(true) && in_game_phase(&phase) && !w.tft_card_started {
+        w.tft_card_started = true;
+        w.tft_card_at = Some(Instant::now());
+        w.tft_card_shown = !core.tft_game_started() || !core.tft_card_on_start();
+    }
+    // The card shows by itself once the game window is up (so it lands on the game), or after a
+    // while without one.
+    if w.tft_card_started && !w.tft_card_shown && in_game_phase(&phase) && (os::game_window().is_some() || w.tft_card_at.is_some_and(|t| t.elapsed() > Duration::from_secs(15))) {
+        w.tft_card_shown = true;
+        core.show_tft_card();
     }
     let me = core.me.read().as_ref().map(|m| m.puuid.clone()).unwrap_or_default();
 
