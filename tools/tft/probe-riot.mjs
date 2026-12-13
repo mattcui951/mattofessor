@@ -49,8 +49,32 @@ function compare(seen, known) {
   return { distinct: ids.length, inDataDragon: ids.length - missing.length, notInDataDragon: missing.slice(0, 20) };
 }
 
+/**
+ * What the key may call, to tell a wrong key (every call 403) from a key whose product does not
+ * cover TFT (League answers, TFT 403). Prints status codes and Riot's error text only, never the
+ * key: of the key itself only whether it looks like one.
+ */
+async function keyCheck() {
+  const calls = {
+    lolStatus: 'https://na1.api.riotgames.com/lol/status/v4/platform-data',
+    tftStatus: 'https://na1.api.riotgames.com/tft/status/v1/platform-data',
+    tftLadder: 'https://na1.api.riotgames.com/tft/league/v1/challenger',
+  };
+  const out = { keyShape: { riotPrefix: key.startsWith('RGAPI-'), trimmed: key === key.trim(), uuidLength: key.length === 42 } };
+  for (const [name, url] of Object.entries(calls)) {
+    try {
+      const res = await baseFetch(url, { headers: { 'X-Riot-Token': key }, signal: AbortSignal.timeout(30_000) });
+      const body = res.ok ? null : await res.json().catch(() => null);
+      out[name] = { status: res.status, ...(body?.status?.message && { message: body.status.message }) };
+    } catch (e) {
+      out[name] = { error: e?.name || 'Error' };
+    }
+  }
+  return out;
+}
+
 const dd = await dataDragon();
-const report = { dataDragon: dd.version, regions: {} };
+const report = { dataDragon: dd.version, keyCheck: await keyCheck(), regions: {} };
 let rejected = false;
 
 for (const region of regions) {
