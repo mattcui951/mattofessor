@@ -194,6 +194,26 @@ export type Content = {
   championTiersByBracket: Partial<Record<TierBracket, Partial<Record<ChampClass, Tiers>>>>;
   /** The admin's build templates ("坦克通用"), to start other champions' builds from. */
   templates?: BuildTemplate[];
+  /** Our own TFT comp guides, by the comp's id in the tier files. */
+  tftGuides?: Record<string, TftGuide>;
+};
+export type TftDifficulty = 'easy' | 'medium' | 'hard';
+export type TftPlanAction = 'level' | 'roll' | 'slowroll' | 'hold' | 'pivot';
+/** `stage` is "2-1"; `note` is per UI language code. */
+export type TftPlanStep = { stage: string; action: TftPlanAction; level?: number | null; note: Record<string, string> };
+/** `units` are Data Dragon unit ids; `items` maps a unit id to its item ids. */
+export type TftEarlyBoard = { stage: string; units: string[]; items: Record<string, string[]> };
+export type TftGuide = {
+  patch: string;
+  /** RFC 3339, set when saved. */
+  updated: string;
+  difficulty?: TftDifficulty | null;
+  plan: TftPlanStep[];
+  early: TftEarlyBoard[];
+  /** Language code to tips. */
+  tips: Record<string, string[]>;
+  /** Custom comp name per language. */
+  name: Record<string, string>;
 };
 export type BuildTemplate = { id: string; title: string; set: BuildSet };
 export type ContentEdit =
@@ -202,7 +222,9 @@ export type ContentEdit =
   | { kind: 'championTiers'; bracket: TierBracket; class: ChampClass; tiers: Tiers }
   | { kind: 'saveTemplate'; id: string; title: string; set: BuildSet }
   | { kind: 'deleteTemplate'; id: string }
-  | { kind: 'linkTemplate'; id: string; champions: number[] };
+  | { kind: 'linkTemplate'; id: string; champions: number[] }
+  | { kind: 'tftGuide'; compId: string; guide: TftGuide | null }
+  | { kind: 'renameTftGuide'; from: string; to: string };
 /** `canEdit`: this copy is the admin's (its GitHub CLI account can push to the repository). */
 export type ContentStatus = { publish: 'done' | 'waiting' | 'publishing' | 'failed'; error: string; canEdit: boolean };
 export type Spell = { key: string; name: string; cooldown: number };

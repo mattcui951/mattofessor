@@ -168,10 +168,140 @@ pub struct Content {
     /// The admin's build templates, in the order saved.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub templates: Vec<Template>,
+    /// Our own TFT comp guides, by the comp's id in the tier files.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub tft_guides: BTreeMap<String, TftGuide>,
     /// Fields a newer app version added: passed on as they are, so an older copy publishing an
     /// edit never drops them (1.0.12 dropped the per-bracket champion tiers that way).
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,
+}
+
+pub const GUIDE_LANGS: [&str; 8] = ["en", "es", "fr", "ja", "ko", "ru", "zh", "zh-TW"];
+pub const GUIDE_DIFFICULTIES: [&str; 3] = ["easy", "medium", "hard"];
+pub const GUIDE_ACTIONS: [&str; 5] = ["level", "roll", "slowroll", "hold", "pivot"];
+const MAX_TEXT: usize = 300;
+
+/// Our own guide for one TFT comp: when to level and roll, early boards, tips.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct TftGuide {
+    /// The patch it was written for (16.24).
+    pub patch: String,
+    /// RFC 3339, set when saved.
+    pub updated: String,
+    /// `easy`, `medium` or `hard`.
+    pub difficulty: Option<String>,
+    pub plan: Vec<PlanStep>,
+    pub early: Vec<EarlyBoard>,
+    /// Language code to tips.
+    pub tips: BTreeMap<String, Vec<String>>,
+    /// A custom comp name per language.
+    pub name: BTreeMap<String, String>,
+    #[serde(flatten)]
+    pub other: serde_json::Map<String, serde_json::Value>,
+}
+
+/// One step of the stage-round plan.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PlanStep {
+    /// "2-1".
+    pub stage: String,
+    /// One of `GUIDE_ACTIONS`.
+    pub action: String,
+    pub level: Option<u8>,
+    /// Language code to the step's note.
+    pub note: BTreeMap<String, String>,
+    #[serde(flatten)]
+    pub other: serde_json::Map<String, serde_json::Value>,
+}
+
+/// An example early board.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct EarlyBoard {
+    pub stage: String,
+    /// Data Dragon unit ids.
+    pub units: Vec<String>,
+    /// Unit id to its item ids.
+    pub items: BTreeMap<String, Vec<String>>,
+    #[serde(flatten)]
+    pub other: serde_json::Map<String, serde_json::Value>,
+}
+
+fn text(s: &str) -> String {
+    s.trim().chars().take(MAX_TEXT).collect()
+}
+
+fn valid_stage(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 3 && (b'1'..=b'9').contains(&b[0]) && b[1] == b'-' && (b'1'..=b'9').contains(&b[2])
+}
+
+/// Language code to non-empty trimmed text, known languages only.
+fn clean_texts(m: BTreeMap<String, String>) -> BTreeMap<String, String> {
+    m.into_iter().filter(|(k, _)| GUIDE_LANGS.contains(&k.as_str())).map(|(k, v)| (k, text(&v))).filter(|(_, v)| !v.is_empty()).collect()
+}
+
+impl TftGuide {
+    /// Drops what is invalid, trims, applies the limits and sorts. Does not set `updated`.
+    fn tidy(&mut self) {
+        self.patch = text(&self.patch);
+        self.difficulty = self.difficulty.take().map(|d| d.trim().to_lowercase()).filter(|d| GUIDE_DIFFICULTIES.contains(&d.as_str()));
+        let mut plan: Vec<PlanStep> = std::mem::take(&mut self.plan)
+            .into_iter()
+            .filter_map(|mut s| {
+                s.stage = s.stage.trim().to_string();
+                s.action = s.action.trim().to_lowercase();
+                if !valid_stage(&s.stage) || !GUIDE_ACTIONS.contains(&s.action.as_str()) {
+                    return None;
+                }
+                s.level = s.level.filter(|l| (1..=11).contains(l));
+                s.note = clean_texts(s.note);
+                Some(s)
+            })
+            .collect();
+        plan.sort_by(|a, b| a.stage.cmp(&b.stage));
+        plan.truncate(20);
+        self.plan = plan;
+        let mut early: Vec<EarlyBoard> = std::mem::take(&mut self.early)
+            .into_iter()
+            .filter_map(|mut b| {
+                b.stage = b.stage.trim().to_string();
+                if !valid_stage(&b.stage) {
+                    return None;
+                }
+                b.units = b.units.iter().map(|u| text(u)).filter(|u| !u.is_empty()).take(10).collect();
+                if b.units.is_empty() {
+                    return None;
+                }
+                let units = b.units.clone();
+                b.items = std::mem::take(&mut b.items)
+                    .into_iter()
+                    .filter(|(u, _)| units.contains(u))
+                    .map(|(u, items)| (u, items.iter().map(|i| text(i)).filter(|i| !i.is_empty()).take(3).collect::<Vec<_>>()))
+                    .filter(|(_, items)| !items.is_empty())
+                    .collect();
+                Some(b)
+            })
+            .collect();
+        early.sort_by(|a, b| a.stage.cmp(&b.stage));
+        early.truncate(8);
+        self.early = early;
+        self.tips = std::mem::take(&mut self.tips)
+            .into_iter()
+            .filter(|(k, _)| GUIDE_LANGS.contains(&k.as_str()))
+            .map(|(k, v)| (k, v.iter().map(|t| text(t)).filter(|t| !t.is_empty()).take(10).collect::<Vec<_>>()))
+            .filter(|(_, v)| !v.is_empty())
+            .collect();
+        self.name = clean_texts(std::mem::take(&mut self.name));
+    }
+
+    /// Nothing worth keeping: no plan, boards, tips, name or difficulty.
+    fn is_empty(&self) -> bool {
+        self.plan.is_empty() && self.early.is_empty() && self.tips.is_empty() && self.name.is_empty() && self.difficulty.is_none()
+    }
 }
 
 /// One admin edit.
@@ -190,6 +320,10 @@ pub enum Edit {
     /// Gives exactly these champions a set following the template: adds it where missing and
     /// removes it from the others (a build left with nothing goes).
     LinkTemplate { id: String, champions: Vec<i32> },
+    /// Saves our guide for a TFT comp; `guide: None` removes it.
+    TftGuide { comp_id: String, guide: Option<TftGuide> },
+    /// Moves a guide to another comp id (a comp's id changes between patches).
+    RenameTftGuide { from: String, to: String },
 }
 
 /// Keeps known tiers only, each id once (the first place wins), and drops empty tiers.
@@ -320,6 +454,39 @@ impl Content {
                     if b.sets.is_empty() {
                         self.builds.remove(&champion);
                     }
+                }
+            }
+            Edit::TftGuide { comp_id, guide } => {
+                let comp_id = comp_id.trim().to_string();
+                if comp_id.is_empty() || comp_id.chars().count() > 200 {
+                    bail!("a guide needs a comp id of 1 to 200 characters");
+                }
+                match guide {
+                    Some(mut g) => {
+                        g.tidy();
+                        if g.is_empty() {
+                            self.tft_guides.remove(&comp_id);
+                        } else {
+                            g.updated = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+                            self.tft_guides.insert(comp_id, g);
+                        }
+                    }
+                    None => {
+                        self.tft_guides.remove(&comp_id);
+                    }
+                }
+            }
+            Edit::RenameTftGuide { from, to } => {
+                let to = to.trim().to_string();
+                if to.is_empty() || to.chars().count() > 200 {
+                    bail!("a guide needs a comp id of 1 to 200 characters");
+                }
+                if from != to {
+                    if self.tft_guides.contains_key(&to) {
+                        bail!("{to} already has a guide");
+                    }
+                    let g = self.tft_guides.remove(&from).ok_or_else(|| anyhow!("no guide for {from}"))?;
+                    self.tft_guides.insert(to, g);
                 }
             }
             Edit::ChampionTiers { bracket, class, tiers } => {
@@ -843,5 +1010,98 @@ mod tests {
         let c: Content = serde_json::from_str(r#"{"championTiers": {"Mage": {"S": [1]}}, "championTiersByBracket": {"mid": {"Tank": {"A": [2]}}}}"#).unwrap();
         assert_eq!(c.champion_tiers["mid"]["Tank"]["A"], [2]);
         assert!(serde_json::to_string(&c).unwrap().contains(r#""championTiers":{"Mage":{"S":[1]}}"#));
+    }
+
+    fn guide() -> TftGuide {
+        let step = |stage: &str, action: &str, level: Option<u8>, en: &str| PlanStep {
+            stage: stage.into(),
+            action: action.into(),
+            level,
+            note: [("en".to_string(), en.to_string())].into(),
+            ..Default::default()
+        };
+        TftGuide {
+            patch: "16.24".into(),
+            difficulty: Some("medium".into()),
+            plan: vec![step("3-1", "roll", None, " roll down "), step("2-1", "level", Some(5), "level up"), step("4-1", "level", Some(12), "bad level"), step("0-1", "hold", None, "x"), step("2-5", "dance", None, "x")],
+            early: vec![EarlyBoard {
+                stage: "2-1".into(),
+                units: vec!["TFT19_Xayah".into(), " ".into(), "TFT19_Ahri".into()],
+                items: [("TFT19_Xayah".to_string(), vec!["a".into(), "b".into(), "c".into(), "d".into()]), ("Gone".to_string(), vec!["z".into()])].into(),
+                ..Default::default()
+            }],
+            tips: [("en".to_string(), vec![" tip ".into(), "".into()]), ("de".to_string(), vec!["nein".into()])].into(),
+            name: [("xx".to_string(), "bad".to_string())].into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn tft_guides_are_cleaned_and_saved() {
+        let mut c = Content::default();
+        c.apply(Edit::TftGuide { comp_id: "A~B".into(), guide: Some(guide()) }).unwrap();
+        let g = &c.tft_guides["A~B"];
+        assert!(!g.updated.is_empty());
+        assert_eq!(g.difficulty.as_deref(), Some("medium"));
+        let stages: Vec<_> = g.plan.iter().map(|s| (s.stage.as_str(), s.level)).collect();
+        assert_eq!(stages, [("2-1", Some(5)), ("3-1", None), ("4-1", None)], "bad stages and actions go, bad levels clear, sorted");
+        assert_eq!(g.plan[1].note["en"], "roll down");
+        assert_eq!(g.early[0].units, ["TFT19_Xayah", "TFT19_Ahri"]);
+        assert_eq!(g.early[0].items.len(), 1);
+        assert_eq!(g.early[0].items["TFT19_Xayah"], ["a", "b", "c"]);
+        assert_eq!(g.tips.keys().collect::<Vec<_>>(), ["en"]);
+        assert_eq!(g.tips["en"], ["tip"]);
+        assert!(g.name.is_empty());
+        let bad = TftGuide { difficulty: Some("brutal".into()), ..guide() };
+        c.apply(Edit::TftGuide { comp_id: "C".into(), guide: Some(bad) }).unwrap();
+        assert_eq!(c.tft_guides["C"].difficulty, None);
+    }
+
+    #[test]
+    fn tft_guide_limits_removal_and_rename() {
+        let mut c = Content::default();
+        let long = "x".repeat(500);
+        let mut g = TftGuide {
+            plan: (0..30).map(|i| PlanStep { stage: format!("{}-{}", 1 + i / 7, 1 + i % 7), action: "hold".into(), ..Default::default() }).collect(),
+            early: (0..12).map(|i| EarlyBoard { stage: format!("2-{}", 1 + i % 7), units: (0..15).map(|u| format!("u{u}")).collect(), ..Default::default() }).collect(),
+            tips: [("en".to_string(), (0..15).map(|i| format!("t{i}")).collect())].into(),
+            ..Default::default()
+        };
+        g.name.insert("zh-TW".into(), long);
+        c.apply(Edit::TftGuide { comp_id: "A".into(), guide: Some(g) }).unwrap();
+        let g = &c.tft_guides["A"];
+        assert_eq!((g.plan.len(), g.early.len(), g.early[0].units.len(), g.tips["en"].len()), (20, 8, 10, 10));
+        assert_eq!(g.name["zh-TW"].chars().count(), 300);
+        assert!(c.apply(Edit::TftGuide { comp_id: "x".repeat(201), guide: None }).is_err());
+
+        c.apply(Edit::TftGuide { comp_id: "B".into(), guide: Some(guide()) }).unwrap();
+        assert!(c.apply(Edit::RenameTftGuide { from: "A".into(), to: "B".into() }).is_err(), "target taken");
+        assert!(c.apply(Edit::RenameTftGuide { from: "Z".into(), to: "Y".into() }).is_err(), "nothing to move");
+        c.apply(Edit::RenameTftGuide { from: "A".into(), to: "A2".into() }).unwrap();
+        assert!(c.tft_guides.contains_key("A2") && !c.tft_guides.contains_key("A"));
+
+        c.apply(Edit::TftGuide { comp_id: "B".into(), guide: Some(TftGuide { patch: "16.24".into(), ..Default::default() }) }).unwrap();
+        assert!(!c.tft_guides.contains_key("B"), "a guide left empty is removed");
+        c.apply(Edit::TftGuide { comp_id: "A2".into(), guide: None }).unwrap();
+        assert!(c.tft_guides.is_empty());
+        let e: Edit = serde_json::from_str(r#"{"kind": "renameTftGuide", "from": "a", "to": "b"}"#).unwrap();
+        assert!(matches!(e, Edit::RenameTftGuide { .. }));
+        let e: Edit = serde_json::from_str(r#"{"kind": "tftGuide", "compId": "a", "guide": null}"#).unwrap();
+        assert!(matches!(e, Edit::TftGuide { guide: None, .. }));
+    }
+
+    #[test]
+    fn tft_guides_round_trip_and_older_files_stay_clean() {
+        let mut c = Content::default();
+        c.apply(Edit::TftGuide { comp_id: "A".into(), guide: Some(guide()) }).unwrap();
+        let text = serde_json::to_string(&c).unwrap();
+        assert!(text.contains(r#""tftGuides""#));
+        assert_eq!(serde_json::from_str::<Content>(&text).unwrap(), c);
+        let with_future = r#"{"tftGuides": {"A": {"patch": "1", "plan": [{"stage": "2-1", "action": "hold", "futureStep": 1}], "futureThing": [2]}}}"#;
+        let c: Content = serde_json::from_str(with_future).unwrap();
+        let out = serde_json::to_string(&c).unwrap();
+        assert!(out.contains(r#""futureThing":[2]"#) && out.contains(r#""futureStep":1"#));
+        let old: Content = serde_json::from_str(r#"{"builds": {"1": {"order": [3089]}}}"#).unwrap();
+        assert!(old.tft_guides.is_empty() && !serde_json::to_string(&old).unwrap().contains("tftGuides"));
     }
 }
