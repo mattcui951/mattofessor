@@ -84,6 +84,20 @@ export function variantParams(group, variant, { tier = TIERS.all, window = WINDO
 /** Augments, items by unit, key units, final levels, more variants. */
 export const compDetail = (params) => stat('tft_lineup_all_detail', params);
 
+/**
+ * Where the comp's units stand: for each unit, the hexes players put it on (`position`, with use
+ * and win rates), plus whole-board placements. Same params as the detail. Empty arrays for some comps.
+ */
+export const compPositions = (params) => stat('tft_lineup_position', params);
+
+/**
+ * Per-unit numbers of the comp (star shares, items held, avg rank and its change since the last
+ * period, top 1 / top 4, use rate): up to 20 units in `key_champion_data`. Takes the comp's main
+ * traits and carry only: no board or minor traits.
+ */
+export const compUnits = ({ main_traits_id, mc_champion_id, queue_id, tier_part, time_type }) =>
+  stat('tft_lineup_key_chess', { main_traits_id, mc_champion_id, queue_id, tier_part, time_type });
+
 /** The comp's final boards by the level the player ended on (not round-by-round play). */
 export const compByLevel = (params) => stat('tft_lineup_change_list', params);
 

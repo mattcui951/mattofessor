@@ -53,9 +53,25 @@ const top = [...all.main_traits_data].sort((a, b) => byGames(b) - byGames(a))[0]
 const params = cn.variantParams(top, top.info.list[0]);
 const detail = await cn.compDetail(params);
 const levels = await cn.compByLevel(params);
+const units = await cn.compUnits(params);
+const pos = await cn.compPositions(params);
 say(`detail of ${params.main_traits_id} (carry ${maps.units.get(top.info.main_c_chess_id)}): ${detail.lineup_data.use_num} games, ${detail.augment_data.length} augments, ${detail.key_champion_units_data.length} units with items, levels ${detail.level_data.map((l) => l.degree).join('/')}, stages ${JSON.stringify(detail.lineup_data.stages)}`);
 say(`by level: ${levels.level_change_lineup_data.map((l) => `L${l.level} avg ${l.avg_rank}`).join(', ')}`);
 if (!+detail.lineup_data.use_num) problems.push('comp detail came back empty');
+say(`comp units: ${units.key_champion_data.length} units (first: ${JSON.stringify(units.key_champion_data[0]?.info)})`);
+if (!units.key_champion_data.length) problems.push('comp units (tft_lineup_key_chess) came back empty');
+say(`positions of that comp: ${pos.content_pos_data.length} units, ${pos.final_pos_data.length} in the final board, ${pos.excessive_content_data.length} transition boards`);
+
+// Positions are empty for some comps; the all tier must have them for most, or the data set broke.
+let withPositions = 0;
+let positionCalls = 0;
+for (const g of all.main_traits_data) {
+  const p = await cn.compPositions(cn.variantParams(g, g.info.list[0]));
+  positionCalls++;
+  if (p.content_pos_data?.length) withPositions++;
+}
+say(`comps with positions: ${withPositions} of ${positionCalls}`);
+if (!withPositions) problems.push('no comp of the all tier has positions (tft_lineup_position)');
 const badAug = detail.augment_data.map((a) => a.rune_id).filter((a) => !dragon.augments.has(a));
 if (badAug.length) problems.push(`augments not in Data Dragon: ${badAug.join(' ')}`);
 

@@ -74,12 +74,22 @@ export async function collectCn(client = cn, { log = () => {} } = {}) {
       try {
         const detail = await client.compDetail(params);
         const byLevel = name === 'all' ? await client.compByLevel(params) : null;
-        details[i] = { params, detail, byLevel };
+        // Positions and per-unit stats are extras: a failure leaves that part out, not the comp.
+        const extra = async (call) => {
+          try {
+            return { data: await call(params) };
+          } catch (e) {
+            return { params, error: String(e?.message || e) };
+          }
+        };
+        const [positions, units] = await Promise.all([extra(client.compPositions), extra(client.compUnits)]);
+        details[i] = { params, detail, byLevel, positions, units };
       } catch (e) {
         details[i] = { params, error: String(e?.message || e) };
       }
     });
-    log(`${name}: ${groups.length} comps, ${details.filter((d) => d?.error).length} details failed`);
+    const extrasFailed = details.filter((d) => d?.positions?.error || d?.units?.error).length;
+    log(`${name}: ${groups.length} comps, ${details.filter((d) => d?.error).length} details failed, ${extrasFailed} with positions or unit stats failed`);
     tiers[name] = { list, details };
   }
   return { fetchedAt, static: st, tiers };
@@ -140,6 +150,65 @@ export function components(carryItems, otherItems, recipes) {
   const list = [...counts.values()].sort((a, b) => b.core - a.core || b.count - a.count || a.id.localeCompare(b.id));
   return { list, notCrafted: [...new Set(notCrafted)] };
 }
+
+/**
+ * Hex positions (`tft_lineup_position`), checked 2026-12-12 on 413 comps of all five rank filters.
+ *
+ * Rows: Tencent's `y` runs 1-4 and `x` 1-7. Across all comps (2087 units with positions) the mean
+ * y of ranged units (attack range 4+) is 1.05 and of range-1 units 3.39; by role, mages and
+ * marksmen sit at 1.0-1.1 and magic / physical tanks at 3.6-3.7; the most common single hex is
+ * y=4 for melee and y=1 for ranged. So y=1 is the back row and y=4 the front row (nearest the
+ * enemy): row = 5 - y, with row 1 the front.
+ * Columns: the data is left-right symmetric (corner hexes x=1 and x=7 are both popular: 247 and 211
+ * units at y=1), so nothing in it says which side is which. Taken as the screen convention, x
+ * growing to the right: col = x. A board drawn mirrored is the same board.
+ *
+ * Share: the `use_rate`s of one unit's hexes add up to about 0.9 (at most 1.17), whatever the
+ * unit's own use rate (checked in bins of it), so a hex's rate is the share of the boards that
+ * contain the unit, not of all the comp's boards. Boards on a hex = share * unit's use rate *
+ * the comp's boards, the number the option floor is applied to.
+ *
+ * `win_rate`: weighted by hex use over 2084 units the mean is 0.46, against the same units' top 1
+ * rate of 0.26 and top 4 rate of 0.76 (the carry rows alone: 0.46 against 0.24 and 0.73). It
+ * correlates with top 1 (r = 0.67) more than with top 4 (r = 0.35) but equals neither, so it is
+ * published as "unknown" (probably a top-2 or top-3 style cut): a number to compare hexes of one
+ * unit with, not a top 1 or top 4 rate.
+ *
+ * Also in the answer, not published: `final_pos_data` is one recommended end board (each unit's
+ * best hex, no share or rate), `excessive_content_data` the most common transition board for each
+ * player level 3-9 (its units, what was added or dropped since the level before, use / win rate
+ * of that board, positions) and `..._top5` the five most common per level. Neither is "the most
+ * common final boards", so `positions.boards` is left out.
+ */
+export const POSITION_RATE_KIND = 'unknown';
+const MAX_HEXES = 5;
+
+/**
+ * Units a comp barely plays (under 5% of its boards) are noise in its unit table, and the 20 rows
+ * Tencent sends per comp more than doubled the tier files.
+ */
+export const KEY_UNIT_MIN_SHARE = 0.05;
+
+/**
+ * Transition boards (`excessive_content_data_top5` of `tft_lineup_position`): per player level 3-9
+ * (level 10 appears rarely), the five most common boards of the comp at that level, of which the
+ * top 3 are published. Checked 2026-12-12 on 219 comps:
+ * - `use_rate` is the share of the comp's boards that look like this board at that level (a
+ *   level's five add up to 0.2 at level 3-6 and 0.8 at level 9, so it is not a share of the level's
+ *   boards). Boards estimated = share * the comp's boards, the number the option floor is applied
+ *   to; it is an estimate because the comp's boards are counted over all levels.
+ * - `win_rate` is not the hex one: it rises with level (mean 0.51 at level 3, 0.67 at 8, 0.74 at 9)
+ *   where the hex one averages 0.46, and correlates with the comp's top 1 and top 4 rates only
+ *   weakly (r = -0.2 to 0.6 by level). At level 9 its mean is near the comp's top 4 (0.74 against
+ *   0.76), but not elsewhere, so it is published as "unknown" in `transitionsRateKind`.
+ * - Tencent's own `diff` (in `excessive_content_data`, rank 1 only) is the board against the rank 1
+ *   board of the level before (matches on 1436 of 1436 boards); the same is computed here for every
+ *   board: `added` and `dropped` against the previous level's top board, and all of the units added
+ *   for the first level.
+ */
+export const TRANSITION_RATE_KIND = 'unknown';
+const TRANSITION_BOARDS = 3;
+const BOARD_ROWS = 4;
 
 const ITEM_KINDS = { 1: 'emblem', 2: 'radiant', 4: 'artifact', 5: 'item' };
 
@@ -226,14 +295,74 @@ function comp(group, entry, tierBoards, L, floors, tier) {
         .filter((h) => h.boards >= floors.option),
     }), unknown).filter((e) => e.holders.length));
 
-  const keyUnits = known(d.key_champion_data, (k) => ({
-    unit: must(L.unit(k.chess_id), `unit ${k.chess_id}`),
-    share: round(num(k.info.use_rate), 4),
-    stars: ['1', '2', '3'].map((s) => round(num(k.info[`${s}_star_percent`]), 4)),
-    items: round(num(k.info.equip_num), 2),
-    avgPlace: round(num(k.info.avg_rank), 2),
-    top4: round(num(k.info.top_4_rate), 4),
-  }), unknown);
+  // Per-unit numbers: `tft_lineup_key_chess` (all units, with top 1 and the change since last
+  // period) when it answered, else the detail's own `key_champion_data` (fewer units, no top 1).
+  const periodOk = (x) => x && (!x.period || !d.period || x.period === d.period);
+  const keyRows = periodOk(entry.units?.data) ? entry.units.data.key_champion_data || [] : [];
+  const unitShare = new Map(keyRows.map((k) => [k.chess_id, num(k.info?.use_rate)]));
+  const keyUnits = keyRows.length
+    ? known(keyRows, (k) => ({
+        unit: must(L.unit(k.chess_id), `unit ${k.chess_id}`),
+        use: num(k.info.use_rate),
+        share: round(num(k.info.use_rate), 3),
+        stars: [round(num(k.info['3_star_percent']), 3)],
+        items: round(num(k.info.equip_num), 2),
+        avgPlace: round(num(k.info.avg_rank), 2),
+        top1: round(num(k.info.top_1_rate), 3),
+        top4: round(num(k.info.top_4_rate), 3),
+        change: round(num(k.info.avg_rank_cycle), 2),
+      }), unknown)
+      .filter((k) => k.use >= KEY_UNIT_MIN_SHARE && k.use * boards >= floors.option)
+      .map(({ use, ...k }) => k)
+    : known(d.key_champion_data, (k) => ({
+        unit: must(L.unit(k.chess_id), `unit ${k.chess_id}`),
+        share: round(num(k.info.use_rate), 4),
+        stars: ['1', '2', '3'].map((s) => round(num(k.info[`${s}_star_percent`]), 4)),
+        items: round(num(k.info.equip_num), 2),
+        avgPlace: round(num(k.info.avg_rank), 2),
+        top4: round(num(k.info.top_4_rate), 4),
+      }), unknown);
+
+  // Where each unit stands (see POSITION_RATE_KIND). Left out when Tencent has none for the comp.
+  const posRows = periodOk(entry.positions?.data) ? entry.positions.data.content_pos_data || [] : [];
+  const posUnits = known(posRows, (u) => {
+    const unit = must(L.unit(u.chess_id), `unit ${u.chess_id}`);
+    const unitBoards = boards * (unitShare.get(u.chess_id) ?? 1);
+    const hexes = (u.position_data || [])
+      .map((p) => ({ row: BOARD_ROWS + 1 - +p.position.y, col: +p.position.x, use: num(p.use_rate), rate: round(num(p.win_rate), 3) }))
+      .filter((h) => h.row >= 1 && h.row <= BOARD_ROWS && h.col >= 1 && h.col <= 7 && h.use != null && h.use * unitBoards >= floors.option)
+      .sort((a, b) => b.use - a.use)
+      .slice(0, MAX_HEXES)
+      .map(({ row, col, use, rate }) => ({ row, col, share: round(use, 3), rate }));
+    return { unit, hexes };
+  }, unknown).filter((u) => u.hexes.length);
+  // Transition boards by player level (see TRANSITION_RATE_KIND).
+  const unitList = (ids) => known(ids, (u) => must(L.unit(u), `unit ${u}`), unknown);
+  const transRows = (periodOk(entry.positions?.data) ? entry.positions.data.excessive_content_data_top5 || [] : [])
+    .map((g) => ({ level: +g.degree, items: g.items || [] }))
+    .filter((g) => g.level > 0 && g.items.length)
+    .sort((a, b) => a.level - b.level);
+  let before = [];
+  const transitions = [];
+  for (const g of transRows) {
+    const top = [...g.items].sort((a, b) => num(a.rank) - num(b.rank))[0];
+    const rows = g.items
+      .map((b) => ({ b, use: num(b.use_rate) }))
+      .filter((r) => r.use != null && r.use * boards >= floors.option)
+      .sort((a, b) => b.use - a.use)
+      .slice(0, TRANSITION_BOARDS)
+      .map(({ b, use }) => ({
+        units: unitList(b.lineup),
+        added: unitList(b.lineup.filter((u) => !before.includes(u))),
+        dropped: unitList(before.filter((u) => !b.lineup.includes(u))),
+        share: round(use, 3),
+        rate: round(num(b.win_rate), 3),
+        n: Math.round(use * boards),
+      }));
+    if (rows.length) transitions.push({ level: g.level, boards: rows });
+    before = top.lineup;
+  }
+  const positions = posUnits.length ? { rateKind: POSITION_RATE_KIND, units: posUnits } : null;
 
   const byLevel = (entry.byLevel?.level_change_lineup_data || [])
     .map((l) => ({
@@ -266,6 +395,8 @@ function comp(group, entry, tierBoards, L, floors, tier) {
     top4: round(num(carryRow?.info.top_4_rate), 4),
     levels: levelRows.map((l) => ({ ...l, share: boards ? round(l.boards / boards, 4) : null })),
     keyUnits,
+    ...(positions && { positions }),
+    ...(transitions.length && { transitions, transitionsRateKind: TRANSITION_RATE_KIND }),
     builds,
     hiddenBuilds: allBuilds.length - builds.length,
     augments,

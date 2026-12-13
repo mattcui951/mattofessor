@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildCn, collectCn, writeBranch, BuildError, FLOORS, components, ci95 } from './build.mjs';
+import { buildCn, collectCn, writeBranch, BuildError, FLOORS, KEY_UNIT_MIN_SHARE, components, ci95 } from './build.mjs';
 import { recipes } from './cn.mjs';
 
 const fixture = () => JSON.parse(fs.readFileSync(new URL('./fixtures/cn/raw.json', import.meta.url), 'utf8'));
@@ -132,7 +132,7 @@ test('missing data: an empty comp list for all ranks stops the run', () => {
   assert.throws(() => buildCn(raw, dd), (e) => e instanceof BuildError && /no comps/.test(e.message));
 });
 
-function client(raw, { failDetail = () => false, failComps = false } = {}) {
+function client(raw, { failDetail = () => false, failComps = false, failPositions = false, failUnits = false } = {}) {
   const tierOf = (part) => ({ 255: 'all', 0: 'master' })[part];
   const byKey = new Map();
   for (const [name, t] of Object.entries(raw.tiers)) t.details.forEach((d) => byKey.set(`${name}|${JSON.stringify(d.params)}`, d));
@@ -145,6 +145,14 @@ function client(raw, { failDetail = () => false, failComps = false } = {}) {
     compDetail: async (params) => {
       if (failDetail(params)) throw new Error('HTTP 502');
       return byKey.get(`${tierOf(params.tier_part)}|${JSON.stringify(params)}`).detail;
+    },
+    compPositions: async (params) => {
+      if (failPositions) throw new Error('HTTP 503');
+      return byKey.get(`${tierOf(params.tier_part)}|${JSON.stringify(params)}`).positions.data;
+    },
+    compUnits: async (params) => {
+      if (failUnits) throw new Error('HTTP 504');
+      return byKey.get(`${tierOf(params.tier_part)}|${JSON.stringify(params)}`).units.data;
     },
     compByLevel: async (params) => byKey.get(`all|${JSON.stringify(params)}`)?.byLevel || { level_change_lineup_data: [] },
   };
@@ -201,4 +209,181 @@ test('branch: keeps two patches, writes one file per tier, and says when nothing
   assert.equal(writeBranch(path.join(tmp, 'out2'), out1, again, later, Date.parse(again.fetchedAt)).changed, false);
   assert.equal(writeBranch(path.join(tmp, 'out3'), out1, again, later, Date.parse(header.fetchedAt) + 30 * 3600e3).changed, true);
   fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+// Positions and per-unit stats (milestone 1c).
+const withPositions = (raw) => raw.tiers.all.details.findIndex((d) => d.positions?.data?.content_pos_data?.length);
+
+test('positions: mapped to row (1 = front) and col, floored, at most 5 per unit, sorted by share', () => {
+  const raw = fixture();
+  const i = withPositions(raw);
+  assert.ok(i >= 0, 'fixture has a comp with positions');
+  const { files } = buildCn(raw, dd);
+  const withPos = files.all.comps.filter((c) => c.positions);
+  assert.ok(withPos.length >= 1);
+  for (const c of withPos) {
+    assert.equal(c.positions.rateKind, 'unknown');
+    assert.ok(c.positions.units.length > 0);
+    for (const u of c.positions.units) {
+      assert.ok(u.hexes.length >= 1 && u.hexes.length <= 5);
+      const shares = u.hexes.map((h) => h.share);
+      assert.deepEqual(shares, [...shares].sort((a, b) => b - a));
+      for (const h of u.hexes) {
+        assert.ok(h.row >= 1 && h.row <= 4 && h.col >= 1 && h.col <= 7);
+        assert.ok(h.share * c.boards >= FLOORS.option - 1, 'hex under the floor');
+      }
+    }
+  }
+  // Tencent y=1 is the back row, y=4 the front: row = 5 - y, col = x.
+  const d = raw.tiers.all.details[i];
+  const g = raw.tiers.all.list.main_traits_data[i];
+  const carryId = g.info.main_c_chess_id;
+  const carryName = raw.static.chess.data.find((u) => u.chessId === carryId).hero_EN_name;
+  const c = files.all.comps.find((x) => x.carry === carryName && x.positions);
+  const src = d.positions.data.content_pos_data.find((u) => u.chess_id === carryId).position_data[0];
+  const out = c.positions.units.find((u) => u.unit === carryName).hexes;
+  assert.ok(out.some((h) => h.row === 5 - +src.position.y && h.col === +src.position.x));
+});
+
+test('positions: a comp without positions is still published, without the field', () => {
+  const raw = fixture();
+  const none = raw.tiers.all.details.findIndex((d) => !d.positions?.data?.content_pos_data?.length);
+  assert.ok(none >= 0, 'fixture has a comp without positions');
+  const { files } = buildCn(raw, dd);
+  assert.equal(files.all.comps.length, raw.tiers.all.list.main_traits_data.length);
+  assert.ok(files.all.comps.some((c) => !('positions' in c)));
+  assert.ok(files.all.comps.some((c) => c.positions));
+});
+
+test('positions: hexes under the option floor are left out, and a unit or comp left empty is dropped', () => {
+  const { files } = buildCn(fixture(), dd, { floors: { ...FLOORS, option: 1_000_000 } });
+  assert.ok(allComps(files).every((c) => !('positions' in c)));
+});
+
+test('positions: an unknown unit id in a position row drops that unit and is counted', () => {
+  const raw = fixture();
+  const i = withPositions(raw);
+  raw.tiers.all.details[i].positions.data.content_pos_data[0].chess_id = '999998';
+  const { files, report } = buildCn(raw, dd);
+  assert.ok(report.tiers.all.unknownRows.includes('unit 999998'));
+  assert.equal(files.all.comps.length, raw.tiers.all.list.main_traits_data.length);
+  for (const c of allComps(files)) for (const u of c.positions?.units || []) assert.ok(dd.champs.includes(u.unit));
+});
+
+test('key units: tft_lineup_key_chess replaces the detail\'s key units and adds top 1 and change', () => {
+  const raw = fixture();
+  const { files } = buildCn(raw, dd);
+  const d = raw.tiers.all.details[1];
+  const src = d.units.data.key_champion_data;
+  const carryName = raw.static.chess.data.find((u) => u.chessId === raw.tiers.all.list.main_traits_data[1].info.main_c_chess_id).hero_EN_name;
+  const c = files.all.comps.find((x) => x.carry === carryName);
+  assert.ok(c.keyUnits.length > d.detail.key_champion_data.length, 'more units than the detail lists');
+  assert.ok(c.keyUnits.length <= src.length);
+  for (const k of c.keyUnits) {
+    assert.deepEqual(Object.keys(k), ['unit', 'share', 'stars', 'items', 'avgPlace', 'top1', 'top4', 'change']);
+    assert.equal(k.stars.length, 1);
+    assert.ok(k.share * c.boards >= FLOORS.option);
+  }
+  const first = src[0];
+  assert.equal(c.keyUnits[0].change, Math.round(+first.info.avg_rank_cycle * 100) / 100);
+  assert.equal(c.keyUnits[0].top1, Math.round(+first.info.top_1_rate * 1000) / 1000);
+});
+
+test('key units: an unknown unit id is dropped and counted; without key_chess data the detail\'s key units stay', () => {
+  const raw = fixture();
+  raw.tiers.all.details[1].units.data.key_champion_data[3].chess_id = '999997';
+  const { files, report } = buildCn(raw, dd);
+  assert.ok(report.tiers.all.unknownRows.includes('unit 999997'));
+  assert.ok(allComps(files).every((c) => c.keyUnits.every((k) => dd.champs.includes(k.unit))));
+
+  const old = fixture();
+  old.tiers.all.details[1].units = { params: {}, error: 'HTTP 504' };
+  const { files: f2 } = buildCn(old, dd);
+  const c = f2.all.comps.find((x) => x.keyUnits.length && x.keyUnits[0].stars.length === 3);
+  assert.ok(c, 'a comp kept the detail key units');
+  assert.ok(!('top1' in c.keyUnits[0]));
+});
+
+test('API failures: a failed positions or key units call is recorded and that part left out, the comp stays', async () => {
+  const raw = fixture();
+  const n = raw.tiers.all.list.main_traits_data.length;
+  const noPos = await collectCn(client(raw, { failPositions: true }));
+  assert.match(noPos.tiers.all.details[1].positions.error, /503/);
+  const a = buildCn(noPos, dd);
+  assert.equal(a.files.all.comps.length, n);
+  assert.ok(allComps(a.files).every((c) => !('positions' in c)));
+  assert.ok(allComps(a.files).every((c) => c.keyUnits.length > 0 && c.keyUnits.length <= 20));
+
+  const noUnits = await collectCn(client(raw, { failUnits: true }));
+  assert.match(noUnits.tiers.all.details[1].units.error, /504/);
+  const b = buildCn(noUnits, dd);
+  assert.equal(b.files.all.comps.length, n);
+  assert.ok(b.files.all.comps.some((c) => c.positions));
+  assert.ok(allComps(b.files).every((c) => c.keyUnits.every((k) => !('top1' in k))));
+});
+
+// Transition boards by level, and the key unit share floor.
+const nameOf = (raw, id) => raw.static.chess.data.find((u) => u.chessId === id).hero_EN_name;
+const compFor = (raw, files, i) => files.all.comps.find((c) => c.carry === nameOf(raw, raw.tiers.all.list.main_traits_data[i].info.main_c_chess_id) && c.boards === raw.tiers.all.details[i].detail.level_data.reduce((n, l) => n + +l.info.use_num, 0));
+
+test('transitions: top 3 boards per level 3-10, units mapped, added and dropped against the level before, floored', () => {
+  const raw = fixture();
+  const i = withPositions(raw);
+  const { files } = buildCn(raw, dd);
+  const c = compFor(raw, files, i);
+  assert.ok(c.transitions.length > 0);
+  assert.equal(c.transitionsRateKind, 'unknown');
+  const levels = c.transitions.map((t) => t.level);
+  assert.deepEqual(levels, [...levels].sort((a, b) => a - b));
+  const src = raw.tiers.all.details[i].positions.data.excessive_content_data_top5;
+  for (const t of c.transitions) {
+    assert.ok(t.level >= 3 && t.level <= 10);
+    assert.ok(t.boards.length >= 1 && t.boards.length <= 3);
+    const shares = t.boards.map((b) => b.share);
+    assert.deepEqual(shares, [...shares].sort((a, b) => b - a));
+    for (const b of t.boards) {
+      assert.ok(b.n >= FLOORS.option, 'board under the floor');
+      assert.ok(Math.abs(b.n - b.share * c.boards) <= 0.0005 * c.boards + 1, 'n is share * comp boards');
+      for (const u of [...b.units, ...b.added, ...b.dropped]) assert.ok(dd.champs.includes(u), u);
+      for (const u of b.added) assert.ok(b.units.includes(u));
+      for (const u of b.dropped) assert.ok(!b.units.includes(u));
+    }
+  }
+  // Level 3 has nothing before it: everything is added. Later levels differ from the level before's top board.
+  const first = c.transitions[0];
+  assert.equal(first.boards[0].added.length, first.boards[0].units.length);
+  assert.deepEqual(first.boards[0].dropped, []);
+  const lvls = src.map((g) => +g.degree).sort((a, b) => a - b);
+  assert.ok(c.transitions.every((t) => lvls.includes(t.level)));
+});
+
+test('transitions: boards under the option floor are left out, and a comp without any has no field', () => {
+  const { files } = buildCn(fixture(), dd, { floors: { ...FLOORS, option: 1_000_000 } });
+  assert.ok(allComps(files).every((c) => !('transitions' in c) && !('transitionsRateKind' in c)));
+  const raw = fixture();
+  const none = raw.tiers.all.details.findIndex((d) => !d.positions?.data?.content_pos_data?.length);
+  const { files: f2 } = buildCn(raw, dd);
+  assert.ok(f2.all.comps.some((c) => !('transitions' in c)));
+  assert.ok(none >= 0);
+});
+
+test('transitions: an unknown unit id in a board is dropped from it and counted', () => {
+  const raw = fixture();
+  const i = withPositions(raw);
+  const g = raw.tiers.all.details[i].positions.data.excessive_content_data_top5.find((x) => +x.degree === 9) || raw.tiers.all.details[i].positions.data.excessive_content_data_top5.at(-1);
+  g.items[0].lineup[0] = '999996';
+  const { files, report } = buildCn(raw, dd);
+  assert.ok(report.tiers.all.unknownRows.includes('unit 999996'));
+  assert.ok(allComps(files).every((c) => (c.transitions || []).every((t) => t.boards.every((b) => b.units.every((u) => dd.champs.includes(u))))));
+});
+
+test('key units: units under 5% of the comp boards are left out', () => {
+  const raw = fixture();
+  const { files } = buildCn(raw, dd);
+  const withKey = allComps(files).filter((c) => c.keyUnits.length && 'top1' in c.keyUnits[0]);
+  assert.ok(withKey.length);
+  for (const c of withKey) for (const k of c.keyUnits) assert.ok(k.share >= KEY_UNIT_MIN_SHARE - 0.0005, k.unit);
+  const total = raw.tiers.all.details.reduce((n, d) => n + d.units.data.key_champion_data.length, 0);
+  const kept = files.all.comps.reduce((n, c) => n + c.keyUnits.length, 0);
+  assert.ok(kept < total, 'some units were under the floor');
 });

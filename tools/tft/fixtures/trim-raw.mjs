@@ -19,12 +19,15 @@ const VARIANTS = 4;
 const tiers = {};
 for (const name of ['all', 'master']) {
   const { list, details } = raw.tiers[name];
-  // The most played comps, so their builds clear the floors.
-  const order = list.main_traits_data
-    .map((g, i) => ({ i, n: (details[i]?.detail?.level_data || []).reduce((s, l) => s + +l.info.use_num, 0) }))
-    .sort((a, b) => b.n - a.n)
-    .slice(0, COMPS)
-    .map((x) => x.i);
+  // The most played comps, so their builds clear the floors. Some of them have no positions
+  // (Tencent sends empty arrays): keep the most played one of those too, for the tests.
+  const ranked = list.main_traits_data
+    .map((g, i) => ({ i, n: (details[i]?.detail?.level_data || []).reduce((s, l) => s + +l.info.use_num, 0), pos: !!details[i]?.positions?.data?.content_pos_data?.length }))
+    .sort((a, b) => b.n - a.n);
+  const top = ranked.slice(0, COMPS);
+  const noPos = ranked.find((x) => !x.pos);
+  if (noPos && !top.some((x) => !x.pos)) top[COMPS - 1] = noPos;
+  const order = top.map((x) => x.i);
   tiers[name] = {
     list: {
       ...list,
@@ -36,6 +39,15 @@ for (const name of ['all', 'master']) {
     },
     details: order.map((i) => {
       const d = details[i];
+      // Most of a positions answer is the transition boards' own positions and items, which
+      // nothing reads: keep the boards (top 5 per level) without them.
+      if (d?.positions?.data) {
+        const top5 = (d.positions.data.excessive_content_data_top5 || []).map((g) => ({
+          ...g,
+          items: g.items.map(({ degree, rank, lineup, win_rate, use_rate }) => ({ degree, rank, lineup, win_rate, use_rate })),
+        }));
+        d.positions.data = { ...d.positions.data, excessive_content_data: [], excessive_content_data_top5: top5 };
+      }
       if (!d?.byLevel) return d;
       const byLevel = { ...d.byLevel, lineup_data: [], lineup_add_data: [] };
       return { ...d, byLevel };
