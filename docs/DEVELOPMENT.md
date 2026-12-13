@@ -17,7 +17,7 @@ For contributors: how the app is laid out, where its data comes from in detail, 
 | `src-tauri/src/data.rs` | Refreshed Hextech ARAM modifiers, rules and patch notes: following the `data` branch |
 | `src-tauri/src/branch.rs` | Reading a branch of this repository at its latest commit |
 | `tools/refresh-data/` | Builds the `data` branch (run by `.github/workflows/refresh-data.yml`) |
-| `tools/tft/` | Builds the `tft` branch, Teamfight Tactics comp statistics (run by `.github/workflows/tft-data.yml`); the app side is not built yet |
+| `tools/tft/` | Builds the `tft` branch, Teamfight Tactics comp statistics (run by `.github/workflows/tft-data.yml`, `tft-riot.yml`, both started by `tft-clock.yml`) |
 | `src-tauri/src/cards.rs` | Augment card reader: finds the offered cards on screen, places the win rates above them |
 | `src-tauri/src/ocr/` | Text recognition: Windows.Media.Ocr on Windows, Vision on macOS |
 | `src-tauri/src/os/` | The system: processes, other apps' windows, the in-game windows over the game, screen capture (Win32 on Windows; libproc, Quartz, AppKit panels and ScreenCaptureKit on macOS) |
@@ -184,7 +184,7 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   start from the copy they shipped with (`src-tauri/data/`), whichever was built later. To try
   it: `cd tools/refresh-data && npm ci && npx playwright install chromium && node refresh.mjs`.
 - **TFT statistics** (the TFT pages), on this repository's `tft` branch, written
-  every 6 hours by `.github/workflows/tft-data.yml` (`tools/tft`, Node, no dependencies). One
+  every 6 hours by `.github/workflows/tft-data.yml` (started by `tft-clock.yml`, a self-re-arming hourly tick, because GitHub drops most scheduled runs here) (`tools/tft`, Node, no dependencies). One
   source so far: Tencent's statistics for the Chinese servers (`POST
   https://mlol.qt.qq.com/go/exploit/proxy`, no login; `tools/tft/cn.mjs` lists the data sets),
   with ids mapped to TFT Data Dragon through Tencent's static data. `index.json` lists the

@@ -154,12 +154,17 @@ Version: 1.0.39
   same secret. Between the dev key expiring and that, the hourly job fails with 401 (pause it with
   `gh workflow disable tft-riot.yml` or renew the dev key).
   Collect (R1): `tools/tft/riot.mjs`, `probe-riot.mjs`, `riot-ingest.mjs` +
-  `.github/workflows/tft-riot.yml` (hourly at :17, Master+ ladders of KR/EUW1/NA1, 1,500 new
+  `.github/workflows/tft-riot.yml` (hourly, Master+ ladders of KR/EUW1/NA1, 1,500 new
   matches per region per day) into the private repo `mattcui951/mattofessor-tft-raw` over SSH
   (deploy key, secret `TFT_RAW_DEPLOY_KEY`). First ingest: 957 ranked matches in 12 minutes, no
   429s, ~1.9 KB a match gzipped. Set 19 payloads have no augments and no patch, so games are dated
   by Data Dragon patch (`state/patches.json`); all unit/trait/item ids are Data Dragon's.
-  Unverified: the hourly cron had not fired by 18:43 UTC (only manual runs so far).
+  Scheduling: GitHub drops most of this repo's scheduled runs (tft-data and tft-riot never ran on
+  schedule; refresh-data, 6-hourly, ran about once a day), so `.github/workflows/tft-clock.yml`
+  starts both: a tick waits 60 min in the `tft-clock` environment (wait timer, no runner held),
+  starts tft-riot, starts tft-data when its last success is 6 h old, and dispatches the next tick;
+  its cron (:07, :37) restarts a stopped chain. Started 2026-12-13 21:02 UTC; the first chained
+  tick (due ~22:03) not yet seen. refresh-data still relies on its own cron.
   Aggregate (R1c): `tools/tft/riot-build.mjs`, run by tft-data.yml after the CN build (continues
   on error), publishes `<patch>/{kr,euw,na,riot}/master.json` + `.stats.json` and
   `sources.kr|euw|na|riot` in index.json; the app reads only `sources.cn`, so they stay hidden.
