@@ -147,8 +147,7 @@ Version: 1.0.39
   `mock_client.py --tft --no-client`: card shown on the game window, hotkey toggles it, a comp pinned
   mid-game left it unchanged, it hid and cleared at game end. Unverified: macOS, a real TFT game
   (the card shows when the game window is first found, or after 15 s), Full screen (held back like
-  the panel). zh and zh-TW: its 27 strings (last block of each file) are still English; the
-  Chinese agent hit its usage limit, rerun it.
+  the panel).
   Key: `RIOT_API_KEY` holds the user's 24-hour Development key (expires 2026-12-14 17:35 UTC);
   their old Personal key is League-only (every TFT call 403). Product "Mattofessor TFT stats" (app
   922755, TFT) registered 2026-12-13, Pending Review: when approved, its Personal key goes in the
