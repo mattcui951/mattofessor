@@ -207,6 +207,15 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   replaced on each publish (so the `protect-main` ruleset excludes `refs/heads/tft`); a run that
   fails publishes nothing. Try it with
   `cd tools/tft && node --test && node probe-cn.mjs && node build.mjs --out out`.
+  Riot's regions (KR, EUW1, NA1) are collected hourly by `.github/workflows/tft-riot.yml`
+  (`tools/tft/riot-ingest.mjs`): ranked matches of the challenger, grandmaster and master ladders,
+  stored as they came from Riot in the private repository `mattcui951/mattofessor-tft-raw`
+  (`state/`, `seen/`, `daily/` and `raw/<patch>/<region>/<time>.ndjson.gz`, written with the
+  `TFT_RAW_DEPLOY_KEY` deploy key). The job uses the `RIOT_API_KEY` secret, a Personal key shared with
+  the owner's own lookups, so it takes 60% of the rate limit and backs off on 429. The raw payloads
+  hold player ids and are never published, and the logs hold counts only; nothing is aggregated or
+  shown in the app yet. To see what the API returns (field names, ids against Data Dragon, limits):
+  run the workflow with mode `probe`, or `cd tools/tft && RIOT_API_KEY=... node probe-riot.mjs`.
 - **TFT reference tables** (shop odds, pool, XP, gold, augment odds, the set mechanic): kept by
   hand per set in `src/lib/tft-tables/` (one file per set), each with its sources and the date
   they were checked; numbers with a single source are marked less certain in the app.

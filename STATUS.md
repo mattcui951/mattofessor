@@ -137,8 +137,16 @@ Version: 1.0.39
 
 - TFT mode (planned 2026-12-12). Done: CN pipeline (1b), Comps screen (1c), stat pages (2), tools
   (2b), trends (2c) and comp guides (3), all 2026-12-13. Next: the static pinned comp card in game
-  (5). Riot side (R0-R3) waits on the user: product registration, the `RIOT_API_KEY` secret, the
-  private repo; R3 (Production key) adds lobby views (counters, contested rate, placement 1-8, Data
+  (5). R0 done 2026-12-13: secret `RIOT_API_KEY` (the user's existing Personal key, no new product
+  registration, so the job shares its rate limit with the user's own app lookups: R1 must back off
+  on 429 and keep runs short); private repo `mattcui951/mattofessor-tft-raw`, written over SSH with
+  a read-write deploy key whose private half is the `TFT_RAW_DEPLOY_KEY` secret (no expiry, scoped
+  to that repo; no personal access token). R1 ingest built 2026-12-13, not pushed yet:
+  `tools/tft/riot.mjs` (client, 60% of the rate limit), `probe-riot.mjs` (spike: ids vs Data
+  Dragon, field names), `riot-ingest.mjs` + `.github/workflows/tft-riot.yml` (hourly, Master+
+  ladders, raw payloads to the private repo; 1,500 new matches per region per day). Unverified until
+  the first Actions runs: the probe, the SSH clone/push of the empty private repo. Next: R1c, the
+  aggregator that turns the raw matches into the CN-shaped files, hidden in the app. R2 (Production key application) waits on the user. R3 (Production key) adds lobby views (counters, contested rate, placement 1-8, Data
   Explorer, leaderboard). Later, needs login: my match history, LP history, stream overlay, postgame
   recap, RSO.
   Rules (Riot TFT policy, decided 2026-12-12): every allowed MetaTFT feature at least as well, none

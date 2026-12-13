@@ -1,0 +1,100 @@
+# Collects ranked Teamfight Tactics matches from Riot's API for KR, EUW1 and NA1, every hour,
+# with tools/tft/riot-ingest.mjs. Walks the challenger, grandmaster and master ladders, lists each
+# player's recent matches and stores every new ranked match as it came from Riot.
+#
+# Everything goes to a PRIVATE repository (mattofessor-tft-raw, written with a deploy key): the
+# payloads hold player ids and names. Nothing it collects is published or aggregated yet, and
+# nothing is ever uploaded as an Actions artifact. This repository is public, so its logs are too:
+# the job prints counts only, never a player id, a name or the key.
+#
+# The RIOT_API_KEY secret is a Personal key that the owner's own lookups share, so the job takes
+# 60% of each rate limit and waits when Riot says 429. A run that fails (a rejected key) still
+# commits what it collected. Manual runs can use mode `probe` to print what the API returns
+# (field names and ids, no player data) instead of ingesting.
+name: TFT Riot ingest
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'ingest = collect matches; probe = print what the API returns'
+        type: choice
+        options: [ingest, probe]
+        default: ingest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tft-riot
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Test
+        working-directory: tools/tft
+        run: node --test
+
+      - name: Probe the API
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'probe'
+        working-directory: tools/tft
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+        run: node probe-riot.mjs
+
+      - name: Set up the private store
+        id: store
+        if: github.event_name != 'workflow_dispatch' || inputs.mode != 'probe'
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.TFT_RAW_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/tft_raw
+          chmod 600 ~/.ssh/tft_raw
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tft_raw -o IdentitiesOnly=yes"
+          git clone --depth 1 --filter=blob:none --sparse git@github.com:mattcui951/mattofessor-tft-raw.git "$RUNNER_TEMP/store"
+          cd "$RUNNER_TEMP/store"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git sparse-checkout set state seen daily
+          # A repository with no commits clones empty: start its main branch.
+          if ! git rev-parse --verify -q HEAD >/dev/null; then git symbolic-ref HEAD refs/heads/main; fi
+          echo "GIT_SSH_COMMAND=$GIT_SSH_COMMAND" >> "$GITHUB_ENV"
+
+      - name: Ingest
+        id: ingest
+        if: steps.store.outcome == 'success'
+        working-directory: tools/tft
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+        run: node riot-ingest.mjs --store "$RUNNER_TEMP/store"
+
+      # Also after a failed ingest, so partial progress is kept.
+      - name: Commit and push to the private store
+        if: always() && steps.store.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/store"
+          git add --sparse -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -q -m "Riot TFT ingest $(date -u +'%Y-%m-%d %H:%M UTC'): ${{ steps.ingest.outputs.new || 0 }} matches"
+          git push origin HEAD:main
