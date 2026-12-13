@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { createClient, parseLimits, parseCounts, patchOfGameVersion, RiotError } from './riot.mjs';
-import { ingest, SEEN_KEEP_S } from './riot-ingest.mjs';
+import { ingest, notePatch, patchAt, SEEN_KEEP_S } from './riot-ingest.mjs';
 
 const T0 = Date.UTC(2026, 11, 1, 12, 0, 0);
 const VERSION = 'Linux Version 16.24.734.1234 (Dec 01 2026/12:00:00) [PUBLIC] <Releases/16.24>';
@@ -337,4 +337,17 @@ test('logs and errors never carry player ids, names or the key', async () => {
     return true;
   });
   for (const l of logs2) for (const s of secrets) assert.ok(!l.includes(s), `log leaks ${s}`);
+});
+
+test('patches: Set 19 game_version carries none, so games are dated by Data Dragon patch boundaries', () => {
+  assert.equal(patchOfGameVersion('TFT Unreal Version ?.?.?.?'), null);
+  const store = fs.mkdtempSync(path.join(os.tmpdir(), 'tft-patches-'));
+  assert.deepEqual(notePatch(store, '16.24', 1000), [{ patch: '16.24', since: 0 }]);
+  assert.deepEqual(notePatch(store, '16.24', 2000), [{ patch: '16.24', since: 0 }]);
+  const list = notePatch(store, '17.1', 5000);
+  assert.deepEqual(list, [{ patch: '16.24', since: 0 }, { patch: '17.1', since: 5000 }]);
+  assert.deepEqual(notePatch(store, null, 6000), list);
+  assert.equal(patchAt(list, 4999), '16.24');
+  assert.equal(patchAt(list, 5000), '17.1');
+  assert.equal(patchAt([], 5000), null);
 });

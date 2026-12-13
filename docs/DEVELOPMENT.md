@@ -211,8 +211,12 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   (`tools/tft/riot-ingest.mjs`): ranked matches of the challenger, grandmaster and master ladders,
   stored as they came from Riot in the private repository `mattcui951/mattofessor-tft-raw`
   (`state/`, `seen/`, `daily/` and `raw/<patch>/<region>/<time>.ndjson.gz`, written with the
-  `TFT_RAW_DEPLOY_KEY` deploy key). The job uses the `RIOT_API_KEY` secret, a Personal key shared with
-  the owner's own lookups, so it takes 60% of the rate limit and backs off on 429. The raw payloads
+  `TFT_RAW_DEPLOY_KEY` deploy key). Since Set 19 a match no longer says its patch (`game_version`
+  is "TFT Unreal Version ?.?.?.?"), so games are filed by the Data Dragon patch at their start
+  (`state/patches.json`); match payloads also have no augments any more, while unit, trait and item
+  ids are Data Dragon's (checked 2026-12-13). The job uses the `RIOT_API_KEY` secret, a Personal key
+  from a product registered for TFT (a League-only product's key answers 403 to every TFT call); it
+  takes 60% of the rate limit and backs off on 429. The raw payloads
   hold player ids and are never published, and the logs hold counts only; nothing is aggregated or
   shown in the app yet. To see what the API returns (field names, ids against Data Dragon, limits):
   run the workflow with mode `probe`, or `cd tools/tft && RIOT_API_KEY=... node probe-riot.mjs`.
