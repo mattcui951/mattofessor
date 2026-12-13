@@ -8,12 +8,13 @@
   import Icon from '../Icon.svelte';
   import Select from '../Select.svelte';
   import TftFreshness from './TftFreshness.svelte';
-  import { compact } from '../../lib/format';
+  import TftLegal from './TftLegal.svelte';
+  import TftRegionPicker from './TftRegionPicker.svelte';
   import { t } from '../../lib/i18n.svelte';
-  import { TFT_TIERS, type TftBracket } from '../../lib/tft';
-  import { entryOf, tft, type FileState } from '../../lib/tft.svelte';
+  import { isRiotRegion, type TftBracket } from '../../lib/tft';
+  import { basisText, bracketOptions as bracketOptionsOf, sourceOf, tft, type FileState } from '../../lib/tft.svelte';
 
-  type Page = { patches: string[]; patch: string; tier: TftBracket; on: boolean; refresh: () => void };
+  type Page = { patches: string[]; patch: string; tier: TftBracket; region: string; on: boolean; refresh: () => void };
   let {
     page,
     title,
@@ -24,6 +25,8 @@
     empty = false,
     emptyTitle,
     emptyHint,
+    missingTitle,
+    missingHint,
     through,
     showPatch = true,
     set,
@@ -42,6 +45,9 @@
     empty?: boolean;
     emptyTitle?: string;
     emptyHint?: string;
+    /** What a file the index does not list says (the default is the bracket's: no statistics yet). */
+    missingTitle?: string;
+    missingHint?: string;
     through?: string;
     showPatch?: boolean;
     /** The set number for the kicker. */
@@ -52,12 +58,9 @@
   } = $props();
 
   const data = $derived(fs?.data);
-  const bracketOptions = $derived(
-    TFT_TIERS.map((b) => {
-      const e = entryOf(page.patch, b);
-      return { value: b, label: e ? t('tft.tierBoards', t(`tft.tier.${b}`), compact(e.boards)) : t('tft.tierNone', t(`tft.tier.${b}`)), disabled: !e };
-    }),
-  );
+  const bracketOptions = $derived(bracketOptionsOf(page.patch, page.region));
+  const riot = $derived(isRiotRegion(page.region));
+  const basis = $derived(riot ? basisText((data as { bracketBasis?: string } | undefined)?.bracketBasis ?? sourceOf(page.patch, page.region)?.bracketBasis) : '');
 </script>
 
 <div class="page">
@@ -81,7 +84,9 @@
       {#if showPatch}
         <div class="ctl w-patch"><Select label={t('tft.patch')} value={page.patch} options={page.patches.map((p) => ({ value: p, label: p === tft.index?.current ? t('tft.patchNow', p) : p }))} onchange={onpatch} /></div>
       {/if}
+      <TftRegionPicker />
       <div class="ctl w-bracket"><Select label={t('tft.bracket')} value={page.tier} options={bracketOptions} onchange={ontier} /></div>
+      {#if basis}<span class="basis" title={basis}>{basis}</span>{/if}
       {@render bar?.()}
     </div>
   {/if}
@@ -102,12 +107,13 @@
     {:else if fs?.status === 'error' && !data}
       <div class="empty"><Icon name="warn" size={30} /><h3>{t('tft.statsError')}</h3><p class="err">{fs.error}</p><button class="btn" onclick={page.refresh}><Icon name="refresh" size={15} />{t('common.retry')}</button></div>
     {:else if fs?.status === 'missing' || !data}
-      <div class="empty"><Icon name="grid" size={30} /><h3>{t('tft.statsMissing')}</h3><p>{t('tft.statsMissingHint')}</p></div>
+      <div class="empty"><Icon name="grid" size={30} /><h3>{missingTitle ?? t('tft.statsMissing')}</h3><p>{missingHint ?? t('tft.statsMissingHint')}</p></div>
     {:else if empty}
       <div class="empty"><Icon name="grid" size={30} /><h3>{emptyTitle ?? t('tft.statsEmpty')}</h3><p>{emptyHint ?? t('tft.statsEmptyHint')}</p></div>
     {:else}
       {@render children(data)}
     {/if}
+    <TftLegal />
   </div>
 </div>
 
@@ -172,6 +178,12 @@
   }
   .w-bracket {
     width: 192px;
+  }
+  .basis {
+    max-width: 24ch;
+    color: var(--text-3);
+    font-size: 12px;
+    line-height: 1.3;
   }
   .scroll {
     flex: 1;

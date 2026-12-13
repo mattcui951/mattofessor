@@ -6,8 +6,8 @@
   import TftUnit from './TftUnit.svelte';
   import { dec, num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
-  import { levelPlan, modalStar, ratePct, tierLetter, type TftComp } from '../../lib/tft';
-  import { costOf, marks, nameOf, toggleMark } from '../../lib/tft.svelte';
+  import { isRiotRegion, levelPlan, modalStar, ratePct, tierLetter, type TftComp } from '../../lib/tft';
+  import { costOf, currentRegion, marks, nameOf, toggleMark } from '../../lib/tft.svelte';
   import { compName } from '../../lib/tft';
   import { content } from '../../lib/content.svelte';
   import { i18n } from '../../lib/i18n.svelte';
@@ -63,7 +63,7 @@
     </span>
     <span class="st" title={t('tft.top4Tip', ratePct(comp.top4), n)}><b class="num">{ratePct(comp.top4)}%</b></span>
     <span class="st" title={t('tft.winTip', ratePct(comp.top1), n)}><b class="num">{ratePct(comp.top1)}%</b></span>
-    <span class="st" title={t('tft.playTip', ratePct(comp.playRate), n)}><b class="num">{ratePct(comp.playRate)}%</b></span>
+    <span class="st" title={t(isRiotRegion(currentRegion()) ? 'tft.playTipRiot' : 'tft.playTip', ratePct(comp.playRate), n)}><b class="num">{ratePct(comp.playRate)}%</b></span>
     <span class="st" title={t('tft.boardsTip', n)}><b class="num n">{n}</b></span>
   </button>
   <span class="acts">

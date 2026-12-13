@@ -12,7 +12,7 @@
   /**
    * TFT units: every unit of the set with its average place, top 4, top 1, play rate and change since
    * the last patch, the items it holds most, and a detail under the row opened (best items, builds, the
-   * comps it is in, its trend, and the Item Assistant). Numbers are CN (Tencent); boards are estimates.
+   * comps it is in, its trend, and the Item Assistant). Numbers are CN (Tencent), where boards are estimates, or a Riot region, where they are counts.
    */
   import '../components/tft/tft.css';
   import Icon from '../components/Icon.svelte';
@@ -25,7 +25,7 @@
   import TftUnitDetail from '../components/tft/TftUnitDetail.svelte';
   import { compact, dec, num } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
-  import { COST_COLOR, ratePct, signed, type TftBracket, type TftStats } from '../lib/tft';
+  import { COST_COLOR, ratePct, ratesAreBoards, signed, type TftBracket, type TftStats } from '../lib/tft';
   import { label, nameOf } from '../lib/tft.svelte';
   import { tftPage } from '../lib/tft-page.svelte';
   import { changeDir, costsOf, filterUnits, sortStats, STAT_SORTS } from '../lib/tft-stats';
@@ -56,8 +56,11 @@
       document.getElementById(`tft-u-${CSS.escape(id)}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
   }
-  const notes = $derived([t('tft.unitsNote')]);
-  const missing = (d: TftStats) => d.missing.filter((m) => m !== 'rankings');
+  /** Riot's play rate is a share of boards and its boards are counts; Tencent's is a share of appearances and its boards estimates. */
+  const exact = $derived(ratesAreBoards(data, 'units'));
+  const notes = $derived([t(exact ? 'tft.unitsNoteBoards' : 'tft.unitsNote')]);
+  /** Parts the source did not answer; Riot's files never have augments, and the Augments page says so. */
+  const missing = (d: TftStats) => d.missing.filter((m) => m !== 'rankings' && !(d.source === 'riot' && m === 'augments'));
 
   const COLS: { s: StatSort; key: string; tip: string }[] = [
     { s: 'place', key: 'tft.avgPlace', tip: 'tft.sortBy2' },
@@ -80,7 +83,7 @@
     <span class="tg"><Toggle label={t('tft.showSmall')} checked={showSmall} onchange={(v) => (showSmall = v)} /><span class="tgl" title={t('tft.showSmallStatTip')}>{t('tft.showSmall')}</span></span>
   {/snippet}
   {#snippet children(d)}
-    {#if missing(d).length}<p class="warn-line"><Icon name="warn" size={14} />{t('tft.partMissing', missing(d).join(', '))}</p>{/if}
+    {#if missing(d).length}<p class="warn-line"><Icon name="warn" size={14} />{t(d.source === 'riot' ? 'tft.partMissingRiot' : 'tft.partMissing', missing(d).join(', '))}</p>{/if}
     <div class="stbl">
       <div class="gt">
         <div class="sthead" role="row">
@@ -113,12 +116,12 @@
               <span class="num-c place" title={t('tft.placeTipStat', dec(u.avgPlace, 2), n || '?')}><b>{dec(u.avgPlace, 2)}</b></span>
               <span class="num-c" title={t('tft.top4Tip', ratePct(u.top4), n || '?')}><b>{ratePct(u.top4)}%</b></span>
               <span class="num-c" title={t('tft.winTip', ratePct(u.top1), n || '?')}><b>{ratePct(u.top1)}%</b></span>
-              <span class="num-c" title={t('tft.playTipUnit', ratePct(u.playRate), n || '?')}><b>{ratePct(u.playRate)}%</b>{#if u.boards != null}<small>~{compact(u.boards)}</small>{/if}</span>
+              <span class="num-c" title={t(exact ? 'tft.playTipUnitBoards' : 'tft.playTipUnit', ratePct(u.playRate), n || '?')}><b>{ratePct(u.playRate)}%</b>{#if u.boards != null}<small>{exact ? '' : '~'}{compact(u.boards)}</small>{/if}</span>
               <span class="num-c chg {dir}" title={dir === 'none' ? t('tft.changeNone') : t('tft.changeTip')}>
                 <b>{dir === 'better' ? '▲' : dir === 'worse' ? '▼' : ''} {u.change == null ? '-' : signed(u.change)}</b>
               </span>
             </button>
-            {#if openId === u.unit}<TftUnitDetail unit={u} data={d} patch={page.patch} tier={page.tier} />{/if}
+            {#if openId === u.unit}<TftUnitDetail unit={u} data={d} patch={page.patch} tier={page.tier} {exact} />{/if}
           </div>
         {:else}
           <div class="empty sempty"><h3>{t('tft.noMatchUnits')}</h3><p>{t('tft.noMatchHint')}</p></div>

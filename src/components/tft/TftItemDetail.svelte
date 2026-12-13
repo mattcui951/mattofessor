@@ -4,17 +4,19 @@
   import TftUnit from './TftUnit.svelte';
   import { compact, dec, num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
-  import { compName, ratePct, type TftBracket, type TftItemStat } from '../../lib/tft';
+  import { compName, isRiotRegion, ratePct, type TftBracket, type TftItemStat } from '../../lib/tft';
   import { go } from '../../lib/state.svelte';
-  import { kindLabel, label, nameOf, setState, tierState } from '../../lib/tft.svelte';
+  import { currentRegion, kindLabel, label, nameOf, setState, tierState } from '../../lib/tft.svelte';
   import { buildsInto, compsWithItem, recipeOf } from '../../lib/tft-stats';
 
-  let { item, patch, tier }: { item: TftItemStat; patch: string; tier: TftBracket } = $props();
+  /** `exact`: the file's play rate is a share of boards and its boards are counts (Riot), not estimates (Tencent). */
+  let { item, patch, tier, exact = false }: { item: TftItemStat; patch: string; tier: TftBracket; exact?: boolean } = $props();
+  const region = $derived(currentRegion());
   const set = $derived(setState(patch)?.data);
   const recipe = $derived(recipeOf(set, item.item));
   const into = $derived(item.kind === 'component' ? buildsInto(set, item.item) : []);
   const comps = $derived.by(() => {
-    const s = tierState(patch, tier);
+    const s = tierState(patch, region, tier);
     return s?.data ? compsWithItem(s.data.comps, item.item).slice(0, 8) : null;
   });
   const holders = $derived([...item.holders].sort((a, b) => b.share - a.share));
@@ -73,7 +75,7 @@
           <tbody>
             {#each comps as c (c.comp.id)}
               <tr class:dimr={!c.comp.ranked}>
-                <td class="who"><button class="tft-link" onclick={() => go({ name: 'tftComps', patch, tier, comp: c.comp.id })}>{compName(c.comp, nameOf)}</button>{#if c.holder}<TftUnit id={c.holder} size={22} title="" bare />{/if}</td>
+                <td class="who"><button class="tft-link" onclick={() => go({ name: 'tftComps', patch, tier: isRiotRegion(region) ? undefined : tier, comp: c.comp.id })}>{compName(c.comp, nameOf)}</button>{#if c.holder}<TftUnit id={c.holder} size={22} title="" bare />{/if}</td>
                 <td>{dec(c.avgPlace, 2)}</td>
                 <td title={t('tft.boardsTip', num(c.boards))}>{compact(c.boards)}</td>
               </tr>
@@ -85,7 +87,7 @@
       {/if}
     </section>
   </div>
-  <p class="tft-note">{t('tft.itemsEstimate')}</p>
+  <p class="tft-note">{t(exact ? 'tft.itemsExact' : 'tft.itemsEstimate')}</p>
 </div>
 
 <style>

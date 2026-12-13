@@ -49,7 +49,9 @@ Debug builds serve a JSON bridge on `http://127.0.0.1:17431`; with the dev serve
 The TFT pages (`#/tft/comps`, `units`, `items`, `traits`, `augments`, `trends`, `builder`, `lists`,
 `tables`, `recipes`) read the `tft` branch through the bridge; `?standalone` (no debug app needed)
 uses `src/dev/tft-sample.json` and the `tft-stats`, `tft-set` and `tft-history` samples, and `?tftstale`, `?tftoffline`, `?tftempty`, `?tftnoaug` and
-`?tftgame` show the other states.
+`?tftgame` show the other states. Standalone is an admin's copy, so the TFT region picker offers the sample Riot regions
+(KR, EUW, NA, KR+EUW+NA); `?noadmin` is a player's copy (no picker), `?noadmin&tftriotflag` a player's copy with the
+index's `riotRegions` flag on (only regions with 2,000+ master boards and a comp), `?tftnoriot` an index without Riot regions.
 
 ### Test a game without playing
 

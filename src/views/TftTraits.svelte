@@ -7,7 +7,7 @@
   /**
    * TFT traits: each trait with its breakpoints (in their style colours) and the average place, top 4,
    * top 1, play rate and boards of each. The numbers are rolled up from the listed comps' main traits
-   * only (about two in five boards), which the page says.
+   * only (about two in five boards), which the page says. Riot regions count every board.
    */
   import '../components/tft/tft.css';
   import Icon from '../components/Icon.svelte';
@@ -61,7 +61,8 @@
     (s?.units ?? [])
       .filter((u) => u.traits.includes(tr))
       .sort((a, b) => a.cost - b.cost || label('unit', a.unit).localeCompare(label('unit', b.unit)));
-  const notes = $derived([t('tft.traitsNote')]);
+  const riot = $derived(data?.source === 'riot');
+  const notes = $derived([t(riot ? 'tft.traitsNoteRiot' : 'tft.traitsNote')]);
 </script>
 
 <TftShell {page} title={t('tft.traitsTitle')} fs={stats} {notes} notesOpen set={data?.set} empty={!data?.traits.length} emptyTitle={data?.missing.includes('rankings') ? t('tft.noRankings') : undefined} emptyHint={data?.missing.includes('rankings') ? t('tft.noRankingsHint') : undefined} onpatch={(p) => page.pick({ name: 'tftTraits', patch: p, tier: page.tier })} ontier={(b) => page.pick({ name: 'tftTraits', patch: page.patch, tier: b })}>
@@ -92,7 +93,7 @@
                     <td title={t('tft.placeTipStat', dec(s.avgPlace, 2), num(s.boards))}>{dec(s.avgPlace, 2)}</td>
                     <td title={t('tft.top4Tip', ratePct(s.top4), num(s.boards))}>{ratePct(s.top4)}%</td>
                     <td title={t('tft.winTip', ratePct(s.top1), num(s.boards))}>{ratePct(s.top1)}%</td>
-                    <td title={t('tft.playTipTrait', s.playRate == null ? '-' : ratePct(s.playRate))}>{s.playRate == null ? '-' : `${ratePct(s.playRate)}%`}</td>
+                    <td title={t(riot ? 'tft.playTipTraitRiot' : 'tft.playTipTrait', s.playRate == null ? '-' : ratePct(s.playRate))}>{s.playRate == null ? '-' : `${ratePct(s.playRate)}%`}</td>
                     <td title={t('tft.boardsTip', num(s.boards))}>{compact(s.boards)}</td>
                   {:else}
                     <td class="dim msg" colspan="5">{t('tft.noBreakpointData')}</td>

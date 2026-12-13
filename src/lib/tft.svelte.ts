@@ -5,14 +5,15 @@
  */
 import { api } from './api';
 import { cached, show } from './cache';
+import { compact } from './format';
+import { adminMode } from './content.svelte';
 import { i18n, t } from './i18n.svelte';
 import { locale } from './locales';
-import { TFT_SCHEMA, historyPath, setPath, statsPath, type NameOf, type TftBracket, type TftHistory, type TftIndex, type TftSet, type TftStats, type TftTierData } from './tft';
+import { availableRegions, historyPath, isRiotRegion, readStoredRegion, resolveRegion, setPath, statsPath, tierEntry, TFT_SCHEMA, TFT_TIERS, type NameOf, type TftBracket, type TftHistory, type TftIndex, type TftSet, type TftStats, type TftTierData } from './tft';
 
 const CDN = 'https://ddragon.leagueoflegends.com/cdn';
 /** The files change about daily; asking again after 10 minutes is cheap (the backend has its own copy). */
 const TTL = 10 * 60_000;
-export const REGION = 'cn';
 
 export const tft = $state({
   index: null as TftIndex | null,
@@ -24,12 +25,48 @@ export const tft = $state({
   loaded: false,
 });
 
+// ---- region -----------------------------------------------------------------------------
+
+/** The region picked last (kept in localStorage); what is shown is `currentRegion()`, which checks it is on offer. */
+const region = $state({ stored: readStoredRegion(typeof localStorage === 'undefined' ? undefined : localStorage) });
+
+/** The regions on offer now: CN, plus the Riot ones when the admin switch or the index's flag allows (see `availableRegions`). */
+export const regionsOffered = () => availableRegions(tft.index, adminMode());
+/** The region shown: the stored one when on offer, else CN. */
+export const currentRegion = () => resolveRegion(region.stored, regionsOffered());
+
+export function setRegion(r: string) {
+  region.stored = r;
+  try {
+    localStorage.setItem('tft-region', r);
+  } catch {
+    /* this session only */
+  }
+}
+
+/** The label of a region in the picker. */
+export const regionLabel = (r: string) => t(`tft.region.${r}`);
+
+/** The bracket options of the picker: CN has five, a Riot region only its Master+ (with its boards). */
+export function bracketOptions(patch: string, r: string): { value: TftBracket; label: string; disabled: boolean }[] {
+  return (isRiotRegion(r) ? (['master'] as const) : TFT_TIERS).map((b) => {
+    const e = tierEntry(tft.index, patch, r, b);
+    return { value: b, label: e ? t('tft.tierBoards', t(`tft.tier.${b}`), compact(e.boards)) : t('tft.tierNone', t(`tft.tier.${b}`)), disabled: !e };
+  });
+}
+
+/** What the index says about how a Riot region's players were found (English from the pipeline), in the UI language when known. */
+export function basisText(basis: string | undefined): string {
+  if (!basis) return '';
+  return /^found through master\+ ladder players/i.test(basis) ? t('tft.basis.master') : basis;
+}
+
 export type TierState = { status: 'loading' | 'ok' | 'error' | 'tooNew' | 'missing'; data?: TftTierData; stale?: boolean; error?: string };
 /** One entry per `patch/tier`, filled as brackets are opened. */
 export const tiers = $state<Record<string, TierState>>({});
 
-const key = (patch: string, tier: TftBracket) => `${patch}/${tier}`;
-export const tierState = (patch: string, tier: TftBracket): TierState | undefined => tiers[key(patch, tier)];
+const key = (patch: string, r: string, tier: TftBracket) => `${patch}/${r}/${tier}`;
+export const tierState = (patch: string, r: string, tier: TftBracket): TierState | undefined => tiers[key(patch, r, tier)];
 
 const errText = (e: unknown) => (typeof e === 'string' ? e : e instanceof Error ? e.message : JSON.stringify(e));
 
@@ -55,15 +92,20 @@ export function loadTftIndex(force = false) {
 }
 
 /** Loads a bracket's comps into `tiers` (once; `force` asks again, for the Try again button). */
-export async function loadTier(patch: string, tier: TftBracket, force = false) {
-  const k = key(patch, tier);
+export async function loadTier(patch: string, r: string, tier: TftBracket, force = false) {
+  const k = key(patch, r, tier);
   const have = tiers[k];
   if (have?.status === 'loading') return;
+  // A Riot region the index does not list for this patch has no file to ask for.
+  if (isRiotRegion(r) && tft.index && !tierEntry(tft.index, patch, r, tier)) {
+    tiers[k] = { status: 'missing' };
+    return;
+  }
   // A shown bracket is checked again quietly (the session cache decides if that asks the backend).
   if (have?.status !== 'ok') tiers[k] = { status: 'loading', data: have?.data, stale: have?.stale };
   try {
-    const r = await cached(`tft:tier:${k}`, force ? 0 : TTL, () => api.tftTier(patch, REGION, tier));
-    tiers[k] = (r.data.schema ?? 0) > TFT_SCHEMA ? { status: 'tooNew' } : { status: 'ok', data: r.data, stale: r.stale };
+    const res = await cached(`tft:tier:${k}`, force ? 0 : TTL, () => api.tftTier(patch, r, tier));
+    tiers[k] = (res.data.schema ?? 0) > TFT_SCHEMA ? { status: 'tooNew' } : { status: 'ok', data: res.data, stale: res.stale };
   } catch (e) {
     const msg = errText(e);
     // A bracket the published index does not list is a missing one, not a failure.
@@ -77,9 +119,9 @@ export const statsStates = $state<Record<string, FileState<TftStats>>>({});
 export const setStates = $state<Record<string, FileState<TftSet>>>({});
 export const historyStates = $state<Record<string, FileState<TftHistory>>>({});
 
-export const statsState = (patch: string, tier: TftBracket) => statsStates[key(patch, tier)];
+export const statsState = (patch: string, r: string, tier: TftBracket) => statsStates[key(patch, r, tier)];
 export const setState = (patch: string) => setStates[patch];
-export const historyState = (tier: TftBracket) => historyStates[tier];
+export const historyState = (r: string, tier: TftBracket) => historyStates[`${r}/${tier}`];
 
 /** Loads one listed file into `store[k]`; no path (the index does not list it) is a missing file, not a failure. */
 async function loadListed<T extends { schema: number }>(store: Record<string, FileState<T>>, k: string, path: string | undefined, force: boolean) {
@@ -100,16 +142,17 @@ async function loadListed<T extends { schema: number }>(store: Record<string, Fi
 }
 
 /** A bracket's unit, item, trait and augment statistics (once; `force` asks again). Needs the index loaded. */
-export const loadStats = (patch: string, tier: TftBracket, force = false) => loadListed(statsStates, key(patch, tier), statsPath(tft.index, patch, tier), force);
+export const loadStats = (patch: string, r: string, tier: TftBracket, force = false) => loadListed(statsStates, key(patch, r, tier), statsPath(tft.index, patch, r, tier), force);
 /** A patch's static set data (units, traits, recipes, augments). */
 export const loadSet = (patch: string, force = false) => loadListed(setStates, patch, setPath(tft.index, patch), force);
 /** A bracket's daily history, across patches. */
-export const loadHistory = (tier: TftBracket, force = false) => loadListed(historyStates, tier, historyPath(tft.index, tier), force);
+export const loadHistory = (r: string, tier: TftBracket, force = false) => loadListed(historyStates, `${r}/${tier}`, historyPath(tft.index, r, tier), force);
 
-/** A bracket the index lists for a patch (the picker shows these). */
-export function entryOf(patch: string, tier: TftBracket) {
-  return tft.index?.patches.find((p) => p.patch === patch)?.sources.cn?.tiers[tier];
-}
+/** A bracket the index lists for a region and patch (the picker shows these). */
+export const entryOf = (patch: string, r: string, tier: TftBracket) => tierEntry(tft.index, patch, r, tier);
+
+/** The index's entry for a region and patch (matches, how its players were found). */
+export const sourceOf = (patch: string, r: string) => tft.index?.patches.find((p) => p.patch === patch)?.sources[r];
 
 /** Whether a section is on: only an explicit `false` in the index turns it off. */
 export function sectionOn(section: string): boolean {

@@ -167,13 +167,14 @@ Version: 1.0.40
   tick (due ~22:03) not yet seen. refresh-data still relies on its own cron.
   Aggregate (R1c): `tools/tft/riot-build.mjs`, run by tft-data.yml after the CN build (continues
   on error), publishes `<patch>/{kr,euw,na,riot}/master.json` + `.stats.json` and
-  `sources.kr|euw|na|riot` in index.json; the app reads only `sources.cn`, so they stay hidden.
+  `sources.kr|euw|na|riot` in index.json; the app shows them only behind the admin switch or the `riotRegions` flag.
   Comps = carry (most completed items) + top two active non-unique traits at their breakpoint.
   First publish: with 957 matches every region is under the comp floor (150 boards; about 1,000
   small groups per region, the biggest ~2.5% of boards); check comp count and coverage after a few
   days of data and tune the grouping if too fragmented. No augments, positions, transitions or
   history for Riot regions. If the Riot step fails, that publish drops the Riot files (hidden
-  anyway). Next: a region picker in the Comps screen (with a Production key), Riot history files.
+  anyway). Region picker (built 2026-12-13, uncommitted): CN (default) plus KR, EUW, NA, KR+EUW+NA on every bracket screen, hidden from players;
+  shown with Settings > Admin on, or when the index has `flags.riotRegions: true` and the region's master bracket has 2,000+ boards and a comp. Riot regions are Master+ only, no augments/positions/history, exact boards, Riot's legal line under the page. Checked in the browser preview (`?standalone`, see header of `src/dev/browser-preview.ts`) and with the real published `16.24/riot` files; not checked in the Tauri app. Next: Riot history files, ship the picker once the Production key is approved (flip the flag).
   R2 (Production key application) waits on the user. R3 (Production key) adds lobby views (counters, contested rate, placement 1-8, Data
   Explorer, leaderboard). Later, needs login: my match history, LP history, stream overlay, postgame
   recap, RSO.

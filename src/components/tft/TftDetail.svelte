@@ -15,8 +15,8 @@
   import Segmented from '../Segmented.svelte';
   import { num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
-  import type { TftBracket, TftComp, TftTierData } from '../../lib/tft';
-  import { costOf, loadSet, nameOf, REGION, sectionOn, setState, tft } from '../../lib/tft.svelte';
+  import { isRiotRegion, type TftBracket, type TftComp, type TftTierData } from '../../lib/tft';
+  import { costOf, currentRegion, loadSet, nameOf, sectionOn, setState, tft } from '../../lib/tft.svelte';
   import { i18n } from '../../lib/i18n.svelte';
   import { pinFromComp } from '../../lib/tft-pin';
   import { loadPin, pinned, setPin } from '../../lib/tft-pin.svelte';
@@ -32,7 +32,8 @@
     [
       ...(hasGuide ? [{ value: 'guide', label: t('tft.tabGuide'), flag: 'guides' }] : []),
       { value: 'boards', label: t('tft.tabBoards'), flag: 'boards' },
-      { value: 'position', label: t('tft.tabPosition'), flag: 'positions' },
+      // Riot's match data has no hex positions: the tab is not offered for a Riot region.
+      ...(isRiotRegion(currentRegion()) ? [] : [{ value: 'position', label: t('tft.tabPosition'), flag: 'positions' }]),
       { value: 'units', label: t('tft.tabUnits'), flag: 'units' },
       { value: 'traits', label: t('tft.tabTraits'), flag: 'traits' },
       { value: 'augments', label: t('tft.tabAugments'), flag: 'augments' },
@@ -48,7 +49,7 @@
     try {
       await loadSet(patch);
       const ddVersion = tft.index?.patches.find((x) => x.patch === patch)?.ddVersion ?? data.ddVersion;
-      const snap = pinFromComp({ comp, patch, region: REGION, tier, ddVersion, lang: i18n.lang, nameOf, costOf, text: (k) => t(k), guide: content.data.tftGuides?.[comp.id], set: setState(patch)?.data });
+      const snap = pinFromComp({ comp, patch, region: currentRegion(), tier, ddVersion, lang: i18n.lang, nameOf, costOf, text: (k) => t(k), guide: content.data.tftGuides?.[comp.id], set: setState(patch)?.data });
       await setPin(snap);
       toast(t('tft.pin.done', snap.name), 'good');
     } catch (e) {

@@ -22,7 +22,7 @@
   import TftShell from '../components/tft/TftShell.svelte';
   import { compact, dec, num } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
-  import type { TftBracket } from '../lib/tft';
+  import { isRiotRegion, type TftBracket } from '../lib/tft';
   import { label, nameOf } from '../lib/tft.svelte';
   import { tftPage } from '../lib/tft-page.svelte';
   import { AUGMENT_TIERS, filterAugments, pickPlace, sortAugments } from '../lib/tft-stats';
@@ -39,6 +39,8 @@
   const rows = $derived(sortAugments(base.filter((a) => showSmall || a.ranked), sort));
   const smallHidden = $derived(showSmall ? 0 : base.filter((a) => !a.ranked).length);
   const tierOptions = AUGMENT_TIERS.map((v) => ({ value: v, label: '' }));
+  /** Riot's match data has no augments at all: say so, not "no results". */
+  const noAugments = $derived(Boolean(data?.missing.includes('augments')) && isRiotRegion(page.region));
   const notes = $derived([t('tft.augmentsPageNote')]);
   const PICKS = [
     { pick: 1 as const, key: 'tft.round21' },
@@ -47,7 +49,7 @@
   ];
 </script>
 
-<TftShell {page} title={t('tft.augmentsTitle')} fs={stats} {notes} notesOpen set={data?.set} empty={!data?.augments.length} emptyTitle={data?.missing.includes('rankings') ? t('tft.noRankings') : undefined} emptyHint={data?.missing.includes('rankings') ? t('tft.noRankingsHint') : undefined} onpatch={(p) => page.pick({ name: 'tftAugments', patch: p, tier: page.tier })} ontier={(b) => page.pick({ name: 'tftAugments', patch: page.patch, tier: b })}>
+<TftShell {page} title={t('tft.augmentsTitle')} fs={stats} {notes} notesOpen set={data?.set} empty={!data?.augments.length} emptyTitle={noAugments ? t('tft.noAugmentsRiot') : data?.missing.includes('rankings') ? t('tft.noRankings') : undefined} emptyHint={noAugments ? t('tft.noAugmentsRiotHint') : data?.missing.includes('rankings') ? t('tft.noRankingsHint') : undefined} onpatch={(p) => page.pick({ name: 'tftAugments', patch: p, tier: page.tier })} ontier={(b) => page.pick({ name: 'tftAugments', patch: page.patch, tier: b })}>
   {#snippet bar()}
     <TftChips label={t('tft.augTier')} multi options={tierOptions.map((o) => ({ ...o, label: t(`tft.augTier.${o.value}`) }))} selected={tiers} onchange={(v) => (tiers = v)} />
     <div class="w-sort"><Select label={t('tft.sortBy')} value={sort} options={(['place', 'share'] as const).map((s) => ({ value: s, label: t('tft.sortLabel', t(s === 'place' ? 'tft.sort.place' : 'tft.shareShort')) }))} onchange={(s) => (sort = s)} /></div>

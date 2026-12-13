@@ -21,7 +21,7 @@
   import TftUnit from '../components/tft/TftUnit.svelte';
   import { day, dec, num } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
-  import { compName, ratePct, signed, type TftBracket, type TftHistory } from '../lib/tft';
+  import { compName, isRiotRegion, ratePct, signed, type TftBracket, type TftHistory } from '../lib/tft';
   import { label, nameOf } from '../lib/tft.svelte';
   import { tftPage } from '../lib/tft-page.svelte';
   import { availableSpans, historyCoverage, movers, type Mover } from '../lib/tft-stats';
@@ -72,7 +72,7 @@
   const PER = 6;
 </script>
 
-<TftShell {page} title={t('tft.trendsTitle')} fs={hist} {notes} notesOpen through={data?.to ?? undefined} showPatch={false} empty={!data?.days.length} emptyTitle={t('tft.historyEmpty')} emptyHint={t('tft.historyEmptyHint')} ontier={(b) => page.pick({ name: 'tftTrends', tier: b })}>
+<TftShell {page} title={t('tft.trendsTitle')} fs={hist} {notes} notesOpen through={data?.to ?? undefined} showPatch={false} empty={!data?.days.length} emptyTitle={t('tft.historyEmpty')} emptyHint={t('tft.historyEmptyHint')} missingTitle={isRiotRegion(page.region) ? t('tft.noHistoryRiot') : undefined} missingHint={isRiotRegion(page.region) ? t('tft.noHistoryRiotHint') : undefined} ontier={(b) => page.pick({ name: 'tftTrends', tier: b })}>
   {#snippet bar()}
     {#if spans.length}
       <Segmented label={t('tft.span')} value={shown ?? spans[0]} options={spans.map((s) => ({ value: s, label: t('tft.spanDays', s) }))} onchange={(s) => (span = s)} />

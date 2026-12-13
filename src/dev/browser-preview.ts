@@ -1,6 +1,13 @@
 // Dev-only: lets the UI run in a plain browser tab for visual checks, against the running
 // debug app's JSON bridge (src-tauri/src/dev.rs). Open http://localhost:1431/ (main window),
 // /#overlay, /#spells, /#cards, /#gold or /#tftcard (with ?standalone: a sample pinned comp). Writes are no-ops except the few the bridge allows.
+//
+// TFT region picker (Riot regions): the standalone copy is the admin's (Settings > Admin on), so the picker offers
+// KR, EUW, NA and KR+EUW+NA besides CN, with sample Riot data built from the CN samples (master bracket only, no
+// augments, positions, transitions or history). ?noadmin is a player's copy: no picker, CN only. ?noadmin&tftriotflag is a
+// player's copy with the index's `flags.riotRegions` on: only the Riot regions with >= 2000 master boards and a comp
+// are offered (the sample NA has 1,999 boards, so it is left out). ?tftnoriot drops the Riot sources from the index.
+// ?tftriotreal reads the Riot regions' tier and statistics files from the published `tft` branch instead of the sample.
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import sample from './tft-sample.json';
@@ -20,10 +27,73 @@ async function call(path: string, args: Record<string, unknown> = {}) {
   return body;
 }
 
+/** The Riot regions of the sample index: [boards, matches]. NA is just under the 2,000-board floor of the flag rule. */
+const RIOT_SAMPLE: Record<string, [number, number]> = { kr: [2590, 324], euw: [2576, 322], na: [1999, 311], riot: [7165, 957] };
+const RIOT_LABEL: Record<string, string> = { kr: 'KR', euw: 'EUW', na: 'NA', riot: 'KR+EUW+NA' };
+const BASIS = 'found through Master+ ladder players at collection time';
+
+/** A Riot tier file made from the CN sample: the first ranked comps with exact boards, no augments, positions or transitions. */
+function riotTierSample(region: string, patch: string, fetchedAt: string) {
+  const [boards] = RIOT_SAMPLE[region];
+  const scale = boards / sample.header.boards;
+  const comps = (sample.comps as any[])
+    .filter((c) => c.ranked)
+    .slice(0, 4)
+    .map((c) => {
+      const { positions: _p, transitions: _t, ...rest } = c;
+      const n = Math.max(160, Math.round(c.boards * scale * 12));
+      return { ...rest, tier: 'master', boards: n, playRate: n / boards, augments: [], ranked: true };
+    });
+  return {
+    ...sample.header,
+    source: 'riot',
+    region: RIOT_LABEL[region],
+    patch,
+    ddVersion: patch === '16.23' ? '16.23.1' : sample.header.ddVersion,
+    statDate: '2026-12-13',
+    fetchedAt,
+    tier: 'master',
+    bracketBasis: BASIS,
+    boards,
+    boardsEstimated: false,
+    covered: 0.0685,
+    rankFloor: 150,
+    baselinePlace: 4.5,
+    comps,
+  };
+}
+
+/** A Riot statistics file made from the CN sample: play rates are shares of boards, no augments. */
+function riotStatsSample(region: string, patch: string, fetchedAt: string) {
+  const [boards] = RIOT_SAMPLE[region];
+  const units = (statsSample.units as any[]).slice(0, 40).map((u) => ({ ...u, playRate: Math.min(0.9, u.playRate * 9), boards: Math.round(Math.min(0.9, u.playRate * 9) * boards), change: null, items: [], builds: [] }));
+  const items = (statsSample.items as any[]).slice(0, 40).map((i) => ({ ...i, playRate: Math.min(0.9, i.playRate * 4), boards: Math.round(Math.min(0.9, i.playRate * 4) * boards), change: null }));
+  return {
+    ...statsSample,
+    source: 'riot',
+    region: RIOT_LABEL[region],
+    patch,
+    statDate: '2026-12-13',
+    fetchedAt,
+    tier: 'master',
+    bracketBasis: BASIS,
+    boards,
+    boardsEstimated: false,
+    estimates: { unitsPerBoard: 8.33, itemsPerBoard: 11.91 },
+    rateKinds: { 'units.playRate': 'boards', 'items.playRate': 'boards', 'traits.playRate': 'boards', 'units.items.share': 'unit-boards', 'units.builds.share': 'carry-boards', 'items.holders.share': 'holdings' },
+    covered: 0.0685,
+    missing: ['augments'],
+    units,
+    items,
+    traits: statsSample.traits,
+    augments: [],
+  };
+}
+
 /**
  * TFT mode with ?standalone, or any of the state switches below: the index and tier files come from a
  * committed sample (the top comps of a real CN file), not the debug app's bridge. Query switches try
- * the states: ?tftstale, ?tftoffline, ?tftempty, ?tftnoaug.
+ * the states: ?tftstale, ?tftoffline, ?tftempty, ?tftnoaug (and the Riot region ones in the header).
  */
 function tftMock(cmd: string, a: Record<string, unknown>) {
   const q = new URLSearchParams(location.search);
@@ -34,15 +104,35 @@ function tftMock(cmd: string, a: Record<string, unknown>) {
   const cur = index.patches[0];
   index.patches.push({ ...structuredClone(cur), patch: '16.23', ddVersion: '16.23.1' });
   if (q.has('tftnoaug')) index.flags = { augments: false };
+  if (q.has('tftriotflag')) index.flags = { ...index.flags, riotRegions: true };
   // The files the pipeline lists beside the comps (statistics per bracket, set data, history).
   for (const p of index.patches) {
     p.setData = { file: `${p.patch}/set.json` };
     for (const [t, e] of Object.entries(p.sources.cn.tiers) as [string, any][]) e.stats = { file: `${p.patch}/cn/${t}.stats.json`, units: statsSample.units.length, items: statsSample.items.length, traits: statsSample.traits.length, augments: statsSample.augments.length };
   }
+  // Riot regions (current patch only, master bracket only, no history).
+  if (!q.has('tftnoriot')) {
+    const fetchedAt = stale ? old : new Date(Date.now() - 2 * 3600_000).toISOString();
+    for (const [r, [boards, matches]] of Object.entries(RIOT_SAMPLE)) {
+      const stats = riotStatsSample(r, cur.patch, fetchedAt);
+      cur.sources[r] = {
+        source: 'riot',
+        statDate: '2026-12-13',
+        fetchedAt,
+        matches,
+        bracketBasis: BASIS,
+        tiers: { master: { file: `${cur.patch}/${r}/master.json`, boards, comps: 4, ranked: 4, rankFloor: 150, stats: { file: `${cur.patch}/${r}/master.stats.json`, units: stats.units.length, items: stats.items.length, traits: stats.traits.length, augments: 0 } } },
+      };
+    }
+  }
   index.history = { cn: Object.fromEntries(Object.keys(cur.sources.cn.tiers).map((t) => [t, { file: `history/cn/${t}.json`, from: historySample.from, to: historySample.to, days: historySample.days.length }])) };
   if (stale) for (const p of index.patches) p.sources.cn.fetchedAt = old;
   if (cmd === 'tft_index') return { index, stale };
   if (cmd === 'tft_file') return { data: tftMockFile(String(a.path), stale, old), stale };
+  if (a.region !== undefined && a.region !== 'cn') {
+    if (!RIOT_SAMPLE[String(a.region)] || a.tier !== 'master' || String(a.patch) !== cur.patch) throw 'not found';
+    return { data: riotTierSample(String(a.region), String(a.patch), stale ? old : new Date(Date.now() - 2 * 3600_000).toISOString()), stale };
+  }
   // Other brackets reuse the sample with fewer comps.
   const tier = String(a.tier);
   const keep: Record<string, number> = { all: 12, master: 5, diamond: 7, gold_emerald: 9, below_gold: 10 };
@@ -69,6 +159,8 @@ function tftMockFile(path: string, stale: boolean, old: string) {
   const patch = path.split('/')[0];
   const empty = new URLSearchParams(location.search).has('tftempty');
   if (path.endsWith('.stats.json')) {
+    const region = path.split('/')[1];
+    if (RIOT_SAMPLE[region]) return riotStatsSample(region, patch, stale ? old : new Date(Date.now() - 2 * 3600_000).toISOString());
     const tier = path.split('/')[2].replace('.stats.json', '');
     const keep: Record<string, number> = { all: 1, master: 0.4, diamond: 0.6, gold_emerald: 0.8, below_gold: 0.5 };
     const f = keep[tier] ?? 1;
@@ -204,10 +296,17 @@ mockIPC(
         return null;
       case 'tft_index':
       case 'tft_tier':
-      case 'tft_file':
-        if (standalone || /[?&]tft(stale|offline|empty|noaug)/.test(location.search)) return tftMock(cmd, a);
+      case 'tft_file': {
+        if (/[?&]tftriotreal/.test(location.search) && (cmd === 'tft_tier' ? a.region !== 'cn' : /^[\d.]+\/(kr|euw|na|riot)\//.test(String(a.path)))) {
+          const path = cmd === 'tft_tier' ? `${a.patch}/${a.region}/${a.tier}.json` : String(a.path);
+          const r = await fetch(`https://raw.githubusercontent.com/mattcui951/mattofessor/tft/${path}`);
+          if (!r.ok) throw `not found (${r.status})`;
+          return { data: await r.json(), stale: false };
+        }
+        if (standalone || /[?&]tft(stale|offline|empty|noaug|riotflag|noriot|riotreal)/.test(location.search)) return tftMock(cmd, a);
         if (cmd === 'tft_file') return call(cmd, { path: a.path });
         return cmd === 'tft_index' ? call(cmd) : call(cmd, { patch: a.patch, region: a.region, tier: a.tier });
+      }
       case 'live_state':
       case 'taken_augments':
       case 'card_offer':

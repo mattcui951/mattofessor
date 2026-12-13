@@ -6,21 +6,26 @@
 import { untrack } from 'svelte';
 import { i18n } from './i18n.svelte';
 import { app, go, type Route } from './state.svelte';
-import { comparePatch, TFT_TIERS, type TftBracket } from './tft';
-import { loadHistory, loadNames, loadSet, loadStats, loadTftIndex, loadTier, savedPick, savePick, sectionOn, setState, statsState, tft, historyState, tierState } from './tft.svelte';
+import { loadContent } from './content.svelte';
+import { bracketFor, comparePatch, isRiotRegion, TFT_TIERS, type TftBracket } from './tft';
+import { currentRegion, loadHistory, loadNames, loadSet, loadStats, loadTftIndex, loadTier, savedPick, savePick, sectionOn, setState, statsState, tft, historyState, tierState } from './tft.svelte';
 import { TFT_FLAG, tftPath, type TftPageRoute } from './tft-stats';
 
 type Need = { stats?: boolean; set?: boolean; history?: boolean; tier?: boolean };
 
 export function tftPage(name: TftPageRoute['name'], props: () => { patch?: string; tier?: TftBracket }, need: Need) {
   loadTftIndex();
+  loadContent();
   const saved = savedPick();
   const patches = $derived((tft.index?.patches.map((p) => p.patch) ?? []).sort(comparePatch));
   const patch = $derived.by(() => {
     const p = props().patch;
     return p && patches.includes(p) ? p : saved.patch && patches.includes(saved.patch) ? saved.patch : (tft.index?.current ?? patches[0] ?? '');
   });
-  const tier = $derived<TftBracket>(props().tier && TFT_TIERS.includes(props().tier!) ? props().tier! : (saved.tier ?? 'all'));
+  const region = $derived(currentRegion());
+  /** The bracket picked for CN (the route's, then the last pick); kept while a Riot region shows, so CN comes back as it was. */
+  const cnTier = $derived<TftBracket>(props().tier && TFT_TIERS.includes(props().tier!) ? props().tier! : (saved.tier ?? 'all'));
+  const tier = $derived(bracketFor(region, cnTier));
   const ddVersion = $derived(tft.index?.patches.find((p) => p.patch === patch)?.ddVersion ?? '');
   const ready = $derived(Boolean(tft.index && !tft.tooNew && patch));
 
@@ -30,11 +35,13 @@ export function tftPage(name: TftPageRoute['name'], props: () => { patch?: strin
   });
   $effect(() => {
     if (!ready) return;
+    // The region is read here, outside untrack, so a new one loads its files.
+    const r = region;
     untrack(() => {
-      if (need.stats) loadStats(patch, tier);
+      if (need.stats) loadStats(patch, r, tier);
       if (need.set) loadSet(patch);
-      if (need.history) loadHistory(tier);
-      if (need.tier) loadTier(patch, tier);
+      if (need.history) loadHistory(r, tier);
+      if (need.tier) loadTier(patch, r, tier);
     });
   });
 
@@ -48,6 +55,9 @@ export function tftPage(name: TftPageRoute['name'], props: () => { patch?: strin
     get tier() {
       return tier;
     },
+    get region() {
+      return region;
+    },
     get ready() {
       return ready;
     },
@@ -55,38 +65,40 @@ export function tftPage(name: TftPageRoute['name'], props: () => { patch?: strin
       return sectionOn(TFT_FLAG[name]);
     },
     get stats() {
-      return statsState(patch, tier);
+      return statsState(patch, region, tier);
     },
     get set() {
       return setState(patch);
     },
     get history() {
-      return historyState(tier);
+      return historyState(region, tier);
     },
     get tierData() {
-      return tierState(patch, tier);
+      return tierState(patch, region, tier);
     },
     /** Keeps the picks in the address, so a reload comes back to them (no history entry). */
     sync(route: TftPageRoute) {
       if (app.route.name !== name) return;
       try {
-        history.replaceState(null, '', tftPath(route));
+        history.replaceState(null, '', tftPath('tier' in route && isRiotRegion(region) ? { ...route, tier: cnTier } : route));
       } catch {
         /* no address to keep */
       }
     },
     /** Opens the page with other picks (a history entry, so Back returns). */
     pick(next: TftPageRoute) {
-      if ('patch' in next || 'tier' in next) savePick({ patch: (next as { patch?: string }).patch ?? patch, tier: next.tier ?? tier });
-      go(next as Route);
+      // A Riot region has one bracket: the CN pick stays as it was.
+      const to = isRiotRegion(region) && 'tier' in next ? ({ ...next, tier: cnTier } as TftPageRoute) : next;
+      if ('patch' in to || 'tier' in to) savePick({ patch: (to as { patch?: string }).patch ?? patch, tier: to.tier ?? cnTier });
+      go(to as Route);
     },
     refresh() {
       loadTftIndex(true);
       if (!patch) return;
-      if (need.stats) loadStats(patch, tier, true);
+      if (need.stats) loadStats(patch, region, tier, true);
       if (need.set) loadSet(patch, true);
-      if (need.history) loadHistory(tier, true);
-      if (need.tier) loadTier(patch, tier, true);
+      if (need.history) loadHistory(region, tier, true);
+      if (need.tier) loadTier(patch, region, tier, true);
     },
   };
 }

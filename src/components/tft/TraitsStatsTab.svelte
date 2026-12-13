@@ -6,19 +6,22 @@
   import { untrack } from 'svelte';
   import { t } from '../../lib/i18n.svelte';
   import { ratePct, TFT_TIERS, type TftBracket, type TftComp } from '../../lib/tft';
-  import { entryOf, historyState, label, loadHistory, loadTier, sectionOn, tierState } from '../../lib/tft.svelte';
+  import { currentRegion, entryOf, historyState, label, loadHistory, loadTier, sectionOn, tierState } from '../../lib/tft.svelte';
 
   let { comp, patch, tier }: { comp: TftComp; patch: string; tier: TftBracket } = $props();
 
-  const brackets = $derived(TFT_TIERS.filter((b) => entryOf(patch, b)));
+  const region = $derived(currentRegion());
+  const brackets = $derived(TFT_TIERS.filter((b) => entryOf(patch, region, b)));
   $effect(() => {
-    for (const b of brackets) untrack(() => loadTier(patch, b));
+    const r = region;
+    for (const b of brackets) untrack(() => loadTier(patch, r, b));
   });
 
   $effect(() => {
-    if (sectionOn('trends')) untrack(() => loadHistory(tier));
+    const r = region;
+    if (sectionOn('trends')) untrack(() => loadHistory(r, tier));
   });
-  const hist = $derived(historyState(tier));
+  const hist = $derived(historyState(region, tier));
 
   const minor = $derived.by(() => {
     const seen = new Map<string, { trait: (typeof comp.traits)[number]; builds: number }>();
@@ -32,7 +35,7 @@
   });
 
   const row = (b: TftBracket) => {
-    const s = tierState(patch, b);
+    const s = tierState(patch, region, b);
     if (!s || s.status === 'loading') return { kind: 'loading' as const };
     if (s.status !== 'ok' || !s.data) return { kind: 'error' as const };
     const c = b === tier ? comp : s.data.comps.find((x) => x.id === comp.id);

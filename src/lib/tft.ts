@@ -15,6 +15,18 @@ export type TftFileRef = { file: string };
 export type TftStatsRef = TftFileRef & { units: number; items: number; traits: number; augments: number };
 export type TftTierEntry = { file: string; boards: number; comps: number; ranked: number; rankFloor: number; stats?: TftStatsRef };
 export type TftHistoryRef = TftFileRef & { from: string; to: string; days: number };
+/** One data source of a patch: Tencent's CN data (`cn`) or a Riot region (`kr`, `euw`, `na`, `riot` = the three together). */
+export type TftSource = {
+  /** `riot` for Riot regions; the CN entry has none. */
+  source?: string;
+  statDate: string;
+  fetchedAt: string;
+  /** Riot regions: matches behind the numbers. */
+  matches?: number;
+  /** Riot regions: how the players of the bracket were found. */
+  bracketBasis?: string;
+  tiers: Partial<Record<TftBracket, TftTierEntry>>;
+};
 export type TftIndex = {
   schema: number;
   current: string;
@@ -22,14 +34,14 @@ export type TftIndex = {
   /** Per-section kill switches: a section whose flag is false is hidden. */
   flags?: Record<string, boolean>;
   /** Daily history per region and rank bracket. */
-  history?: { cn?: Partial<Record<TftBracket, TftHistoryRef>> };
+  history?: Record<string, Partial<Record<TftBracket, TftHistoryRef>>>;
   patches: {
     patch: string;
     set: number;
     /** The set's static data (`<patch>/set.json`); `set` above stays the set number. */
     setData?: TftFileRef;
     ddVersion: string;
-    sources: { cn?: { statDate: string; fetchedAt: string; tiers: Partial<Record<TftBracket, TftTierEntry>> } };
+    sources: Record<string, TftSource>;
   }[];
 };
 
@@ -98,6 +110,8 @@ export type TftTierData = {
   tier: TftBracket;
   boards: number;
   boardsEstimated: boolean;
+  /** Riot regions: how the bracket's players were found (English text from the pipeline). */
+  bracketBasis?: string;
   covered: number;
   rankFloor: number;
   hidden: { small: number; failed: number; unknownIds: number; otherPatch: number };
@@ -173,6 +187,7 @@ export type TftStats = {
   tier: TftBracket;
   boards: number | null;
   boardsEstimated: boolean;
+  bracketBasis?: string;
   estimates: { unitsPerBoard: number; itemsPerBoard: number };
   /** What a rate's denominator is, by field path. */
   rateKinds: Record<string, string>;
@@ -370,9 +385,69 @@ export function signed(n: number, digits = 2): string {
   return n > 0 ? `+${s}` : s;
 }
 
+/** The region of Tencent's CN data, the default; every other region is Riot's. */
+export const CN_REGION = 'cn';
+/** Riot regions the pipeline publishes: three ladders and their sum. */
+export const RIOT_REGIONS = ['kr', 'euw', 'na', 'riot'] as const;
+/** With only the kill switch on (no admin), a Riot region needs this many boards in its master bracket... */
+export const RIOT_MIN_BOARDS = 2000;
+/** ...and at least this many comps. */
+export const RIOT_MIN_COMPS = 1;
+
+export const isRiotRegion = (region: string) => region !== CN_REGION;
+
+/** A bracket the index lists for a region and patch. */
+export function tierEntry(index: TftIndex | null, patch: string, region: string, tier: TftBracket): TftTierEntry | undefined {
+  return index?.patches.find((p) => p.patch === patch)?.sources[region]?.tiers[tier];
+}
+
 /** Where the index says a bracket's statistics file is (undefined when the pipeline has none). */
-export function statsPath(index: TftIndex | null, patch: string, tier: TftBracket): string | undefined {
-  return index?.patches.find((p) => p.patch === patch)?.sources.cn?.tiers[tier]?.stats?.file;
+export function statsPath(index: TftIndex | null, patch: string, region: string, tier: TftBracket): string | undefined {
+  return tierEntry(index, patch, region, tier)?.stats?.file;
+}
+
+/**
+ * The regions the picker offers, CN first. Riot regions are hidden from players until Riot's
+ * Production key is in: they show with the admin switch on (every listed one, so the prototype can
+ * be shown), or when the index's `riotRegions` flag is true and the region's master bracket in the
+ * current patch has enough boards and comps.
+ */
+export function availableRegions(index: TftIndex | null, admin: boolean): string[] {
+  const out = [CN_REGION];
+  if (!index) return out;
+  const flag = index.flags?.riotRegions === true;
+  if (!admin && !flag) return out;
+  const patch = index.patches.find((p) => p.patch === index.current) ?? index.patches[0];
+  for (const r of RIOT_REGIONS) {
+    const m = patch?.sources[r]?.tiers.master;
+    if (admin ? Boolean(m) : Boolean(m && m.boards >= RIOT_MIN_BOARDS && m.comps >= RIOT_MIN_COMPS)) out.push(r);
+  }
+  return out;
+}
+
+/** The stored region when it is on offer, else CN. */
+export function resolveRegion(stored: string | null | undefined, available: string[]): string {
+  return stored && available.includes(stored) ? stored : CN_REGION;
+}
+
+/** A Riot region has one bracket (Master+); CN has the pick. */
+export function bracketFor(region: string, picked: TftBracket): TftBracket {
+  return isRiotRegion(region) ? 'master' : picked;
+}
+
+/** The region saved last, or null. */
+export function readStoredRegion(storage: Pick<Storage, 'getItem'> | undefined): string | null {
+  try {
+    const v = storage?.getItem('tft-region');
+    return v && /^[a-z]+$/.test(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether a statistics rate counts boards (Riot) rather than unit or item appearances (Tencent). Read from the file's `rateKinds`. */
+export function ratesAreBoards(stats: Pick<TftStats, 'rateKinds'> | undefined, field: 'units' | 'items' | 'traits'): boolean {
+  return stats?.rateKinds?.[`${field}.playRate`] === 'boards';
 }
 
 /** The set data file of a patch. */
@@ -381,8 +456,8 @@ export function setPath(index: TftIndex | null, patch: string): string | undefin
 }
 
 /** The daily history file of a bracket (spans patches). */
-export function historyPath(index: TftIndex | null, tier: TftBracket): string | undefined {
-  return index?.history?.cn?.[tier]?.file;
+export function historyPath(index: TftIndex | null, region: string, tier: TftBracket): string | undefined {
+  return index?.history?.[region]?.[tier]?.file;
 }
 
 /**

@@ -10,18 +10,19 @@
   import TftUnit from './TftUnit.svelte';
   import { compact, dec, num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
-  import { compName, ratePct, type TftBracket, type TftStats, type TftUnitStat } from '../../lib/tft';
+  import { compName, isRiotRegion, ratePct, type TftBracket, type TftStats, type TftUnitStat } from '../../lib/tft';
   import { go } from '../../lib/state.svelte';
-  import { historyState, label, nameOf, sectionOn, setState, tierState } from '../../lib/tft.svelte';
+  import { currentRegion, historyState, label, nameOf, sectionOn, setState, tierState } from '../../lib/tft.svelte';
   import { assistant } from '../../lib/tft-page.svelte';
   import { assistBuilds, assistItems, compsWithUnit, type Fit } from '../../lib/tft-stats';
 
-  let { unit, data, patch, tier }: { unit: TftUnitStat; data: TftStats; patch: string; tier: TftBracket } = $props();
+  let { unit, data, patch, tier, exact = false }: { unit: TftUnitStat; data: TftStats; patch: string; tier: TftBracket; exact?: boolean } = $props();
+  const region = $derived(currentRegion());
 
   const set = $derived(setState(patch)?.data);
-  const hist = $derived(historyState(tier));
+  const hist = $derived(historyState(region, tier));
   const comps = $derived.by(() => {
-    const s = tierState(patch, tier);
+    const s = tierState(patch, region, tier);
     return s?.data ? compsWithUnit(s.data.comps, unit.unit).slice(0, 8) : null;
   });
   const items = $derived(assistItems(unit.items, assistant.held, set));
@@ -101,7 +102,7 @@
         <tbody>
           {#each comps as c (c.comp.id)}
             <tr class:dimr={!c.comp.ranked}>
-              <td class="who"><button class="tft-link" onclick={() => go({ name: 'tftComps', patch, tier, comp: c.comp.id })}>{compName(c.comp, nameOf)}</button>{#if !c.comp.ranked}<span class="small-tag">{t('tft.small')}</span>{/if}</td>
+              <td class="who"><button class="tft-link" onclick={() => go({ name: 'tftComps', patch, tier: isRiotRegion(region) ? undefined : tier, comp: c.comp.id })}>{compName(c.comp, nameOf)}</button>{#if !c.comp.ranked}<span class="small-tag">{t('tft.small')}</span>{/if}</td>
               <td title={t('tft.unitTip', ratePct(c.share), num(c.comp.boards))}>{ratePct(c.share)}%</td>
               <td>{dec(c.avgPlace, 2)}</td>
               <td>{num(c.comp.boards)}</td>
@@ -117,10 +118,10 @@
   {#if sectionOn('trends')}
     <section class="tft-sect">
       <h4 class="tft-h">{t('tft.byDate')}<small>{t('tft.byDateUnit')}</small></h4>
-      {#if hist?.data}<TftSeriesChart history={hist.data} kind="units" id={unit.unit} />{:else if hist?.status === 'loading' || !hist}<p class="tft-note">{t('common.loading')}</p>{:else}<p class="tft-note">{t('tft.trendNone')}</p>{/if}
+      {#if hist?.data}<TftSeriesChart history={hist.data} kind="units" id={unit.unit} />{:else if hist?.status === 'loading' || !hist}<p class="tft-note">{t('common.loading')}</p>{:else}<p class="tft-note">{t(isRiotRegion(region) ? 'tft.noHistoryRiot' : 'tft.trendNone')}</p>{/if}
     </section>
   {/if}
-  <p class="tft-note">{t('tft.unitsEstimate', ratePct(unit.playRate), data.estimates.unitsPerBoard)}</p>
+  <p class="tft-note">{exact ? t('tft.unitsExact', ratePct(unit.playRate)) : t('tft.unitsEstimate', ratePct(unit.playRate), data.estimates.unitsPerBoard)}</p>
 </div>
 
 <style>
