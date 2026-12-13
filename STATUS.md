@@ -150,12 +150,13 @@ Version: 1.0.38
   Data: `tools/tft/` publishes `index.json` and `<patch>/cn/<tier>.json` to the `tft` branch (32
   fixture tests, `node --test`; `node probe-cn.mjs`). Tencent's listed comps cover about 38% of
   boards and place better than average; the app says so. Per comp: builds, units with star split,
-  items, augments by pick slot, measured hex positions (64 of 90 comps), the most common board at
-  each level 3-9 (`transitions`). Tencent's per-hex and per-board "win_rate" is neither top 1 nor
+  items, augments by pick slot, measured hex positions (67 of 97 comps), the most common board at
+  each level 3-10 (`transitions`). Tencent's per-hex and per-board "win_rate" is neither top 1 nor
   top 4, so the app shows it as "Tencent rate" after share and n. Neither CN nor Riot has round data.
-  Unverified: left-right direction of the hex columns (the data is symmetric); positions and
-  transitions in the app with real data (the `tft` branch gets them at the next pipeline run);
-  the `tft` files grew 38-100% with them (all ranks 1.8 MB, about 10x smaller gzipped).
+  The `tft` branch is one force-pushed commit, so the repo ruleset protect-main excludes
+  `refs/heads/tft` (2026-12-12). Positions and level boards checked in the dev app with real data.
+  Unverified: left-right direction of the hex columns (the data is symmetric). The `tft` files
+  grew 38-100% with them (all ranks 2.0 MB, about 10x smaller gzipped).
 
 - Code signing, so antivirus stops flagging the installer: apply to SignPath Foundation (free for OSI-licensed projects; the user applies with their own account). It also needs a "Code signing policy" section in README with their credit line, team roles and a privacy statement (the app contacts Riot, op.gg, Community Dragon, Tencent and GitHub; update checks can be turned off), and every release approved by hand in SignPath. Check first that nothing bundled is non-OSI (the CC BY-SA wiki lines in mayhem.json). Then sign in release.yml. Meanwhile: report the false positive to Huorong and Microsoft per version.
 
