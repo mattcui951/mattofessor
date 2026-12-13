@@ -72,7 +72,13 @@ Cada jugador de cada partida recibe una puntuación de rendimiento de 0,0 a 10,0
 
 ### Teamfight Tactics
 
-Cambia el carril de League a TFT para ver las composiciones del parche actual, a partir de millones de partidas clasificatorias de TFT en los servidores de China: letras de nivel, puesto medio, porcentajes de top 4 y de victorias, y cuántas partidas hay detrás de cada cifra. Abre una composición para ver sus tableros en cada nivel, dónde se coloca cada unidad, los objetos y las estrellas de sus unidades, cómo le va en cada rango y sus aumentos por elección (solo puesto medio). Elige un rango, busca una unidad, un rasgo, un objeto o un aumento, y marca como favoritas las composiciones que te gusten. Las composiciones con muy pocas partidas se ocultan salvo que las pidas. Durante una partida de TFT, Mattofessor no muestra nada: las normas de Riot para TFT no permiten el reconocimiento ni la ayuda en directo.
+Cambia el carril de League a TFT para ver las composiciones del parche actual, a partir de millones de partidas clasificatorias de TFT en los servidores de China: letras de nivel, puesto medio, porcentajes de top 4 y de victorias, y cuántas partidas hay detrás de cada cifra. Abre una composición para ver sus tableros en cada nivel, dónde se coloca cada unidad, los objetos y las estrellas de sus unidades, cómo le va en cada rango y en los últimos días, y sus aumentos por elección (solo puesto medio). Elige un rango, busca una unidad, un rasgo, un objeto o un aumento, y marca como favoritas las composiciones que te gusten. Las composiciones con muy pocas partidas se ocultan salvo que las pidas.
+
+Unidades, Objetos, Rasgos y Aumentos tienen sus propias páginas: los mejores objetos y las builds completas de cada unidad, con un asistente de objetos que las reduce a los componentes que tienes, las composiciones en las que aparece y cómo le ha ido día a día; los mejores portadores y la receta de cada objeto; cada rasgo por tramos. Tendencias muestra qué composiciones y unidades suben o bajan. Cada composición tiene una guía: cuándo subir de nivel y hacer reroll, tableros iniciales de ejemplo, dificultad y consejos, escrita por nosotros y separada de las cifras.
+
+Las herramientas funcionan sin cuenta: un creador de equipos con rasgos, objetos y aumentos que guarda tableros y los comparte como código, tus propias listas de niveles de composiciones (guardadas aquí, compartidas como código o como imagen), las tablas del set con probabilidades de la tienda, reserva de unidades, XP, oro y aumentos con sus fuentes, y la cuadrícula de recetas de objetos.
+
+Durante una partida de TFT, Mattofessor no muestra nada: las normas de Riot para TFT no permiten el reconocimiento ni la ayuda en directo.
 
 ### Pequeños detalles
 
@@ -120,6 +126,7 @@ El cliente de League oculta las derrotas en clasificatorias de los demás jugado
 - Composiciones de Teamfight Tactics: las estadísticas públicas de TFT de Tencent para los servidores de China, consultadas cuatro veces al día.
   Tencent solo cuenta los tableros que asocia a una composición (unos dos de cada cinco), así que la
   aplicación muestra el tamaño de cada muestra y lo recientes que son las cifras.
+- Tablas de Teamfight Tactics (probabilidades de la tienda, reserva, XP, oro, aumentos): las notas del parche de Riot y referencias conocidas de la comunidad, mantenidas a mano para cada set; cada tabla indica sus fuentes y cuándo se comprobó.
 
 ## Licencia
 

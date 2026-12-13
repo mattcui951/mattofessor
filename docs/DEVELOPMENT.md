@@ -45,8 +45,9 @@ so a dev run never opens the installed app's database.
 
 Debug builds serve a JSON bridge on `http://127.0.0.1:17431`; with the dev server running,
 `http://localhost:1431/` (`#overlay`, `#spells`) renders the real UI in a browser with live data.
-TFT Comps (`#/tft/comps`) reads the `tft` branch through the bridge; `?standalone` (no debug app
-needed) uses `src/dev/tft-sample.json`, and `?tftstale`, `?tftoffline`, `?tftempty`, `?tftnoaug` and
+The TFT pages (`#/tft/comps`, `units`, `items`, `traits`, `augments`, `trends`, `builder`, `lists`,
+`tables`, `recipes`) read the `tft` branch through the bridge; `?standalone` (no debug app needed)
+uses `src/dev/tft-sample.json` and the `tft-stats`, `tft-set` and `tft-history` samples, and `?tftstale`, `?tftoffline`, `?tftempty`, `?tftnoaug` and
 `?tftgame` show the other states.
 
 ### Test a game without playing
@@ -150,8 +151,9 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   Earlier patches come from its `index.json` (patch picker, win rate by patch).
   Downloads are checked against the published SHA-256 sums. The app shows this credit wherever
   these numbers appear, and Mattofessor stays free (non-commercial).
-- **Hand-written content**: the admin's Hextech ARAM builds and the item and champion tier lists,
-  in `content.json` on this repository's `content` branch. Every app checks it every 3 minutes
+- **Hand-written content**: the admin's Hextech ARAM builds, the item and champion tier lists and
+  the TFT comp guides (`tftGuides`: stage-round plan, early boards, difficulty, tips; edited in a
+  comp's Guide tab), in `content.json` on this repository's `content` branch. Every app checks it every 3 minutes
   (the branch's latest commit through GitHub's API, then the file at that commit) and starts from
   the copy it shipped with (`src-tauri/data/content.json`). The admin edits it in the app
   (Settings > Admin), which publishes through the GitHub CLI (`gh`). Only a copy whose `gh`
@@ -180,7 +182,7 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   Apps check the branch every 30 minutes (`src-tauri/src/branch.rs`, shared with `content`) and
   start from the copy they shipped with (`src-tauri/data/`), whichever was built later. To try
   it: `cd tools/refresh-data && npm ci && npx playwright install chromium && node refresh.mjs`.
-- **TFT comp statistics** (not shown in the app yet), on this repository's `tft` branch, written
+- **TFT statistics** (the TFT pages), on this repository's `tft` branch, written
   every 6 hours by `.github/workflows/tft-data.yml` (`tools/tft`, Node, no dependencies). One
   source so far: Tencent's statistics for the Chinese servers (`POST
   https://mlol.qt.qq.com/go/exploit/proxy`, no login; `tools/tft/cn.mjs` lists the data sets),
@@ -189,12 +191,25 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   tier's comps: boards, average placement with a 95% interval, top 1 / top 4, builds, augments,
   items per unit, final level, the component items of each build, stats for each unit of the
   comp (star share, items, top 1 / top 4, change since the last period) and, where Tencent has
-  them, the hexes each unit stands on (`positions`, row 1 = front). Rows under the sample
+  them, the hexes each unit stands on (`positions`, row 1 = front). Next to each tier file, `<tier>.stats.json`
+  holds units (best items and builds), items (holders), traits by breakpoint (rolled up from the
+  comps' main traits) and augments by pick slot (average place and share only: no win rates);
+  units' and items' board counts are estimates (Tencent gives shares of unit appearances).
+  `<patch>/set.json` holds the set's units, traits, items with recipes and augments, and
+  `history/cn/<tier>.json` a daily summary per comp and unit for up to 90 days (units backfilled
+  from Tencent's day window; comps from the first run on). The index lists every file under a
+  `file` key, which is how the app's `tft_file` command knows what it may fetch. Index `flags`
+  (`units`, `items`, `traits`, `augments`, `trends`, `builder`, `lists`, `tables`, `recipes`) turn
+  a page off for every install. Rows under the sample
   floors (`FLOORS` in `tools/tft/build.mjs`) are left out; comps under 0.05% of a tier's
   boards are listed but not ranked. Tencent counts only boards it matches to a comp (about 38% of
   them, placing better than average), and has no round-by-round data. The branch is one commit,
-  replaced on each publish; a run that fails publishes nothing. Try it with
+  replaced on each publish (so the `protect-main` ruleset excludes `refs/heads/tft`); a run that
+  fails publishes nothing. Try it with
   `cd tools/tft && node --test && node probe-cn.mjs && node build.mjs --out out`.
+- **TFT reference tables** (shop odds, pool, XP, gold, augment odds, the set mechanic): kept by
+  hand per set in `src/lib/tft-tables/` (one file per set), each with its sources and the date
+  they were checked; numbers with a single source are marked less certain in the app.
 - Augment names and icons: Riot's game data via [CommunityDragon](https://communitydragon.org).
 - Item stats and effects (hover cards): Data Dragon's item descriptions, in the UI language.
 - Item roles (the shop's Fighter, Marksman, ... filter, `mItemAttributes`): CommunityDragon's

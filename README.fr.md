@@ -72,7 +72,13 @@ Chaque joueur de chaque partie reçoit un score de performance de 0,0 à 10,0 et
 
 ### Teamfight Tactics
 
-Faites passer le rail de League à TFT pour voir les compos du patch actuel, tirées de millions de parties classées de TFT sur les serveurs chinois : lettres de rang, place moyenne, taux de top 4 et de victoire, et le nombre de parties derrière chaque chiffre. Ouvrez une compo pour voir ses plateaux à chaque niveau, où se place chaque unité, les objets et les étoiles de ses unités, ses résultats dans chaque tranche de rang et ses augments par choix (place moyenne seulement). Choisissez une tranche de rang, cherchez une unité, une synergie, un objet ou un augment, et ajoutez aux favorites les compos qui vous plaisent. Les compos avec trop peu de parties sont masquées, sauf si vous les demandez. Pendant une partie de TFT, Mattofessor n'affiche rien : le règlement de Riot pour TFT interdit le repérage et l'aide en direct.
+Faites passer le rail de League à TFT pour voir les compos du patch actuel, tirées de millions de parties classées de TFT sur les serveurs chinois : lettres de rang, place moyenne, taux de top 4 et de victoire, et le nombre de parties derrière chaque chiffre. Ouvrez une compo pour voir ses plateaux à chaque niveau, où se place chaque unité, les objets et les étoiles de ses unités, ses résultats dans chaque tranche de rang et ces derniers jours, et ses augments par choix (place moyenne seulement). Choisissez une tranche de rang, cherchez une unité, une synergie, un objet ou un augment, et ajoutez aux favorites les compos qui vous plaisent. Les compos avec trop peu de parties sont masquées, sauf si vous les demandez.
+
+Unités, Objets, Synergies et Augments ont leurs propres pages : les meilleurs objets et les builds complets de chaque unité, avec un assistant d'objets qui les restreint aux composants que vous avez, les compos où elle apparaît et ses résultats jour par jour ; les meilleurs porteurs et la recette de chaque objet ; chaque synergie par palier. Tendances montre quelles compos et quelles unités montent ou baissent. Chaque compo a un guide : quand monter de niveau et rouler, plateaux de début d'exemple, difficulté et conseils, écrit par nous et séparé des chiffres.
+
+Les outils fonctionnent sans compte : un créateur d'équipe avec synergies, objets et augments qui enregistre les plateaux et les partage sous forme de code, vos propres tier lists de compos (enregistrées ici, partagées sous forme de code ou d'image), les tableaux du set avec les probabilités de la boutique, le pool, l'XP, l'or et les augments et leurs sources, et la grille des recettes d'objets.
+
+Pendant une partie de TFT, Mattofessor n'affiche rien : le règlement de Riot pour TFT interdit le repérage et l'aide en direct.
 
 ### Petits plus
 
@@ -120,6 +126,7 @@ Le client League masque les défaites en classé des autres joueurs. Avec une cl
 - Compos de Teamfight Tactics : les statistiques publiques de TFT de Tencent pour les serveurs chinois, vérifiées quatre fois par jour.
   Tencent ne compte que les plateaux qu'il rattache à une compo (environ deux sur cinq), donc
   l'application affiche la taille de chaque échantillon et la fraîcheur des chiffres.
+- Tableaux de Teamfight Tactics (probabilités de la boutique, pool, XP, or, augments) : les notes de patch de Riot et des références connues de la communauté, tenues à la main pour chaque set ; chaque tableau indique ses sources et la date de vérification.
 
 ## Licence
 

@@ -135,28 +135,31 @@ Version: 1.0.38
 
 ## Next
 
-- TFT mode (planned 2026-12-12). Done: CN pipeline (1b) and the app's Comps screen (1c, 2026-12-13).
-  Next: 2 (stat pages: units, items, traits, augments on CN data), 2b tools (Team Builder, tables,
-  recipes), 2c trends (daily history), 3 guide content (stage-round plan, early boards, difficulty),
-  then the static pinned comp card in game. Riot side (R0-R3) waits on the user: product
-  registration, the `RIOT_API_KEY` secret, the private repo; R3 (Production key) adds lobby views
-  (counters, contested rate, placement 1-8, Data Explorer, leaderboard). Later, needs login: my match
-  history, LP history, stream overlay, postgame recap, RSO.
+- TFT mode (planned 2026-12-12). Done: CN pipeline (1b), Comps screen (1c), stat pages (2), tools
+  (2b), trends (2c) and comp guides (3), all 2026-12-13. Next: the static pinned comp card in game
+  (5). Riot side (R0-R3) waits on the user: product registration, the `RIOT_API_KEY` secret, the
+  private repo; R3 (Production key) adds lobby views (counters, contested rate, placement 1-8, Data
+  Explorer, leaderboard). Later, needs login: my match history, LP history, stream overlay, postgame
+  recap, RSO.
   Rules (Riot TFT policy, decided 2026-12-12): every allowed MetaTFT feature at least as well, none
   of the not-allowed ones (scouting, Win Chance, matchup tracker, live board, shop/augment/item
-  hints); augments show average place only and no win rate on Legend-based augments; each section
-  has a kill switch in `index.json` `flags` (`augments` so far). Survey and plan:
-  `.lavish/tft-metatft-parity.html`, `.lavish/tft-mode-plan.html`.
-  Data: `tools/tft/` publishes `index.json` and `<patch>/cn/<tier>.json` to the `tft` branch (32
-  fixture tests, `node --test`; `node probe-cn.mjs`). Tencent's listed comps cover about 38% of
-  boards and place better than average; the app says so. Per comp: builds, units with star split,
-  items, augments by pick slot, measured hex positions (67 of 97 comps), the most common board at
-  each level 3-10 (`transitions`). Tencent's per-hex and per-board "win_rate" is neither top 1 nor
-  top 4, so the app shows it as "Tencent rate" after share and n. Neither CN nor Riot has round data.
-  The `tft` branch is one force-pushed commit, so the repo ruleset protect-main excludes
-  `refs/heads/tft` (2026-12-12). Positions and level boards checked in the dev app with real data.
-  Unverified: left-right direction of the hex columns (the data is symmetric). The `tft` files
-  grew 38-100% with them (all ranks 2.0 MB, about 10x smaller gzipped).
+  hints); augments show average place and share only, never a win rate; each page has a kill switch
+  in `index.json` `flags`. Survey and plan: `.lavish/tft-metatft-parity.html`,
+  `.lavish/tft-mode-plan.html`.
+  Data (`tools/tft/`, 45 fixture tests): per bracket a comp file and a stats file, per patch a set
+  file, per bracket a daily history (comps from 2026-12-13, units backfilled 10 days from Tencent's
+  day window). Tencent's listed comps cover about 38% of boards and place better than average; the
+  app says so. Unit and item board counts are estimates (Tencent gives shares of unit appearances);
+  traits are rolled up from the comps' main traits only; below_gold has no Tencent rankings. The
+  per-hex and per-board "win_rate" is neither top 1 nor top 4 (shown as "Tencent rate"). No round
+  data anywhere. The `tft` branch is one force-pushed commit, so the ruleset protect-main excludes
+  `refs/heads/tft`. Set tables are hand-kept in `src/lib/tft-tables/` with sources; the rounds
+  table is missing (no reliable Set 19 source) and gold streak numbers have one source.
+  Unverified: left-right direction of the hex columns; the guide editor against the real
+  `content` branch (tested only in the standalone mock, which never publishes); list PNG export and
+  "Copy image" inside the Tauri window; builder keyboard placement by Tab; standard levelling plans
+  rest on two community guides (sources in `src/lib/tft-guide.ts`). Trends for comps need a few
+  days of history.
 
 - Code signing, so antivirus stops flagging the installer: apply to SignPath Foundation (free for OSI-licensed projects; the user applies with their own account). It also needs a "Code signing policy" section in README with their credit line, team roles and a privacy statement (the app contacts Riot, op.gg, Community Dragon, Tencent and GitHub; update checks can be turned off), and every release approved by hand in SignPath. Check first that nothing bundled is non-OSI (the CC BY-SA wiki lines in mayhem.json). Then sign in release.yml. Meanwhile: report the false positive to Huorong and Microsoft per version.
 
@@ -210,6 +213,12 @@ Version: 1.0.38
 
 ## Recently done
 
+- TFT stat pages, tools, trends and guides (2, 2b, 2c, 3; 2026-12-13): Units (item assistant, builds,
+  comps, daily chart), Items, Traits, Augments (avg place and share only), Trends (risers, fallers,
+  charts), Team Builder (share codes TB1, saved boards, open from a comp), Comp Lists (TL1, PNG),
+  Tables, Recipes, and a Guide tab per comp (standard plan when none is written; admin editor).
+  Backend `tft_file` serves any file the index lists. Checked in the dev app with live data (units,
+  guide tab) and in the standalone preview (every page and state).
 - TFT Comps screen (1c, 2026-12-13): League | TFT switch at the top of the rail; TFT Comps with
   patch, rank bracket, sort, search, favourites and hidden comps; tier letters only above the
   sample floor; freshness line with stale and offline states; comp detail tabs Boards (levels 3-9,
