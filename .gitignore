@@ -5,3 +5,4 @@ src-tauri/gen/
 tools/.mock/
 .lavish/
 __pycache__/
+tools/tft/out/

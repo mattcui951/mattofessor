@@ -1,0 +1,11 @@
+{
+  "name": "mattofessor-tft",
+  "private": true,
+  "type": "module",
+  "description": "Builds the tft branch: Teamfight Tactics comp statistics (Tencent's CN statistics now, Riot's TFT match API later).",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "probe:cn": "node probe-cn.mjs",
+    "test": "node --test"
+  }
+}

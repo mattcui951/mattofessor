@@ -1,0 +1,82 @@
+# Keeps the `tft` branch current: Teamfight Tactics comp statistics for the app's TFT screens,
+# built by tools/tft. Now one source, Tencent's statistics for the Chinese servers (no key);
+# Riot's regions join later, never merged with CN.
+#
+# The branch is one commit, replaced on each publish. A run that finds nothing new publishes
+# nothing (but publishes at least once a day, so the app can tell a quiet day from a stopped
+# job). A run that fails publishes nothing: the branch keeps its last good data and GitHub emails
+# the failure. Runs fail when Tencent's patch is not Data Dragon's, when no comps come back, or
+# when too many comps fail or have unknown ids.
+name: TFT data
+
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tft-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Test
+        working-directory: tools/tft
+        run: node --test
+
+      # The branch as it is: the previous patch carries over, and new files are compared to it.
+      - name: Check out the tft branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin tft; then
+            git worktree add "$RUNNER_TEMP/tft" FETCH_HEAD
+            git -C "$RUNNER_TEMP/tft" switch -c tft
+          else
+            git worktree add --detach "$RUNNER_TEMP/tft"
+            git -C "$RUNNER_TEMP/tft" switch --orphan tft
+          fi
+
+      - name: Build
+        id: build
+        working-directory: tools/tft
+        run: node build.mjs --out "$RUNNER_TEMP/out" --prev "$RUNNER_TEMP/tft" --raw "$RUNNER_TEMP/raw"
+
+      # What Tencent sent (statistics only, no player data), for checking a bad run later.
+      - name: Keep the raw answers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tft-raw
+          path: ${{ runner.temp }}/raw
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # One commit, no history: the files are rebuilt in full every run and the raw answers are kept
+      # above, so old copies would only grow the repository (about 0.3 MB a day).
+      - name: Publish to the tft branch when it changed
+        if: steps.build.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/tft"
+          git checkout -q --orphan tft-next
+          git rm -rq --cached . 2>/dev/null || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "$RUNNER_TEMP/out/." .
+          git add -A
+          git commit -q -m "TFT data (patch ${{ steps.build.outputs.patch }}, CN data of ${{ steps.build.outputs.stat_date }})"
+          git push --force origin tft-next:tft

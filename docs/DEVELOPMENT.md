@@ -17,6 +17,7 @@ For contributors: how the app is laid out, where its data comes from in detail, 
 | `src-tauri/src/data.rs` | Refreshed Hextech ARAM modifiers, rules and patch notes: following the `data` branch |
 | `src-tauri/src/branch.rs` | Reading a branch of this repository at its latest commit |
 | `tools/refresh-data/` | Builds the `data` branch (run by `.github/workflows/refresh-data.yml`) |
+| `tools/tft/` | Builds the `tft` branch, Teamfight Tactics comp statistics (run by `.github/workflows/tft-data.yml`); the app side is not built yet |
 | `src-tauri/src/cards.rs` | Augment card reader: finds the offered cards on screen, places the win rates above them |
 | `src-tauri/src/ocr/` | Text recognition: Windows.Media.Ocr on Windows, Vision on macOS |
 | `src-tauri/src/os/` | The system: processes, other apps' windows, the in-game windows over the game, screen capture (Win32 on Windows; libproc, Quartz, AppKit panels and ScreenCaptureKit on macOS) |
@@ -175,6 +176,19 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   Apps check the branch every 30 minutes (`src-tauri/src/branch.rs`, shared with `content`) and
   start from the copy they shipped with (`src-tauri/data/`), whichever was built later. To try
   it: `cd tools/refresh-data && npm ci && npx playwright install chromium && node refresh.mjs`.
+- **TFT comp statistics** (not shown in the app yet), on this repository's `tft` branch, written
+  every 6 hours by `.github/workflows/tft-data.yml` (`tools/tft`, Node, no dependencies). One
+  source so far: Tencent's statistics for the Chinese servers (`POST
+  https://mlol.qt.qq.com/go/exploit/proxy`, no login; `tools/tft/cn.mjs` lists the data sets),
+  with ids mapped to TFT Data Dragon through Tencent's static data. `index.json` lists the
+  patches (the current one and the one before) and `<patch>/cn/<tier>.json` holds one rank
+  tier's comps: boards, average placement with a 95% interval, top 1 / top 4, builds, augments,
+  items per unit, final level, and the component items of each build. Rows under the sample
+  floors (`FLOORS` in `tools/tft/build.mjs`) are left out; comps under 0.05% of a tier's
+  boards are listed but not ranked. Tencent counts only boards it matches to a comp (about 38% of
+  them, placing better than average), and has no round-by-round data. The branch is one commit,
+  replaced on each publish; a run that fails publishes nothing. Try it with
+  `cd tools/tft && node --test && node probe-cn.mjs && node build.mjs --out out`.
 - Augment names and icons: Riot's game data via [CommunityDragon](https://communitydragon.org).
 - Item stats and effects (hover cards): Data Dragon's item descriptions, in the UI language.
 - Item roles (the shop's Fighter, Marksman, ... filter, `mItemAttributes`): CommunityDragon's
