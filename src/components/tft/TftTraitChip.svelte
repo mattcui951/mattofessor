@@ -2,15 +2,17 @@
   /** A trait at its breakpoint: the icon and the unit count, coloured by how far its steps go. */
   import TftIcon from './TftIcon.svelte';
   import { traitTone, type TftTrait } from '../../lib/tft';
+  import { tip } from '../../lib/hover.svelte';
   import { label } from '../../lib/tft.svelte';
+  import { hasTip, refTip } from '../../lib/tft-tip.svelte';
   import { t } from '../../lib/i18n.svelte';
 
   let { trait, size = 18, count = true }: { trait: TftTrait; size?: number; count?: boolean } = $props();
   const tone = $derived(traitTone(trait.step, trait.steps));
 </script>
 
-<span class="tc {tone}" title={t('tft.traitTip', label('trait', trait.id), trait.count, trait.breakpoint)}>
-  <TftIcon kind="trait" id={trait.id} {size} title="" />
+<span class="tc {tone}" title={hasTip('trait', trait.id) ? undefined : t('tft.traitTip', label('trait', trait.id), trait.count, trait.breakpoint)} use:tip={() => refTip('trait', trait.id, { count: trait.count })}>
+  <TftIcon kind="trait" id={trait.id} {size} title="" tip={false} />
   {#if count}<b class="num">{trait.count}</b>{/if}
 </span>
 

@@ -11,7 +11,10 @@
 //
 // Output: index.json lists each patch's files; <patch>/cn/<tier>.json holds a rank tier's comps,
 // <patch>/cn/<tier>.stats.json its unit, item, trait and augment statistics, <patch>/set.json the
-// set's static data and history/cn/<tier>.json up to 90 days of daily numbers (see stats.mjs).
+// set's static data, <patch>/ref/<lang>.json the reference files (every unit, trait, item and augment
+// with its text, in eight languages: ref.mjs, docs/tft-ref-format.md) and history/cn/<tier>.json up
+// to 90 days of daily numbers (see stats.mjs). A failure building the reference files is logged
+// and the rest is still published.
 //
 // The run fails, and the branch keeps its last good copy, when Tencent's patch is not Data
 // Dragon's, when no comps come back, or when too many comps fail or have unknown ids.
@@ -22,6 +25,7 @@ import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import * as cn from './cn.mjs';
 import { dataDragon, patchOf } from './dd.mjs';
+import { buildRefs } from './ref.mjs';
 import { collectRankings, buildTierStats, buildSet, buildDays, fitPatchDays, mergeHistory, historyFile, pool, StatsError } from './stats.mjs';
 
 export const SCHEMA = 1;
@@ -548,7 +552,8 @@ const REFRESH_AFTER_MS = 20 * 3600 * 1000;
  * Writes the branch tree to `out`: `index.json`, `<patch>/cn/<tier>.json` (one file per rank
  * tier, so the app reads only the one shown) with its `.stats.json`, `<patch>/set.json`,
  * `history/cn/<tier>.json`, the previous patch carried over from `prev`, a README. `extra` is
- * { stats: {tier: file}, set: file, days: {tier: [day]} } from buildCn. History carries over from
+ * { stats: {tier: file}, set: file, days: {tier: [day]}, ref: {lang: file} } (the first
+ * three from buildCn, `ref` from ref.mjs; without `ref` the patch's reference files of `prev` stay). History carries over from
  * `prev` (the branch is replaced whole on each publish, so a file not written here is gone).
  * Returns whether it differs from `prev` enough to commit.
  */
@@ -570,6 +575,8 @@ export function writeBranch(out, prev, header, files, now = Date.now(), extra = 
   for (const [tier, file] of Object.entries(files)) put(`${header.patch}/cn/${tier}.json`, file);
   for (const [tier, file] of Object.entries(extra.stats || {})) put(`${header.patch}/cn/${tier}.stats.json`, file);
   if (extra.set) put(`${header.patch}/set.json`, extra.set);
+  if (extra.ref) for (const [lang, file] of Object.entries(extra.ref)) put(`${header.patch}/ref/${lang}.json`, file);
+  else if (prev && fs.existsSync(path.join(prev, header.patch, 'ref'))) fs.cpSync(path.join(prev, header.patch, 'ref'), path.join(out, header.patch, 'ref'), { recursive: true });
   // History: the previous days of every tier, plus what this run learned.
   const histTiers = new Set([...Object.keys(extra.days || {})]);
   const prevHist = path.join(prev || '', 'history', 'cn');
@@ -587,6 +594,12 @@ export function writeBranch(out, prev, header, files, now = Date.now(), extra = 
   }
 
   const patchInfo = (p) => {
+    const refDir = path.join(out, p, 'ref');
+    const ref = {};
+    for (const name of fs.existsSync(refDir) ? fs.readdirSync(refDir).filter((n) => n.endsWith('.json')).sort() : []) {
+      const f = readJson(path.join(refDir, name));
+      ref[name.slice(0, -5)] = { file: `${p}/ref/${name}`, missing: f.missing };
+    }
     const tierDir = path.join(out, p, 'cn');
     const tiers = {};
     let head = null;
@@ -602,6 +615,7 @@ export function writeBranch(out, prev, header, files, now = Date.now(), extra = 
       patch: p,
       set: head?.set ?? null,
       ...(fs.existsSync(path.join(out, p, 'set.json')) && { setData: { file: `${p}/set.json` } }),
+      ...(Object.keys(ref).length && { ref }),
       ddVersion: head?.ddVersion ?? null,
       sources: { cn: { statDate: head?.statDate ?? null, fetchedAt: head?.fetchedAt ?? null, tiers } },
     };
@@ -635,11 +649,24 @@ async function main() {
     fs.writeFileSync(path.join(rawDir, `cn-${raw.fetchedAt.replace(/[:.]/g, '-')}.json.gz`), zlib.gzipSync(JSON.stringify(raw)));
   }
   const { header, files, report, stats, set, days } = buildCn(raw, dd);
-  const { changed } = writeBranch(out, prev, header, files, Date.now(), { stats, set, days });
+  // The reference files must never stop the statistics: a failure is logged and the previous ones stay.
+  let ref = null;
+  try {
+    const r = await buildRefs(raw.static, dd, header, { log: console.log });
+    ref = r.files;
+    console.log(JSON.stringify({ ref: r.report }, null, 1));
+    const missing = Object.entries(r.report.missing).filter(([, n]) => n);
+    if (missing.length) console.log(`::warning::TFT reference texts without a translation: ${missing.map(([l, n]) => `${l} ${n}`).join(', ')} (node tools/tft/ref.mjs --all-missing <dir>)`);
+    for (const w of r.report.warnings) console.log(`::warning::${w}`);
+  } catch (e) {
+    console.log(`::warning::TFT reference files not built: ${e.message}`);
+  }
+  const { changed } = writeBranch(out, prev, header, files, Date.now(), { stats, set, days, ...(ref && { ref }) });
   console.log(JSON.stringify(report, null, 1));
   const size = (rel) => (fs.existsSync(path.join(out, rel)) ? fs.statSync(path.join(out, rel)).size : 0);
   for (const tier of Object.keys(files)) console.log(`${tier}: ${size(`${header.patch}/cn/${tier}.json`)} bytes, stats ${size(`${header.patch}/cn/${tier}.stats.json`)}, history ${size(`history/cn/${tier}.json`)}`);
   console.log(`set: ${size(`${header.patch}/set.json`)} bytes`);
+  for (const lang of ref ? Object.keys(ref) : []) console.log(`ref ${lang}: ${size(`${header.patch}/ref/${lang}.json`)} bytes`);
   console.log(`patch ${header.patch}, data of ${header.statDate}, ${changed ? 'changed' : 'unchanged'}`);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\npatch=${header.patch}\nstat_date=${header.statDate}\n`);
 }

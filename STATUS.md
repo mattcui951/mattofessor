@@ -135,9 +135,19 @@ Version: 1.0.40
 
 ## Next
 
+- Release numbering (decided 2026-12-13): the release that completes TFT mode is 2.0.0, not the
+  next 1.0.x.
 - TFT mode (planned 2026-12-12). Done: CN pipeline (1b), Comps screen (1c), stat pages (2), tools
   (2b), trends (2c), comp guides (3) and the pinned comp card (5), all 2026-12-13. Riot side
   (R0-R1c) live 2026-12-13.
+  Reference texts UI (built 2026-12-13, not released): hover cards for units, traits (active step marked), items
+  and augments on every TFT screen, "Ability and stats" on the unit detail, "What it does" on the item detail, trait
+  descriptions and step texts on Traits, augment text in its row, search by description; all 8 languages, source note,
+  `index.flags.ref === false` kill switch. Built and checked against a sample (`src/dev/tft-ref-sample.json`), not yet
+  against the real `<patch>/ref/*.json` files. No hover cards in the pinned card window or by keyboard focus.
+  Reference data built 2026-12-13 (`tools/tft/ref.mjs`, `ref-i18n/`, published as `<patch>/ref/<lang>.json` with `index.patches[].ref`;
+  all 7 translations complete, missing 0; zh_tw is my own Taiwan wording, worth a native read); not yet published
+  by a real tft-data run, and the app side still reads only the sample.
   Pinned comp card (5, built 2026-12-13, released in 1.0.40): "Pin for my games" in a comp's
   detail freezes a snapshot (`tft-pin.ts`, ~3 KB; backend `tft_pin_get/set`, store key `tft_pin`, event
   `tft-pin`); a TFT game copies it once when it starts (`Core.tft_card`, `tft_card_get`) and the
@@ -164,7 +174,7 @@ Version: 1.0.40
   starts both: a tick waits 60 min in the `tft-clock` environment (wait timer, no runner held),
   starts tft-riot, starts tft-data when its last success is 6 h old, and dispatches the next tick;
   its cron (:07, :37) restarts a stopped chain. Started 2026-12-13 21:02 UTC; the first chained
-  tick (due ~22:03) not yet seen. refresh-data still relies on its own cron.
+  tick ran by itself at 22:03 (started tft-riot, armed the next). refresh-data still relies on its own cron.
   Aggregate (R1c): `tools/tft/riot-build.mjs`, run by tft-data.yml after the CN build (continues
   on error), publishes `<patch>/{kr,euw,na,riot}/master.json` + `.stats.json` and
   `sources.kr|euw|na|riot` in index.json; the app shows them only behind the admin switch or the `riotRegions` flag.

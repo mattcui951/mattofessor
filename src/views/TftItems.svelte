@@ -29,6 +29,7 @@
   import { ratePct, ratesAreBoards, signed, type TftBracket, type TftStats } from '../lib/tft';
   import { kindLabel, label, nameOf } from '../lib/tft.svelte';
   import { tftPage } from '../lib/tft-page.svelte';
+  import { searchTextOf } from '../lib/tft-tip.svelte';
   import { changeDir, filterItems, kindsOf, sortStats, STAT_SORTS } from '../lib/tft-stats';
   import { tick } from 'svelte';
 
@@ -46,10 +47,10 @@
   const shownKind = $derived(kind === 'all' || kinds.includes(kind) ? kind : 'all');
   const rows = $derived.by(() => {
     if (!data) return [];
-    const list = filterItems(data.items, shownKind, query, nameOf).filter((i) => showSmall || i.ranked || i.item === openId);
+    const list = filterItems(data.items, shownKind, query, nameOf, searchTextOf('item')).filter((i) => showSmall || i.ranked || i.item === openId);
     return sortStats(list, sort);
   });
-  const smallHidden = $derived(data && !showSmall ? filterItems(data.items, shownKind, query, nameOf).filter((i) => !i.ranked && i.item !== openId).length : 0);
+  const smallHidden = $derived(data && !showSmall ? filterItems(data.items, shownKind, query, nameOf, searchTextOf('item')).filter((i) => !i.ranked && i.item !== openId).length : 0);
   const kindOptions = $derived([{ value: 'all' as const, label: t('tft.kindAll') }, ...kinds.map((k) => ({ value: k as TftItemKind | 'all', label: kindLabel(k) }))]);
 
   async function toggle(id: string) {

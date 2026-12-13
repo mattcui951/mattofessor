@@ -8,7 +8,7 @@ import { i18n } from './i18n.svelte';
 import { app, go, type Route } from './state.svelte';
 import { loadContent } from './content.svelte';
 import { bracketFor, comparePatch, isRiotRegion, TFT_TIERS, type TftBracket } from './tft';
-import { currentRegion, loadHistory, loadNames, loadSet, loadStats, loadTftIndex, loadTier, savedPick, savePick, sectionOn, setState, statsState, tft, historyState, tierState } from './tft.svelte';
+import { currentRegion, loadHistory, loadNames, loadRef, loadSet, loadStats, loadTftIndex, loadTier, savedPick, savePick, sectionOn, setState, statsState, tft, historyState, tierState } from './tft.svelte';
 import { TFT_FLAG, tftPath, type TftPageRoute } from './tft-stats';
 
 type Need = { stats?: boolean; set?: boolean; history?: boolean; tier?: boolean };
@@ -32,6 +32,10 @@ export function tftPage(name: TftPageRoute['name'], props: () => { patch?: strin
   $effect(() => {
     i18n.lang;
     if (ddVersion) untrack(() => loadNames(ddVersion));
+  });
+  $effect(() => {
+    i18n.lang;
+    if (ready) untrack(() => loadRef(patch));
   });
   $effect(() => {
     if (!ready) return;

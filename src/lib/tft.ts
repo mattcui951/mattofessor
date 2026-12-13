@@ -40,6 +40,8 @@ export type TftIndex = {
     set: number;
     /** The set's static data (`<patch>/set.json`); `set` above stays the set number. */
     setData?: TftFileRef;
+    /** The reference texts per language (`<patch>/ref/<lang>.json`, `docs/tft-ref-format.md`); `missing` = texts still in Chinese. */
+    ref?: Record<string, { file: string; missing: number }>;
     ddVersion: string;
     sources: Record<string, TftSource>;
   }[];

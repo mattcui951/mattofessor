@@ -9,6 +9,7 @@ import { compact } from './format';
 import { adminMode } from './content.svelte';
 import { i18n, t } from './i18n.svelte';
 import { locale } from './locales';
+import { refFile, refLang, type TftRef } from './tft-ref';
 import { availableRegions, historyPath, isRiotRegion, readStoredRegion, resolveRegion, setPath, statsPath, tierEntry, TFT_SCHEMA, TFT_TIERS, type NameOf, type TftBracket, type TftHistory, type TftIndex, type TftSet, type TftStats, type TftTierData } from './tft';
 
 const CDN = 'https://ddragon.leagueoflegends.com/cdn';
@@ -157,6 +158,55 @@ export const sourceOf = (patch: string, r: string) => tft.index?.patches.find((p
 /** Whether a section is on: only an explicit `false` in the index turns it off. */
 export function sectionOn(section: string): boolean {
   return tft.index?.flags?.[section] !== false;
+}
+
+// ---- reference texts ------------------------------------------------------------------
+
+/** The reference file in use: the UI language's (English when that one is not published) for the page's patch. */
+export const tftRef = $state({
+  patch: '',
+  /** The file's language (`en` when the UI language had none). */
+  lang: '',
+  /** Texts the file still has in Chinese. */
+  missing: 0,
+  data: null as TftRef | null,
+  status: 'idle' as 'idle' | 'loading' | 'ok' | 'error',
+});
+let refToken = 0;
+
+/**
+ * Loads `<patch>/ref/<lang>.json` for the UI language (cached like the other files; call again when
+ * the language changes). Nothing is loaded when the index lists none or its `ref` flag is off.
+ */
+export async function loadRef(patch: string, force = false) {
+  const f = refFile(tft.index, patch, refLang(i18n.lang));
+  const token = ++refToken;
+  if (!f) {
+    tftRef.data = null;
+    tftRef.status = 'idle';
+    return;
+  }
+  if (!force && tftRef.status === 'ok' && tftRef.patch === patch && tftRef.lang === f.lang) return;
+  tftRef.status = 'loading';
+  try {
+    const r = await cached(`tft:file:${f.path}`, force ? 0 : TTL, () => api.tftFile<TftRef>(f.path));
+    if (token !== refToken) return;
+    if ((r.data.schema ?? 0) > TFT_SCHEMA) throw new Error('too new');
+    tftRef.data = r.data;
+    tftRef.patch = patch;
+    tftRef.lang = f.lang;
+    tftRef.missing = r.data.missing ?? f.missing;
+    tftRef.status = 'ok';
+  } catch {
+    if (token !== refToken) return;
+    tftRef.data = null;
+    tftRef.status = 'error';
+  }
+}
+
+/** The reference texts to show now, or null (not loaded, none published, or switched off by the index's `ref` flag). */
+export function refData(): TftRef | null {
+  return tft.index?.flags?.ref === false ? null : tftRef.data;
 }
 
 // ---- names and icons -------------------------------------------------------------------

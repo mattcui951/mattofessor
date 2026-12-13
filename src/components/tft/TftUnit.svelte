@@ -5,15 +5,17 @@
    */
   import TftIcon from './TftIcon.svelte';
   import { COST_COLOR } from '../../lib/tft';
+  import { tip } from '../../lib/hover.svelte';
   import { costOf, label } from '../../lib/tft.svelte';
+  import { hasTip, refTip } from '../../lib/tft-tip.svelte';
 
   let { id, size = 30, stars = 0, items = [], title = '', core = true, bare = false }: { id: string; size?: number; stars?: number; items?: string[]; title?: string; core?: boolean; bare?: boolean } = $props();
   const color = $derived(COST_COLOR[costOf(id)] ?? 'var(--seam-strong)');
 </script>
 
-<span class="u" class:flex={!core} style="--c:{color};--s:{size}px" title={[label('unit', id), title].filter(Boolean).join(' - ')}>
+<span class="u" class:flex={!core} style="--c:{color};--s:{size}px" title={hasTip('unit', id) ? undefined : [label('unit', id), title].filter(Boolean).join(' - ')} use:tip={() => refTip('unit', id, { note: title || undefined })}>
   {#if !bare}<span class="stars" aria-hidden="true">{stars > 1 ? '★'.repeat(stars) : ''}</span>{/if}
-  <span class="frame"><TftIcon kind="unit" {id} {size} title="" /></span>
+  <span class="frame"><TftIcon kind="unit" {id} {size} title="" tip={false} /></span>
   {#if !bare}
     <span class="items">
       {#each items as it, i (i)}<TftIcon kind="item" id={it} size={Math.max(11, Math.round(size * 0.42))} />{/each}

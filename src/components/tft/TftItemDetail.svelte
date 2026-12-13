@@ -1,12 +1,14 @@
 <script lang="ts">
   /** An item's detail under its row: the recipe, who holds it best, and the comps that build it. For a component, what it builds into. */
   import TftIcon from './TftIcon.svelte';
+  import RefItemBlock from './ref/RefItemBlock.svelte';
   import TftUnit from './TftUnit.svelte';
   import { compact, dec, num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
   import { compName, isRiotRegion, ratePct, type TftBracket, type TftItemStat } from '../../lib/tft';
   import { go } from '../../lib/state.svelte';
   import { currentRegion, kindLabel, label, nameOf, setState, tierState } from '../../lib/tft.svelte';
+  import { hasTip } from '../../lib/tft-tip.svelte';
   import { buildsInto, compsWithItem, recipeOf } from '../../lib/tft-stats';
 
   /** `exact`: the file's play rate is a share of boards and its boards are counts (Riot), not estimates (Tencent). */
@@ -42,6 +44,13 @@
       </span>
     {/if}
   </div>
+
+  {#if hasTip('item', item.item)}
+    <section class="tft-sect">
+      <h4 class="tft-h">{t('tft.ref.whatItDoes')}</h4>
+      <RefItemBlock id={item.item} note />
+    </section>
+  {/if}
 
   <div class="dgrid">
     <section class="tft-sect">

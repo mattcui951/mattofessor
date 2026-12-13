@@ -19,3 +19,21 @@ export async function dataDragon() {
 
 /** `16.24.1` to `16.24`. */
 export const patchOf = (version) => version.split('.').slice(0, 2).join('.');
+
+/** Data Dragon locales of the reference files, by the app's language code. */
+export const DD_LOCALES = { en: 'en_US', es: 'es_ES', fr: 'fr_FR', ja: 'ja_JP', ko: 'ko_KR', ru: 'ru_RU', zh: 'zh_CN', zh_tw: 'zh_TW' };
+
+/**
+ * Names (and augment descriptions) of one locale: `{ champs: {id: name}, traits, items, augments: {id: {name, description}} }`.
+ */
+export async function ddLocale(version, locale) {
+  const get = async (f) => (await json(`${BASE}/cdn/${version}/data/${locale}/${f}.json`)).data;
+  const [champs, traits, items, augments] = await Promise.all(['tft-champion', 'tft-trait', 'tft-item', 'tft-augments'].map(get));
+  const names = (o) => Object.fromEntries(Object.entries(o).map(([id, v]) => [id, v.name]));
+  return {
+    champs: names(champs),
+    traits: names(traits),
+    items: names(items),
+    augments: Object.fromEntries(Object.entries(augments).map(([id, v]) => [id, { name: v.name, description: v.description || '' }])),
+  };
+}

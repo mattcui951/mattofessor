@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRich } from '../richtext';
+import { parseRich, plainRich } from '../richtext';
 
 const text = (lines: ReturnType<typeof parseRich>) => lines.map((l) => l.map((s) => s.text).join(''));
 
@@ -27,5 +27,23 @@ describe('parseRich', () => {
     expect(text(lines)).toEqual(['任务： 击杀', '', '一', '二']);
     expect(text(parseRich(''))).toEqual([]);
     expect(text(parseRich('a <script>x</script> b'))).toEqual(['a x b']);
+  });
+
+  it('turns %i:scaleAP% icons into stat segments and tftbold into the key tone', () => {
+    const lines = parseRich('<row>(2) 12% %i:scaleAP%，<tftbold>法师</tftbold>获得25% %i:scaleAD%</row><br><br>x%i:unknownIcon%y');
+    expect(text(lines)).toEqual(['(2) 12% AP，法师获得25% AD', '', 'xy']);
+    expect(lines[0].filter((s) => s.stat).map((s) => [s.stat, s.text, s.tone])).toEqual([
+      ['ap', 'AP', 'ap'],
+      ['ad', 'AD', 'ad'],
+    ]);
+    expect(lines[0].find((s) => s.text === '法师')?.tone).toBe('key');
+    expect(JSON.stringify(lines)).not.toContain('%i:');
+  });
+});
+
+describe('plainRich', () => {
+  it('joins the lines of a markup', () => {
+    expect(plainRich('Gain 24 gold.<br><br><tftbold>Next</tftbold> %i:scaleAP% up')).toBe('Gain 24 gold. Next AP up');
+    expect(plainRich('')).toBe('');
   });
 });

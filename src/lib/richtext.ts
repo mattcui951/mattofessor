@@ -4,7 +4,8 @@
  * each with a tone for its color. Nothing is ever put in the page as HTML.
  */
 export type Tone = '' | 'title' | 'stat' | 'magic' | 'physical' | 'true' | 'heal' | 'defense' | 'speed' | 'crit' | 'gold' | 'key' | 'ap' | 'ad' | 'mana';
-export type Seg = { text: string; tone: Tone; dim: boolean };
+/** `stat`: a stat icon of the game's `%i:scaleAP%` markup (key `ap`, `ad`, `as`, `hp`...); `text` is its short English label, drawn by `RichText` in the UI language. */
+export type Seg = { text: string; tone: Tone; dim: boolean; stat?: string };
 /** A line of pieces; an empty line is a paragraph break. */
 export type RichLine = Seg[];
 
@@ -42,6 +43,7 @@ const TONES: Record<string, Tone> = {
   attention: 'key',
   keyword: 'key',
   keywordMajor: 'key',
+  tftbold: 'key',
   keywordStealth: 'key',
   status: 'key',
   OnHit: 'key',
@@ -51,19 +53,52 @@ const TONES: Record<string, Tone> = {
 /** Small print: rules, flavor text, footnotes. */
 const DIM = new Set(['rules', 'flavorText', 'postScriptLeft', 'postScriptRight', 'postScript']);
 
+/** `%i:scaleAP%` stat icons (TFT texts): key and short label. */
+export const STAT_ICONS: Record<string, { key: string; label: string; tone: Tone }> = {
+  scaleAP: { key: 'ap', label: 'AP', tone: 'ap' },
+  scaleAD: { key: 'ad', label: 'AD', tone: 'ad' },
+  scaleAF: { key: 'ad', label: 'AD', tone: 'ad' },
+  scaleAS: { key: 'as', label: 'AS', tone: 'speed' },
+  scaleHealth: { key: 'hp', label: 'HP', tone: 'heal' },
+  scaleArmor: { key: 'armor', label: 'AR', tone: 'defense' },
+  scaleMR: { key: 'mr', label: 'MR', tone: 'defense' },
+  scaleMana: { key: 'mana', label: 'Mana', tone: 'mana' },
+  scaleCrit: { key: 'crit', label: 'Crit', tone: 'crit' },
+  scaleRange: { key: 'range', label: 'Range', tone: 'speed' },
+  scaleDA: { key: 'da', label: 'Dmg', tone: 'physical' },
+  scaleDR: { key: 'dr', label: 'DR', tone: 'defense' },
+  scaleSV: { key: 'omnivamp', label: 'Omni', tone: 'heal' },
+};
+
 const ENTITIES: Record<string, string> = { '&nbsp;': ' ', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 
 export function parseRich(markup: string): RichLine[] {
   const lines: RichLine[] = [[]];
   const stack: string[] = [];
   const push = (text: string) => {
+    if (text.includes('%i:')) {
+      // Stat icons: each is its own segment, never merged with the text around it.
+      let from = 0;
+      for (const m of text.matchAll(/%i:(\w+)%/g)) {
+        pushText(text.slice(from, m.index));
+        from = m.index! + m[0].length;
+        const icon = STAT_ICONS[m[1]];
+        if (m[1] === 'star') pushText('★');
+        else if (icon) lines[lines.length - 1].push({ text: icon.label, tone: icon.tone, dim: stack.some((s) => DIM.has(s)), stat: icon.key });
+      }
+      pushText(text.slice(from));
+      return;
+    }
+    pushText(text);
+  };
+  const pushText = (text: string) => {
     const t = text.replace(/&[a-z#0-9]+;/gi, (e) => ENTITIES[e.toLowerCase()] ?? '');
     if (!t) return;
     const tone = [...stack].reverse().map((s) => TONES[s]).find(Boolean) ?? '';
     const dim = stack.some((s) => DIM.has(s));
     const line = lines[lines.length - 1];
     const last = line[line.length - 1];
-    if (last && last.tone === tone && last.dim === dim) last.text += t;
+    if (last && !last.stat && last.tone === tone && last.dim === dim) last.text += t;
     else line.push({ text: t, tone, dim });
   };
   const re = /<(\/?)([a-zA-Z]+)[^>]*?(\/?)>/g;
@@ -97,4 +132,12 @@ export function parseRich(markup: string): RichLine[] {
   }
   while (out.length && !out[out.length - 1].length) out.pop();
   return out;
+}
+
+/** The text of a markup on one line (stat icons as their short labels), for rows that show a clipped description. */
+export function plainRich(markup: string): string {
+  return parseRich(markup)
+    .map((l) => l.map((s) => s.text).join(''))
+    .filter(Boolean)
+    .join(' ');
 }

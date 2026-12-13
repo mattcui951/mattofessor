@@ -31,7 +31,7 @@
   import { i18n, t } from '../lib/i18n.svelte';
   import { app, go } from '../lib/state.svelte';
   import { baseline, bracketFor, comparePatch, isRiotRegion, searchComps, sortComps, TFT_SORTS, TFT_TIERS, type TftBracket } from '../lib/tft';
-  import { basisText, bracketOptions as bracketOptionsOf, currentRegion, loadNames, loadTftIndex, loadTier, marks, nameOf, savedPick, savePick, tft, tierState } from '../lib/tft.svelte';
+  import { basisText, bracketOptions as bracketOptionsOf, currentRegion, loadNames, loadRef, loadTftIndex, loadTier, marks, nameOf, savedPick, savePick, tft, tierState } from '../lib/tft.svelte';
   import { tick, untrack } from 'svelte';
 
   let { patch: routePatch, tier: routeTier, comp: openId }: { patch?: string; tier?: TftBracket; comp?: string } = $props();
@@ -56,6 +56,10 @@
   $effect(() => {
     i18n.lang;
     if (ddVersion) untrack(() => loadNames(ddVersion));
+  });
+  $effect(() => {
+    i18n.lang;
+    if (patch && tft.index && !tft.tooNew) untrack(() => loadRef(patch));
   });
   $effect(() => {
     const r = region;

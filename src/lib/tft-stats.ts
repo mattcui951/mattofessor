@@ -53,11 +53,13 @@ export function costsOf(units: Pick<TftUnitStat, 'cost'>[]): number[] {
 }
 
 /** Units of the chosen costs (none chosen = all) whose name, trait or best item names contain every word of the query. */
-export function filterUnits(units: TftUnitStat[], costs: number[], query: string, nameOf: NameOf): TftUnitStat[] {
+/** `extra`: more searchable text of an id (the reference descriptions), matched like the names. */
+export type ExtraText = (id: string) => string[];
+export function filterUnits(units: TftUnitStat[], costs: number[], query: string, nameOf: NameOf, extra?: ExtraText): TftUnitStat[] {
   return units.filter((u) => {
     if (costs.length && !costs.includes(u.cost)) return false;
     if (!words(query).length) return true;
-    return hits([nameOf('unit', u.unit) || u.unit, ...u.traits.map((x) => nameOf('trait', x) || x), ...u.items.map((i) => nameOf('item', i.item) || i.item)], query);
+    return hits([nameOf('unit', u.unit) || u.unit, ...u.traits.map((x) => nameOf('trait', x) || x), ...u.items.map((i) => nameOf('item', i.item) || i.item), ...(extra?.(u.unit) ?? [])], query);
   });
 }
 
@@ -69,11 +71,11 @@ export function kindsOf(items: Pick<TftItemStat, 'kind'>[]): TftItemKind[] {
 }
 
 /** Items of a kind ('all' = every kind) whose name or best holders' names contain every word. */
-export function filterItems(items: TftItemStat[], kind: TftItemKind | 'all', query: string, nameOf: NameOf): TftItemStat[] {
+export function filterItems(items: TftItemStat[], kind: TftItemKind | 'all', query: string, nameOf: NameOf, extra?: ExtraText): TftItemStat[] {
   return items.filter((i) => {
     if (kind !== 'all' && i.kind !== kind) return false;
     if (!words(query).length) return true;
-    return hits([nameOf('item', i.item) || i.item, ...i.holders.map((h) => nameOf('unit', h.unit) || h.unit)], query);
+    return hits([nameOf('item', i.item) || i.item, ...i.holders.map((h) => nameOf('unit', h.unit) || h.unit), ...(extra?.(i.item) ?? [])], query);
   });
 }
 
@@ -82,8 +84,8 @@ export type AugmentTier = 'silver' | 'gold' | 'prismatic';
 export const AUGMENT_TIERS: AugmentTier[] = ['silver', 'gold', 'prismatic'];
 
 /** Augments of the chosen tiers (none = all) whose name contains every word. */
-export function filterAugments(rows: TftAugmentStat[], tiers: AugmentTier[], query: string, nameOf: NameOf): TftAugmentStat[] {
-  return rows.filter((a) => (!tiers.length || (a.tier != null && tiers.includes(a.tier))) && (!words(query).length || hits([nameOf('augment', a.augment) || a.augment], query)));
+export function filterAugments(rows: TftAugmentStat[], tiers: AugmentTier[], query: string, nameOf: NameOf, extra?: ExtraText): TftAugmentStat[] {
+  return rows.filter((a) => (!tiers.length || (a.tier != null && tiers.includes(a.tier))) && (!words(query).length || hits([nameOf('augment', a.augment) || a.augment, ...(extra?.(a.augment) ?? [])], query)));
 }
 
 /** Augments by average place (lowest first) or pick share; rows with enough boards first. Never top 1 or top 4. */

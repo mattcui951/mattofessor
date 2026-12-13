@@ -7,12 +7,14 @@
   import TftAssistant from './TftAssistant.svelte';
   import TftIcon from './TftIcon.svelte';
   import TftSeriesChart from './TftSeriesChart.svelte';
+  import RefUnitBlock from './ref/RefUnitBlock.svelte';
   import TftUnit from './TftUnit.svelte';
   import { compact, dec, num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
   import { compName, isRiotRegion, ratePct, type TftBracket, type TftStats, type TftUnitStat } from '../../lib/tft';
   import { go } from '../../lib/state.svelte';
   import { currentRegion, historyState, label, nameOf, sectionOn, setState, tierState } from '../../lib/tft.svelte';
+  import { hasTip } from '../../lib/tft-tip.svelte';
   import { assistant } from '../../lib/tft-page.svelte';
   import { assistBuilds, assistItems, compsWithUnit, type Fit } from '../../lib/tft-stats';
 
@@ -42,6 +44,13 @@
     </div>
     <span class="tft-note">{t('tft.unitDetailN', n)}</span>
   </div>
+
+  {#if hasTip('unit', unit.unit)}
+    <section class="tft-sect">
+      <h4 class="tft-h">{t('tft.ref.abilityStats')}</h4>
+      <RefUnitBlock id={unit.unit} note />
+    </section>
+  {/if}
 
   <TftAssistant {set} fallback={[...unit.items.map((i) => i.item), ...unit.builds.flatMap((b) => b.items)]} />
 

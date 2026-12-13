@@ -53,6 +53,14 @@ uses `src/dev/tft-sample.json` and the `tft-stats`, `tft-set` and `tft-history` 
 (KR, EUW, NA, KR+EUW+NA); `?noadmin` is a player's copy (no picker), `?noadmin&tftriotflag` a player's copy with the
 index's `riotRegions` flag on (only regions with 2,000+ master boards and a comp), `?tftnoriot` an index without Riot regions.
 
+TFT reference texts (hover cards, "Ability and stats", "What it does", trait steps; format in `docs/tft-ref-format.md`):
+`loadRef` in `src/lib/tft.svelte.ts` reads `<patch>/ref/<lang>.json` for the UI language (English when that file is missing),
+lookups are in `src/lib/tft-ref.ts`, the card is `src/components/tft/TftRefCard.svelte` drawn by `HoverLayer`, and
+`TftIcon`, `TftUnit` and `TftTraitChip` attach it. The index flag `ref: false` hides all of it. The standalone preview serves
+`src/dev/tft-ref-sample.json` (zh: the whole set from Tencent; en: hand-written for the top comps only, so other ids show the
+plain name tooltip; ko leaves three abilities in Chinese); `?lang=zh|zh-TW|ko|fr|ru` switches the language, `?tftnoref` drops
+the ref files from the index and `?tftrefoff` sets the kill switch. The pinned card window has no hover cards.
+
 ### Test a game without playing
 
 ```bash
@@ -210,6 +218,16 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   replaced on each publish (so the `protect-main` ruleset excludes `refs/heads/tft`); a run that
   fails publishes nothing. Try it with
   `cd tools/tft && node --test && node probe-cn.mjs && node build.mjs --out out`.
+  Reference texts (`<patch>/ref/<lang>.json`, eight languages, format in `docs/tft-ref-format.md`):
+  `tools/tft/ref.mjs` builds them in the same run, from Tencent's static data (Chinese text and numbers),
+  Data Dragon (names in every language, augment text), CommunityDragon (item stats) and a translation
+  memory, `tools/tft/ref-i18n/<lang>.json`, that holds my translation of each Chinese text with its
+  numbers and names taken out (a template). A balance patch needs no translation work; a patch
+  with new text leaves it Chinese in the file, counted in the index's `ref.<lang>.missing` and
+  in a `::warning::` of the run, never a failure. To fix it: `cd tools/tft && node ref.mjs
+  --all-missing <dir>`, write each template's `t` into `ref-i18n/<lang>.json` under its key (the
+  language's own client terms; `node --test` checks placeholders and tags), commit. A failure
+  building the files is a `::warning::` too and the statistics still publish.
   Riot's regions (KR, EUW1, NA1) are collected hourly by `.github/workflows/tft-riot.yml`
   (`tools/tft/riot-ingest.mjs`): ranked matches of the challenger, grandmaster and master ladders,
   stored as they came from Riot in the private repository `mattcui951/mattofessor-tft-raw`

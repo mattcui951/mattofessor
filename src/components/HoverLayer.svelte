@@ -2,6 +2,7 @@
   /** The floating card of `hover.svelte.ts`: below its anchor, or above when there is no room. */
   import Img from './Img.svelte';
   import RichText from './RichText.svelte';
+  import TftRefCard from './tft/TftRefCard.svelte';
   import { hover } from '../lib/hover.svelte';
 
   let w = $state(0);
@@ -15,13 +16,17 @@
     const vh = window.innerHeight;
     const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), vw - w - 8);
     const below = r.bottom + gap + h <= vh - 8 || r.top - gap - h < 8;
-    return { left, top: below ? r.bottom + gap : r.top - gap - h };
+    const top = below ? r.bottom + gap : r.top - gap - h;
+    return { left, top: Math.max(8, Math.min(top, vh - h - 8)) };
   });
 </script>
 
 {#if hover.info && pos}
   {@const i = hover.info}
-  <div class="hc" class:wide={Boolean(i.body)} role="tooltip" bind:offsetWidth={w} bind:offsetHeight={h} style="left:{pos.left}px;top:{pos.top}px">
+  <div class="hc" class:wide={Boolean(i.body)} class:refc={Boolean(i.ref)} role="tooltip" bind:offsetWidth={w} bind:offsetHeight={h} style="left:{pos.left}px;top:{pos.top}px">
+    {#if i.ref}
+      <TftRefCard target={i.ref} note={i.note} />
+    {:else}
     <div class="top">
       {#if i.icon !== undefined}<Img src={i.icon} size={34} round={i.round} plate={i.plate} />{/if}
       <div class="ttl">
@@ -39,6 +44,7 @@
       </dl>
     {/if}
     {#if i.note}<p>{i.note}</p>{/if}
+    {/if}
   </div>
 {/if}
 
@@ -60,6 +66,12 @@
   .hc.wide {
     width: 330px;
     max-width: calc(100vw - 16px);
+  }
+  .hc.refc {
+    width: 340px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    overflow: hidden;
   }
   .body {
     margin-top: 9px;

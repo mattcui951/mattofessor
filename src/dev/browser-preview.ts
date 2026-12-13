@@ -7,13 +7,14 @@
 // augments, positions, transitions or history). ?noadmin is a player's copy: no picker, CN only. ?noadmin&tftriotflag is a
 // player's copy with the index's `flags.riotRegions` on: only the Riot regions with >= 2000 master boards and a comp
 // are offered (the sample NA has 1,999 boards, so it is left out). ?tftnoriot drops the Riot sources from the index.
-// ?tftriotreal reads the Riot regions' tier and statistics files from the published `tft` branch instead of the sample.
+// ?tftnoref drops the reference texts from the index (names only, the old tooltips), ?tftrefoff sets the index's ref kill switch. ?tftrefreal reads the reference texts (`<patch>/ref/<lang>.json`) from the published `tft` branch. ?tftriotreal reads the Riot regions' tier and statistics files from the published `tft` branch instead of the sample.
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import sample from './tft-sample.json';
 import statsSample from './tft-stats-sample.json';
 import setSample from './tft-set-sample.json';
 import historySample from './tft-history-sample.json';
+import refSample from './tft-ref-sample.json';
 import { en } from '../lib/locales/en';
 import { pinFromComp } from '../lib/tft-pin';
 
@@ -104,10 +105,12 @@ function tftMock(cmd: string, a: Record<string, unknown>) {
   const cur = index.patches[0];
   index.patches.push({ ...structuredClone(cur), patch: '16.23', ddVersion: '16.23.1' });
   if (q.has('tftnoaug')) index.flags = { augments: false };
+  if (q.has('tftrefoff')) index.flags = { ...index.flags, ref: false };
   if (q.has('tftriotflag')) index.flags = { ...index.flags, riotRegions: true };
   // The files the pipeline lists beside the comps (statistics per bracket, set data, history).
   for (const p of index.patches) {
     p.setData = { file: `${p.patch}/set.json` };
+    if (!q.has('tftnoref')) p.ref = Object.fromEntries(REF_LANGS.map((l) => [l, { file: `${p.patch}/ref/${l}.json`, missing: l === 'ko' ? 3 : 0 }]));
     for (const [t, e] of Object.entries(p.sources.cn.tiers) as [string, any][]) e.stats = { file: `${p.patch}/cn/${t}.stats.json`, units: statsSample.units.length, items: statsSample.items.length, traits: statsSample.traits.length, augments: statsSample.augments.length };
   }
   // Riot regions (current patch only, master bracket only, no history).
@@ -153,6 +156,35 @@ function tftMock(cmd: string, a: Record<string, unknown>) {
   return { data, stale };
 }
 
+const REF_LANGS = ['en', 'es', 'fr', 'ja', 'ko', 'ru', 'zh', 'zh_tw'];
+/**
+ * A reference file (`<patch>/ref/<lang>.json`) for the standalone mock: zh is the whole set from Tencent's real
+ * text, en is hand-written for the top comps only (the rest falls back to name tooltips). The other
+ * languages are made from them: es/fr/ja use the English text, ru and fr double it (to try overflow),
+ * ko leaves three unit abilities in Chinese (missing: 3), zh_tw is zh.
+ */
+function refSampleFile(patch: string, lang: string) {
+  const zh = refSample.zh as any;
+  const en = refSample.en as any;
+  if (lang === 'zh' || lang === 'zh_tw') return { ...structuredClone(zh), patch, lang };
+  const f = structuredClone(en);
+  f.patch = patch;
+  f.lang = lang;
+  const longer = (x: any) => {
+    for (const e of Object.values(x as Record<string, any>)) {
+      if (e.text) e.text = `${e.text} ${e.text}`;
+      if (e.ability?.text) e.ability.text = `${e.ability.text}<br><br>${e.ability.text}`;
+      for (const b of e.breakpoints ?? []) b.text = `${b.text} ${b.text}`;
+    }
+  };
+  if (lang === 'ru' || lang === 'fr') for (const k of ['units', 'traits', 'items', 'augments']) longer(f[k]);
+  if (lang === 'ko') {
+    f.missing = 3;
+    for (const id of ['DA_Kobuko19', 'DA_Sona19', 'DA_Jax19']) f.units[id].ability = { ...f.units[id].ability, text: zh.units[id].ability.text };
+  }
+  return f;
+}
+
 /** A statistics, set or history file for the standalone mock: the committed samples, named for the path asked. */
 function tftMockFile(path: string, stale: boolean, old: string) {
   const fetchedAt = stale ? old : new Date(Date.now() - 3 * 3600_000).toISOString();
@@ -167,6 +199,7 @@ function tftMockFile(path: string, stale: boolean, old: string) {
     const part = <T,>(a: T[]) => a.slice(0, Math.max(1, Math.round(a.length * f)));
     return { ...statsSample, patch, tier, fetchedAt, units: empty ? [] : part(statsSample.units), items: empty ? [] : part(statsSample.items), traits: empty ? [] : statsSample.traits, augments: empty ? [] : statsSample.augments };
   }
+  if (/\/ref\/[a-z_]+\.json$/.test(path)) return refSampleFile(patch, path.split('/')[2].replace('.json', ''));
   if (path.endsWith('/set.json')) return { ...setSample, patch, fetchedAt };
   const tier = path.split('/')[2].replace('.json', '');
   return { ...historySample, tier, fetchedAt, days: empty ? [] : historySample.days };
@@ -297,13 +330,18 @@ mockIPC(
       case 'tft_index':
       case 'tft_tier':
       case 'tft_file': {
+        if (/[?&]tftrefreal/.test(location.search) && cmd === 'tft_file' && /\/ref\/[a-z_]+\.json$/.test(String(a.path))) {
+          const r = await fetch(`https://raw.githubusercontent.com/mattcui951/mattofessor/tft/${a.path}`);
+          if (!r.ok) throw `not found (${r.status})`;
+          return { data: await r.json(), stale: false };
+        }
         if (/[?&]tftriotreal/.test(location.search) && (cmd === 'tft_tier' ? a.region !== 'cn' : /^[\d.]+\/(kr|euw|na|riot)\//.test(String(a.path)))) {
           const path = cmd === 'tft_tier' ? `${a.patch}/${a.region}/${a.tier}.json` : String(a.path);
           const r = await fetch(`https://raw.githubusercontent.com/mattcui951/mattofessor/tft/${path}`);
           if (!r.ok) throw `not found (${r.status})`;
           return { data: await r.json(), stale: false };
         }
-        if (standalone || /[?&]tft(stale|offline|empty|noaug|riotflag|noriot|riotreal)/.test(location.search)) return tftMock(cmd, a);
+        if (standalone || /[?&]tft(stale|offline|empty|noaug|riotflag|noriot|riotreal|refreal|noref|refoff)/.test(location.search)) return tftMock(cmd, a);
         if (cmd === 'tft_file') return call(cmd, { path: a.path });
         return cmd === 'tft_index' ? call(cmd) : call(cmd, { patch: a.patch, region: a.region, tier: a.tier });
       }

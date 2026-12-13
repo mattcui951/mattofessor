@@ -1,0 +1,1726 @@
+{
+ "f1a8b76e15324ca3d98d56f6e3e5a1e125423abd": {
+  "zh": "魔法坦克",
+  "t": "Tanque mágico"
+ },
+ "91bd8aae13f29e86f9140165c9e3d7d26b218f11": {
+  "zh": "结茧",
+  "t": "Capullo"
+ },
+ "c0f32d380e1672d762302defda56e6dea4991d9a": {
+  "zh": "变为蜘蛛形态，获得⟦0⟧生命值。随后向本回合造成最多伤害的敌人发射蛛网，晕眩命中的第一个敌人⟦1⟧秒，并造成⟦2⟧魔法伤害。<br><br>后续施放会治疗⟦3⟧生命值，然后发射蛛网。",
+  "t": "Se transforma en araña y obtiene ⟦0⟧ de vida. Luego lanza una telaraña al enemigo que más daño ha infligido esta ronda, aturdiendo al primer enemigo alcanzado durante ⟦1⟧ s e infligiendo ⟦2⟧ de daño mágico.<br><br>Los lanzamientos posteriores curan ⟦3⟧ de vida y luego lanzan la telaraña."
+ },
+ "b138c3f28a9dbf9b5c5798c07dc3e387ccbdc454": {
+  "zh": "混伤专家",
+  "t": "Especialista híbrido"
+ },
+ "e2769b7840ad7d46578c0872f82b5ed52fe2b497": {
+  "zh": "硬石摇滚",
+  "t": "Hard rock"
+ },
+ "f6d57aefae5816bd03247c2be2f30a76a5f01b04": {
+  "zh": "被动：每第三次攻击会转为投掷岩石，造成⟦0⟧物理伤害，并为<tftbold>⟪0⟫</tftbold>提供⟦1⟧攻击速度。",
+  "t": "Pasiva: cada tercer ataque se convierte en el lanzamiento de una roca que inflige ⟦0⟧ de daño físico y otorga ⟦1⟧ de velocidad de ataque a <tftbold>⟪0⟫</tftbold>."
+ },
+ "a1fa3a9bdd902ce59d00334c9ed70f8fc31b7763": {
+  "zh": "魔法战士",
+  "t": "Luchador mágico"
+ },
+ "b27d650954d6c5c8036b2250898dd12bf3bf0983": {
+  "zh": "刀锋奏鸣曲",
+  "t": "Sonata de cuchillas"
+ },
+ "fed0bd70b0d36219ba2fb53307c3e7370ede564f": {
+  "zh": "转动身体，斩击邻格的敌人，造成⟦0⟧魔法伤害。然后，将当前目标大卸八块，造成⟦1⟧魔法伤害。命中的敌人会被沉醉⟦2⟧秒。<br><br>陷入<tftbold>沉醉</tftbold>的敌人会为<tftbold>⟪0⟫</tftbold>弈子提供加成。",
+  "t": "Gira y acuchilla a los enemigos adyacentes, infligiendo ⟦0⟧ de daño mágico. Luego despedaza al objetivo actual, infligiendo ⟦1⟧ de daño mágico. Los enemigos alcanzados quedan hechizados durante ⟦2⟧ s.<br><br>Los enemigos <tftbold>hechizados</tftbold> potencian a los campeones de <tftbold>⟪0⟫</tftbold>."
+ },
+ "fe35e390dee6e079ae423ab207ee91e3b0672e49": {
+  "zh": "物理战士",
+  "t": "Luchador físico"
+ },
+ "f445b8cc27683196e8d8a98c29cdb109f328234e": {
+  "zh": "夜之黑影",
+  "t": "Sombra de la noche"
+ },
+ "273e1fd6513a5bce6b79a77abc51bfba4aaecd97": {
+  "zh": "冲刺并横扫，对⟦0⟧格直线内的敌人造成⟦1⟧物理伤害。<br><br><tftbold>⟪0⟫</tftbold>升级：在⟦2⟧%生命值时，化身为影流刺客，短暂进入不可被选取状态，并在本场战斗剩余期间造成⟦3⟧%额外魔法伤害。",
+  "t": "Se lanza y barre, infligiendo ⟦1⟧ de daño físico a los enemigos en una línea de ⟦0⟧ hexágonos.<br><br>Mejora de <tftbold>⟪0⟫</tftbold>: con un ⟦2⟧ % de vida, se convierte en un asesino de las sombras, pasa a ser brevemente imposible de seleccionar e inflige un ⟦3⟧ % de daño mágico adicional durante el resto del combate."
+ },
+ "1444e92fe9f670b566ac5e28b9872cd149c17933": {
+  "zh": "电流冲击",
+  "t": "Descarga eléctrica"
+ },
+ "5f6d1fc8b58b71b1f3d98d25dc3c0b519ae9e972": {
+  "zh": "被动：受到的所有伤害降低⟦0⟧。每秒电击相邻的敌人，造成⟦1⟧魔法伤害。",
+  "t": "Pasiva: recibe ⟦0⟧ menos de daño de todas las fuentes. Cada segundo, electrocuta a los enemigos adyacentes, infligiendo ⟦1⟧ de daño mágico."
+ },
+ "2498b27ddc03547ceba30eaa8c6a61a6fc59acc2": {
+  "zh": "燥起来！",
+  "t": "¡A mover el cuerpo!"
+ },
+ "479e7161fbf0c658811d3759ad26f30ce9f2cd5d": {
+  "zh": "被动：你最强大的那个<tftbold>⟪0⟫</tftbold>会获得额外生命值，数额相当于来自你<tftbold>⟪1⟫</tftbold>的⟦0⟧%<tftbold>热度</tftbold>。(当前生命值：<tftbold>战斗中计算</tftbold>)<br>主动：激活强化，持续⟦1⟧秒，每秒治疗⟦2⟧ (%i:scaleHealth%%i:scaleAP%)生命值。治疗：⟦3⟧ (%i:scaleHealth%%i:scaleAP%) = ⟦4⟧% (%i:scaleHealth%) + ⟦5⟧ (%i:scaleAP%)[⟦6⟧]",
+  "t": "Pasiva: tu <tftbold>⟪0⟫</tftbold> más fuerte obtiene vida adicional equivalente al ⟦0⟧ % del <tftbold>calor</tftbold> de tu <tftbold>⟪1⟫</tftbold>. (Vida actual: <tftbold>se calcula en combate</tftbold>)<br>Activa: se potencia durante ⟦1⟧ s y cura ⟦2⟧ (%i:scaleHealth%%i:scaleAP%) de vida por segundo. Curación: ⟦3⟧ (%i:scaleHealth%%i:scaleAP%) = ⟦4⟧ % (%i:scaleHealth%) + ⟦5⟧ (%i:scaleAP%)[⟦6⟧]"
+ },
+ "e11a96eaaaa6529b1d0f74cb9b92aee12430ac3a": {
+  "zh": "我们爱你们，⟪0⟫",
+  "t": "Os queremos, ⟪0⟫"
+ },
+ "19e146027b6a69517caaa4d0d676b518a4ab7137": {
+  "zh": "治疗⟦0⟧生命值并打击目标位置，对半径⟦1⟧格内的敌人造成⟦2⟧魔法伤害和持续⟦3⟧秒的⟦4⟧%弱化。<br><br>弱化：降低伤害增幅",
+  "t": "Cura ⟦0⟧ de vida y golpea la zona objetivo, infligiendo ⟦2⟧ de daño mágico a los enemigos en un radio de ⟦1⟧ hexágonos y aplicando un ⟦4⟧ % de debilitamiento durante ⟦3⟧ s.<br><br>Debilitamiento: reduce la amplificación de daño"
+ },
+ "8f090d0b9ecca1408b4d6510927f3c2d84784727": {
+  "zh": "魔法术师",
+  "t": "Lanzador mágico"
+ },
+ "bbb219c6579cc174d93e974d37ff6f2617e37e98": {
+  "zh": "⟪0⟫粉丝俱乐部",
+  "t": "Club de fans de ⟪0⟫"
+ },
+ "6dc5306c1969489d3bff4c455de10ccd05c87032": {
+  "zh": "召集⟪0⟫粉丝俱乐部，向目标投掷⟦0⟧条彩带，每条彩带造成⟦1⟧ (%i:scaleAP%)魔法伤害。如果该伤害击杀了敌人，则永久获得⟦2⟧%法术加成。<br>当前加成：<tftbold>战斗中计算</tftbold>法术加成伤害：⟦3⟧ (%i:scaleAP%)[⟦4⟧]",
+  "t": "Convoca al club de fans de ⟪0⟫ y lanza ⟦0⟧ cintas al objetivo, cada una infligiendo ⟦1⟧ (%i:scaleAP%) de daño mágico. Si ese daño elimina a un enemigo, obtiene permanentemente un ⟦2⟧ % de poder de habilidad.<br>Bonificación actual: <tftbold>se calcula en combate</tftbold> Daño de poder de habilidad: ⟦3⟧ (%i:scaleAP%)[⟦4⟧]"
+ },
+ "4441bf0b733d1eba40d8339336eb3c7727232766": {
+  "zh": "物理坦克",
+  "t": "Tanque físico"
+ },
+ "3e59ca11d9428702e1d94a9315d6f8573a215685": {
+  "zh": "诸神黄昏摇滚",
+  "t": "Rock del Ragnarök"
+ },
+ "10c2e3c9dffa1ad935f8f09ed2221510383d02ad": {
+  "zh": "被动：攻击时，治疗自身⟦0⟧生命值。<br><br>阵亡时，转而治疗至满生命值并获得⟦1⟧%攻击速度，但每秒持续失去⟦2⟧%最大生命值。",
+  "t": "Pasiva: los ataques lo curan ⟦0⟧ de vida.<br><br>Al morir, en su lugar se cura toda la vida y obtiene un ⟦1⟧ % de velocidad de ataque, pero pierde un ⟦2⟧ % de vida máxima cada segundo."
+ },
+ "b053415c39a6d26ee2b04e9f2464b239536dc822": {
+  "zh": "我行我路",
+  "t": "A mi manera"
+ },
+ "0880b599370a8487ff95ae48f3372c22759ed171": {
+  "zh": "被动：从所有来源中额外获得⟦0⟧%最大生命值。<br><br>主动：治疗⟦1⟧生命值。对目标打击两次，每次造成⟦2⟧物理伤害。<br><br><tftbold>⟪0⟫</tftbold>升级：每⟦3⟧秒，治疗⟦4⟧%最大生命值，治疗量根据已损失生命值最多提升⟦5⟧%。",
+  "t": "Pasiva: obtiene un ⟦0⟧ % de vida máxima adicional de todas las fuentes.<br><br>Activa: se cura ⟦1⟧ de vida. Golpea al objetivo dos veces, infligiendo ⟦2⟧ de daño físico cada vez.<br><br>Mejora de <tftbold>⟪0⟫</tftbold>: cada ⟦3⟧ s se cura un ⟦4⟧ % de la vida máxima, hasta un ⟦5⟧ % más según la vida perdida."
+ },
+ "90073605ffb5e3ff1f3586ddc6fbb43ed2fe6388": {
+  "zh": "美妙回响",
+  "t": "Eco precioso"
+ },
+ "5b12ada271a9a7009922e345bbc54cdc45b402ba": {
+  "zh": "为<tftbold>⟪0⟫</tftbold>和附近一名受伤的友军提供持续⟦0⟧秒的⟦1⟧护盾值。",
+  "t": "Otorga a <tftbold>⟪0⟫</tftbold> y a un aliado herido cercano un escudo de ⟦1⟧ durante ⟦0⟧ s."
+ },
+ "861c31695e964333498def9af49df959817ae135": {
+  "zh": "物理术师",
+  "t": "Lanzador físico"
+ },
+ "24cbe7349245c1abdd85bdac11a9b0af0f36b61d": {
+  "zh": "一千根箭",
+  "t": "Mil flechas"
+ },
+ "77c10476daf1617b3f8aeaaddd2c905ae91aa926": {
+  "zh": "射出一阵箭雨，对目标造成⟦0⟧物理伤害，并对邻格的敌人们造成⟦1⟧伤害。施加持续⟦2⟧秒的⟦3⟧%缓速。<br><br>缓速：降低攻击速度",
+  "t": "Dispara una lluvia de flechas que inflige ⟦0⟧ de daño físico al objetivo y ⟦1⟧ de daño a los enemigos adyacentes. Aplica un ⟦3⟧ % de congelación durante ⟦2⟧ s.<br><br>Congelación: reduce la velocidad de ataque"
+ },
+ "6a62f322f416f3589b0d5e5085b67bf29eb4e38c": {
+  "zh": "物理射手",
+  "t": "Tirador físico"
+ },
+ "81ccd7d96b7cb9be80df5853096b3ceb713b488e": {
+  "zh": "青春灵蕴拳",
+  "t": "Puño del espíritu juvenil"
+ },
+ "4b9d57269ff823206c8af6c61b67f779da6a8273": {
+  "zh": "本场战斗结束前，攻击会额外发射一颗法球，造成⟦0⟧物理伤害。",
+  "t": "Hasta el final del combate, los ataques también disparan un orbe que inflige ⟦0⟧ de daño físico."
+ },
+ "f364e3518247a382b4fe96ba915db8fc3322649c": {
+  "zh": "魔法射手",
+  "t": "Tirador mágico"
+ },
+ "de62963fb5a70233ddcc866def10b6275c34d018": {
+  "zh": "闪粉炸弹",
+  "t": "Bomba de purpurina"
+ },
+ "50cd5acb2c08310858f86c0e55a8dde190a96333": {
+  "zh": "被动：攻击造成⟦0⟧额外魔法伤害。<br><br>主动：向目标投掷一颗炸弹，对其造成⟦1⟧魔法伤害，并对邻格的敌人们造成⟦2⟧魔法伤害。",
+  "t": "Pasiva: los ataques infligen ⟦0⟧ de daño mágico adicional.<br><br>Activa: lanza una bomba al objetivo, infligiéndole ⟦1⟧ de daño mágico e infligiendo ⟦2⟧ de daño mágico a los enemigos adyacentes."
+ },
+ "70d5f66baa7d4eb35c70b11a2ace29b92cd130a6": {
+  "zh": "板式网球",
+  "t": "Pádel"
+ },
+ "eed5f325c1d003dbb60f10b4e5e365862fe47aa5": {
+  "zh": "向后方发射一颗板式网球并将其引导向相距最远的敌人，对第一个命中的敌人造成⟦0⟧魔法伤害。如果目标阵亡，则该球继续弹射，对下一个命中的敌人造成溢出的伤害。",
+  "t": "Dispara hacia atrás una pelota de pádel y la guía hacia el enemigo más lejano, infligiendo ⟦0⟧ de daño mágico al primer enemigo alcanzado. Si el objetivo muere, la pelota sigue rebotando e inflige el daño sobrante al siguiente enemigo alcanzado."
+ },
+ "b2816f58cac546e66f60e78b020063894e1678e9": {
+  "zh": "就是我们点的火",
+  "t": "Nosotros encendimos el fuego"
+ },
+ "2a17a4f13f663ce78f6d8c5b3d302be5d24333aa": {
+  "zh": "获得持续⟦0⟧秒的⟦1⟧护盾。释放一道锥形火焰，造成⟦2⟧魔法伤害和持续⟦3⟧秒的⟦4⟧%灼烧和重伤。",
+  "t": "Obtiene un escudo de ⟦1⟧ durante ⟦0⟧ s. Desata un cono de llamas que inflige ⟦2⟧ de daño mágico y aplica un ⟦4⟧ % de quemadura y herida durante ⟦3⟧ s."
+ },
+ "6eceb556bcba4f460632c0e32b71c68d47559c24": {
+  "zh": "感觉射射射",
+  "t": "Dispara, dispara, dispara"
+ },
+ "4e4d33403323bb3f5efd59a927dec819a10f42f5": {
+  "zh": "接下来的⟦0⟧次攻击获得⟦1⟧攻击速度，且攻击会替换为连射⟦2⟧支箭矢。每支箭矢造成⟦3⟧物理伤害。",
+  "t": "Durante los próximos ⟦0⟧ ataques, obtiene ⟦1⟧ de velocidad de ataque y sus ataques se sustituyen por una ráfaga de ⟦2⟧ flechas. Cada flecha inflige ⟦3⟧ de daño físico."
+ },
+ "c622863f045aea9656e57fc5f1fdcb0477af79c1": {
+  "zh": "穿心钩索",
+  "t": "Garfio atravesacorazones"
+ },
+ "3ce355f10110be7d120232a0a4de2d222632e2ec": {
+  "zh": "被动：目标阵亡时，向下一个目标射出钩索，并对其造成⟦0⟧物理伤害。<br><br>主动：挥腿横扫，在锥形范围内造成⟦1⟧物理伤害。",
+  "t": "Pasiva: cuando el objetivo muere, dispara un garfio al siguiente objetivo, infligiéndole ⟦0⟧ de daño físico.<br><br>Activa: barre con una patada, infligiendo ⟦1⟧ de daño físico en un cono."
+ },
+ "b9fa80f6bf82457a30c11b29c560f215f78ecf5e": {
+  "zh": "咬紧牙关",
+  "t": "Aprieta los dientes"
+ },
+ "8e38abaff8e9ae220e797408eaf7f8eba60c35b0": {
+  "zh": "发射一枚飞弹标记目标，随后发射一道震波将其引爆。爆炸对目标造成⟦0⟧物理伤害，并对⟦1⟧格内的敌人造成⟦2⟧物理伤害。<br><br><tftbold>⟪0⟫</tftbold>升级：引爆造成⟦3⟧%额外伤害。每第⟦4⟧次施放会改为命中半径⟦5⟧格内的敌人。",
+  "t": "Dispara un misil que marca al objetivo y luego una onda de choque lo detona. La explosión inflige ⟦0⟧ de daño físico al objetivo y ⟦2⟧ de daño físico a los enemigos en un radio de ⟦1⟧ hexágonos.<br><br>Mejora de <tftbold>⟪0⟫</tftbold>: la detonación inflige un ⟦3⟧ % de daño adicional. Cada ⟦4⟧.º lanzamiento alcanza en su lugar a los enemigos en un radio de ⟦5⟧ hexágonos."
+ },
+ "29c6f40c87e7e2e366dcf35d3789a279bfa35bfc": {
+  "zh": "粉丝欢闹",
+  "t": "Fans enloquecidos"
+ },
+ "38c54e5ae40115984b69b4855537b11a389cec13": {
+  "zh": "在⟦0⟧秒内变得活力四射，从而每秒回复⟦1⟧ (%i:scaleHealth%%i:scaleAP%)生命值并且攻击造成⟦2⟧ (%i:scaleHealth%%i:scaleAP%)额外魔法伤害。<br>每有一名⟦3⟧星<tftbold>⟪0⟫</tftbold>友军，这两个效果都会提升⟦4⟧%。(总计提升：<tftbold>战斗中计算</tftbold>)治疗：⟦5⟧ (%i:scaleHealth%%i:scaleAP%) = ⟦6⟧% (%i:scaleHealth%) + ⟦7⟧ (%i:scaleAP%)[⟦8⟧]额外伤害：⟦9⟧ (%i:scaleHealth%%i:scaleAP%) = ⟦10⟧% (%i:scaleHealth%) + ⟦11⟧ (%i:scaleAP%)[⟦12⟧]",
+  "t": "Se llena de energía durante ⟦0⟧ s, recuperando ⟦1⟧ (%i:scaleHealth%%i:scaleAP%) de vida por segundo e infligiendo ⟦2⟧ (%i:scaleHealth%%i:scaleAP%) de daño mágico adicional con los ataques.<br>Por cada aliado de ⟦3⟧ estrellas de <tftbold>⟪0⟫</tftbold>, ambos efectos aumentan un ⟦4⟧ %. (Aumento total: <tftbold>se calcula en combate</tftbold>) Curación: ⟦5⟧ (%i:scaleHealth%%i:scaleAP%) = ⟦6⟧ % (%i:scaleHealth%) + ⟦7⟧ (%i:scaleAP%)[⟦8⟧] Daño adicional: ⟦9⟧ (%i:scaleHealth%%i:scaleAP%) = ⟦10⟧ % (%i:scaleHealth%) + ⟦11⟧ (%i:scaleAP%)[⟦12⟧]"
+ },
+ "7b5826c91608c3126c37164b37344fc55170db55": {
+  "zh": "金曲版税",
+  "t": "Derechos de autor del éxito"
+ },
+ "a01b2fae1883d2ac42f7efa06cfb620fd3534316": {
+  "zh": "主动：治疗⟦0⟧ (%i:scaleAP%)生命值并在一条长⟦1⟧格的直线上造成⟦2⟧ (%i:scaleAP%)魔法伤害。<br>任务：在玩家对战期间，<tftbold>⟪0⟫</tftbold>每次施放技能都会获得⟦3⟧+你拥有金币数/⟦4⟧(向下取整)名望，最大值出现在⟦5⟧金币。在⟦6⟧名望时，<tftbold>⟪1⟫</tftbold>晋升为白金认证，从而获得⟦7⟧%伤害减免，并且每次施放技能会转而掉落⟦8⟧金币。<br>(当前名望：<tftbold>战斗中计算</tftbold>/⟦9⟧)<tftbold>⟪2⟫</tftbold>晋升为白金认证！(已生成金币：<tftbold>战斗中计算</tftbold>)治疗：⟦10⟧ (%i:scaleAP%)[⟦11⟧]伤害：⟦12⟧ (%i:scaleAP%)[⟦13⟧]",
+  "t": "Activa: cura ⟦0⟧ (%i:scaleAP%) de vida e inflige ⟦2⟧ (%i:scaleAP%) de daño mágico en una línea de ⟦1⟧ hexágonos.<br>Misión: durante los combates contra jugadores, cada vez que <tftbold>⟪0⟫</tftbold> lanza una habilidad, obtiene ⟦3⟧ + tu oro / ⟦4⟧ (redondeado hacia abajo) de fama, con un máximo a ⟦5⟧ de oro. Con ⟦6⟧ de fama, <tftbold>⟪1⟫</tftbold> consigue el disco de platino, obtiene un ⟦7⟧ % de reducción de daño y, en cada lanzamiento, suelta ⟦8⟧ de oro.<br>(Fama actual: <tftbold>se calcula en combate</tftbold>/⟦9⟧) ¡<tftbold>⟪2⟫</tftbold> ha conseguido el disco de platino! (Oro generado: <tftbold>se calcula en combate</tftbold>) Curación: ⟦10⟧ (%i:scaleAP%)[⟦11⟧] Daño: ⟦12⟧ (%i:scaleAP%)[⟦13⟧]"
+ },
+ "5e7147d90257678629a60364ea44b7b275e0d84f": {
+  "zh": "瞬间上头",
+  "t": "Subidón instantáneo"
+ },
+ "307adb348b2803a6b9f0e0805580d2ea7eca0c7d": {
+  "zh": "猛击当前目标，造成⟦0⟧魔法伤害，并治疗相当于⟦1⟧%造成伤害的生命值。获得持续到战斗环节结束的⟦2⟧%攻击速度。<br><br><tftbold>⟪0⟫</tftbold>升级：向距离最近的⟦3⟧个敌人发射光束，造成⟦4⟧魔法伤害，每穿过一个敌人则伤害降低⟦5⟧%。",
+  "t": "Golpea con fuerza al objetivo actual, infligiendo ⟦0⟧ de daño mágico y curándose un ⟦1⟧ % del daño infligido. Obtiene un ⟦2⟧ % de velocidad de ataque hasta el final del combate.<br><br>Mejora de <tftbold>⟪0⟫</tftbold>: dispara rayos a los ⟦3⟧ enemigos más cercanos, infligiendo ⟦4⟧ de daño mágico, reducido un ⟦5⟧ % por cada enemigo atravesado."
+ },
+ "c78f7a08d50ad7f7d719aa20be195dcab4533448": {
+  "zh": "安魂曲",
+  "t": "Réquiem"
+ },
+ "288944c961d91a6dbd894bded6a86efafe4d7af2": {
+  "zh": "短暂延迟后，对当前目标造成⟦0⟧魔法伤害。如果目标阵亡，则以⟦1⟧%效能重新施放该技能。",
+  "t": "Tras una breve demora, inflige ⟦0⟧ de daño mágico al objetivo actual. Si el objetivo muere, vuelve a lanzar la habilidad con un ⟦1⟧ % de eficacia."
+ },
+ "e687b71afbaf6bbb9344258c5608e409ba512d90": {
+  "zh": "冷酷追击",
+  "t": "Persecución gélida"
+ },
+ "aea17cfaee0a11be796f0bfa9c050dfeac8f1ddf": {
+  "zh": "冲刺至附近的一个格子，随后向目标射出两发子弹，每发造成⟦0⟧物理伤害。",
+  "t": "Se lanza a un hexágono cercano y luego dispara dos balas al objetivo, cada una infligiendo ⟦0⟧ de daño físico."
+ },
+ "b77a1b8915afbbe2f7f2ca6cdc8b367186dfe499": {
+  "zh": "气氛女孩",
+  "t": "Chica de ambiente"
+ },
+ "9a5d61911b1db4bf1931a7fd4d935a63dd6205cd": {
+  "zh": "在两种效果间轮换：<br><br>奇思妙想！：为一名友军提供⟦0⟧持续衰减的攻击速度和⟦1⟧普攻附加魔法伤害，持续⟦2⟧秒。<br><br>狂野生长：在⟦3⟧秒内，使一名友军的生命值提升⟦4⟧。在激活状态下，邻格的敌人们每秒受到⟦5⟧魔法伤害。",
+  "t": "Alterna entre dos efectos:<br><br>¡Capricho!: otorga a un aliado ⟦0⟧ de velocidad de ataque decreciente y ⟦1⟧ de daño mágico adicional en los ataques durante ⟦2⟧ s.<br><br>Crecimiento salvaje: aumenta la vida de un aliado en ⟦4⟧ durante ⟦3⟧ s. Mientras está activo, los enemigos adyacentes reciben ⟦5⟧ de daño mágico cada segundo."
+ },
+ "ce1bd972d8e3b2ca89a03b56c640fe2cc9af5418": {
+  "zh": "⟪0⟫⟪1⟫射线！",
+  "t": "Rayo ⟪0⟫ ⟪1⟫"
+ },
+ "049e11a593f977a685bb7cca57d2b882d3027987": {
+  "zh": "将棱镜抛向空中，随后发出光束轰击棱镜。光束分裂，对目标造成 ⟦0⟧魔法伤害，并对另一名附近的敌人造成⟦1⟧伤害。每有一个敌人因此阵亡，就会获得⟦2⟧法力值。",
+  "t": "Lanza un prisma al aire y luego lo golpea con un rayo. El rayo se divide, infligiendo ⟦0⟧ de daño mágico al objetivo y ⟦1⟧ de daño a otro enemigo cercano. Obtiene ⟦2⟧ de maná por cada enemigo eliminado de este modo."
+ },
+ "8f2c727f056fb591080204d7aa07a6f7123e517a": {
+  "zh": "文艺恩主",
+  "t": "Mecenas de las artes"
+ },
+ "836cb1f407c864f2bcec837fb5f2d7b5e77518c2": {
+  "zh": "创造一个大小为⟦0⟧格的华丽领域，持续⟦1⟧秒。在激活状态下，每秒治疗自身⟦2⟧生命值，并为领域内的友军治疗⟦3⟧生命值。敌人会受到⟦4⟧魔法伤害，如果他们的最大生命值低于<tftbold>⟪0⟫</tftbold>，则会被沉醉。<br><br>陷入<tftbold>沉醉</tftbold>的敌人会为<tftbold>⟪1⟫</tftbold>弈子提供加成。",
+  "t": "Crea una zona lujosa de ⟦0⟧ hexágonos de ancho durante ⟦1⟧ s. Mientras está activa, se cura ⟦2⟧ de vida y cura ⟦3⟧ de vida a los aliados de la zona cada segundo. Los enemigos reciben ⟦4⟧ de daño mágico y quedan hechizados si su vida máxima es inferior a la de <tftbold>⟪0⟫</tftbold>.<br><br>Los enemigos <tftbold>hechizados</tftbold> potencian a los campeones de <tftbold>⟪1⟫</tftbold>."
+ },
+ "e47d28ab11806f8b07e3c47a3d728aa5d52169db": {
+  "zh": "随机播放歌单",
+  "t": "Lista aleatoria"
+ },
+ "298578953c44e92e7c3f1ea95aa9b87839966ef3": {
+  "zh": "被动：<tftbold>⟪0⟫</tftbold>的环刃会定期改变颜色，为她的技能提供加成效果。<br>主动：冲刺，攻击一条直线上的敌人，对目标造成⟦0⟧ (%i:scaleAD%%i:scaleAP%)物理伤害，对其他命中的敌人造成⟦1⟧ (%i:scaleAD%%i:scaleAP%)物理伤害。<br>红色：造成⟦2⟧%额外伤害<br>绿色：治疗自身相当于⟦3⟧%造成伤害的生命值<br>蓝色：返还⟦4⟧法力值<br>金色：获得⟦5⟧金币，并随机使用另一种效果。(已获得金币：<tftbold>战斗中计算</tftbold>)伤害 %i:scaleAP%[⟦6⟧]伤害：⟦7⟧ (%i:scaleAD%%i:scaleAP%) = ⟦8⟧ (%i:scaleAD%) + ⟦9⟧ (%i:scaleAP%)[⟦10⟧]次要伤害：⟦11⟧ (%i:scaleAD%%i:scaleAP%) = (⟦12⟧ (%i:scaleAP%) + ⟦13⟧ (%i:scaleAD%)) × ⟦14⟧%[⟦15⟧] + [⟦16⟧]",
+  "t": "Pasiva: los anillos de <tftbold>⟪0⟫</tftbold> cambian de color periódicamente y potencian su habilidad.<br>Activa: se lanza atacando a los enemigos en línea, infligiendo ⟦0⟧ (%i:scaleAD%%i:scaleAP%) de daño físico al objetivo y ⟦1⟧ (%i:scaleAD%%i:scaleAP%) de daño físico a los demás enemigos alcanzados.<br>Rojo: inflige un ⟦2⟧ % de daño adicional<br>Verde: se cura un ⟦3⟧ % del daño infligido<br>Azul: devuelve ⟦4⟧ de maná<br>Dorado: obtiene ⟦5⟧ de oro y usa aleatoriamente otro efecto. (Oro obtenido: <tftbold>se calcula en combate</tftbold>) Daño %i:scaleAP%[⟦6⟧] Daño: ⟦7⟧ (%i:scaleAD%%i:scaleAP%) = ⟦8⟧ (%i:scaleAD%) + ⟦9⟧ (%i:scaleAP%)[⟦10⟧] Daño secundario: ⟦11⟧ (%i:scaleAD%%i:scaleAP%) = (⟦12⟧ (%i:scaleAP%) + ⟦13⟧ (%i:scaleAD%)) × ⟦14⟧ %[⟦15⟧] + [⟦16⟧]"
+ },
+ "9572e51e295b3abf1479f6c4c483a79ae8c391fb": {
+  "zh": "音谋诡计",
+  "t": "Plan armónico"
+ },
+ "dd6edf5273dc55bf66e1b55dc9ad1cf74cdbb133": {
+  "zh": "向目标发射一道音符，为其施加⟦0⟧层毒素。毒素层数会在⟦1⟧秒内持续造成⟦2⟧魔法伤害。此外，对⟦3⟧个附近的敌人施加⟦4⟧层毒素，优先选择未中毒的敌人。<br><br>敌人在被施加毒素时会被沉醉⟦5⟧秒，如果其星级小于<tftbold>⟪0⟫</tftbold>，则持续⟦6⟧秒。<br><br>陷入<tftbold>沉醉</tftbold>的敌人会为<tftbold>⟪1⟫</tftbold>弈子提供加成。",
+  "t": "Dispara una nota al objetivo, aplicando ⟦0⟧ acumulaciones de veneno. Las acumulaciones de veneno infligen ⟦2⟧ de daño mágico durante ⟦1⟧ s. También aplica ⟦4⟧ acumulaciones de veneno a ⟦3⟧ enemigos cercanos, priorizando a los no envenenados.<br><br>Los enemigos quedan hechizados durante ⟦5⟧ s al ser envenenados, o ⟦6⟧ s si su nivel de estrellas es inferior al de <tftbold>⟪0⟫</tftbold>.<br><br>Los enemigos <tftbold>hechizados</tftbold> potencian a los campeones de <tftbold>⟪1⟫</tftbold>."
+ },
+ "8bf5dfb91f6c9b842c3a89c123f5454dff998269": {
+  "zh": "鳄鱼摇滚",
+  "t": "Crocodile Rock"
+ },
+ "5e1ff698adcededf3f6990276b98a186564ef0d8": {
+  "zh": "体型变大，获得⟦0⟧最大生命值，持续到本场战斗结束。随后旋转，从而对邻格的敌人们造成⟦1⟧物理伤害。",
+  "t": "Crece de tamaño, obteniendo ⟦0⟧ de vida máxima hasta el final del combate. Luego gira, infligiendo ⟦1⟧ de daño físico a los enemigos adyacentes."
+ },
+ "da6824e233acb1332bc8897c85e90ecc0ef94288": {
+  "zh": "子弹与玫瑰",
+  "t": "Balas y rosas"
+ },
+ "d37921bf9d097923f8d4780e7569e82714dfdf88": {
+  "zh": "被动：<tftbold>⟪0⟫</tftbold>对敌人造成暴击时，目标会被沉醉⟦0⟧秒。<br><br>主动：向当前目标射出⟦1⟧发子弹，每发造成⟦2⟧伤害。<br><br>陷入<tftbold>沉醉</tftbold>的敌人会为<tftbold>⟪1⟫</tftbold>弈子提供加成。",
+  "t": "Pasiva: cuando <tftbold>⟪0⟫</tftbold> asesta un golpe crítico a un enemigo, el objetivo queda hechizado durante ⟦0⟧ s.<br><br>Activa: dispara ⟦1⟧ balas al objetivo actual, infligiendo ⟦2⟧ de daño cada una.<br><br>Los enemigos <tftbold>hechizados</tftbold> potencian a los campeones de <tftbold>⟪1⟫</tftbold>."
+ },
+ "3e840df98d88cc185f439665612fe6969cd2be10": {
+  "zh": "宠粉直播",
+  "t": "Directo para los fans"
+ },
+ "4539d7f312b646401afb57fc02ad70fe35f6e8ad": {
+  "zh": "⟪0⟫：向目标释放音符洪流，同时为粉丝摆出造型，在⟦0⟧秒里持续造成⟦1⟧魔法伤害。⟪1⟫：对附近的敌人释放额外音符。⟪2⟫：对每个敌人投掷高音音符。",
+  "t": "⟪0⟫: desata un torrente de notas sobre el objetivo mientras posa para los fans, infligiendo ⟦1⟧ de daño mágico durante ⟦0⟧ s. ⟪1⟫: lanza notas adicionales a los enemigos cercanos. ⟪2⟫: lanza una nota aguda a cada enemigo."
+ },
+ "057f85e728323eb424b1662eb5b4c5d3af067fc2": {
+  "zh": "爆头狂摇",
+  "t": "Cabezazo rockero"
+ },
+ "ccf63abb7586bde52a96964cf31434a709d15a19": {
+  "zh": "向附近⟦0⟧名敌人投掷炸弹并引爆，每颗炸弹造成 ⟦1⟧ 物理伤害。最后一次引爆会改为造成⟦2⟧物理伤害。",
+  "t": "Lanza bombas a ⟦0⟧ enemigos cercanos y las detona, infligiendo cada bomba ⟦1⟧ de daño físico. La detonación final inflige en su lugar ⟦2⟧ de daño físico."
+ },
+ "78a9a42ef5ac2398eac315e15881728d4e9e1245": {
+  "zh": "如此悲伤而孤独",
+  "t": "Tan triste y solo"
+ },
+ "01572116049f8a4931df37a0b603e2f87c3874c9": {
+  "zh": "治疗⟦0⟧生命值。向相距最近的⟦1⟧名敌人投掷绷带，造成⟦2⟧魔法伤害并使其晕眩⟦3⟧秒。",
+  "t": "Cura ⟦0⟧ de vida. Lanza vendas a los ⟦1⟧ enemigos más cercanos, infligiendo ⟦2⟧ de daño mágico y aturdiéndolos durante ⟦3⟧ s."
+ },
+ "729b0c30f279a641d6fa6d81618ebf72e5455c82": {
+  "zh": "来与我共嗡",
+  "t": "Tararea conmigo"
+ },
+ "19bb04a884a8bc5da41d62a0c2c4674386a5a2e2": {
+  "zh": "被动：获得<tftbold>旅者号角</tftbold>。在被装备的状态下，施放技能会生成经验值并且攻击会提供额外法力值。<br><br>主动：召唤一波木灵，对命中的敌人造成⟦0⟧魔法伤害，每穿过一个敌人，造成的伤害就会降低⟦1⟧%(最低为⟦2⟧%)。",
+  "t": "Pasiva: obtiene el <tftbold>Cuerno del Errante</tftbold>. Mientras lo lleva equipado, lanzar habilidades genera XP y los ataques otorgan maná adicional.<br><br>Activa: invoca una oleada de espíritus del bosque que inflige ⟦0⟧ de daño mágico a los enemigos alcanzados, reducido un ⟦1⟧ % por cada enemigo atravesado (mínimo ⟦2⟧ %)."
+ },
+ "4f058c7f2456a7b1b082e99055f7ab53d390ea36": {
+  "zh": "重打猛击",
+  "t": "Golpe pesado"
+ },
+ "1c17a6af6ded5220491ef42987b41bb12ffa0601": {
+  "zh": "获得持续⟦0⟧秒的⟦1⟧护盾。然后猛击地面，对邻格的敌人们造成⟦2⟧魔法伤害，并将其晕眩⟦3⟧秒。",
+  "t": "Obtiene un escudo de ⟦1⟧ durante ⟦0⟧ s. Luego golpea el suelo, infligiendo ⟦2⟧ de daño mágico a los enemigos adyacentes y aturdiéndolos durante ⟦3⟧ s."
+ },
+ "86f39948ca7870c008668618ff01280ba6db5c58": {
+  "zh": "物理刺客",
+  "t": "Asesino físico"
+ },
+ "dc58b982b7d83cca0fff8f16ffed9d96de3d6cd2": {
+  "zh": "零食噬击",
+  "t": "Ataque de aperitivo"
+ },
+ "c5a184ce040f304b64ed376a28faf710eb3f90e1": {
+  "zh": "治疗⟦0⟧生命值，并向⟦1⟧格内相距最远的敌人踢出一份零食。冲向它，在⟦2⟧格区域内造成⟦3⟧物理伤害。<br><br>随后大快朵颐，在接下来的⟦4⟧次攻击中获得⟦5⟧%攻击速度，并将这些攻击替换为斩击，造成⟦6⟧物理伤害。",
+  "t": "Cura ⟦0⟧ de vida y patea un aperitivo al enemigo más lejano en un radio de ⟦1⟧ hexágonos. Se lanza hacia él, infligiendo ⟦3⟧ de daño físico en un área de ⟦2⟧ hexágonos.<br><br>Luego se da un festín, obteniendo un ⟦5⟧ % de velocidad de ataque durante los siguientes ⟦4⟧ ataques, que se sustituyen por tajos que infligen ⟦6⟧ de daño físico."
+ },
+ "3199734fb423c7ffdc11fe1b9159b7cc6765550f": {
+  "zh": "你让我团团转(就像把飞斧)",
+  "t": "Me haces girar (como un hacha voladora)"
+ },
+ "0954d68f4019bedf6624ead5dbad9a66a4280141": {
+  "zh": "向目标投掷一张巨大的旋转唱片，造成⟦0⟧物理伤害。唱片会留下一个持续⟦1⟧秒的漩涡，使⟦2⟧格内的敌人每秒分摊⟦3⟧物理伤害。",
+  "t": "Lanza un disco de vinilo gigante giratorio al objetivo, infligiendo ⟦0⟧ de daño físico. El disco deja un remolino durante ⟦1⟧ s que inflige ⟦3⟧ de daño físico por segundo, repartido entre los enemigos en un radio de ⟦2⟧ hexágonos."
+ },
+ "8fae37749d3f5ba9383b8a377a7a3f97edc7d0f3": {
+  "zh": "时光倒流",
+  "t": "Rebobinar"
+ },
+ "a5c49462f3cb310c50108d98e035d86cca65ca6f": {
+  "zh": "被动：回溯⟦0⟧秒内的⟦1⟧%所受伤害。<br><br>主动：立即治疗自身，相当于正在回溯的所有伤害+⟦2⟧生命值。随后敲击当前目标，造成⟦3⟧魔法伤害。",
+  "t": "Pasiva: rebobina el ⟦1⟧ % del daño recibido durante ⟦0⟧ s.<br><br>Activa: cura al instante todo el daño que se está rebobinando + ⟦2⟧ de vida. Luego golpea al objetivo actual, infligiendo ⟦3⟧ de daño mágico."
+ },
+ "dd0574ce7c6cc7759346fb32e552b7c8742d7ba6": {
+  "zh": "VILLAIN(反派)",
+  "t": "VILLANO"
+ },
+ "ee91b5caa77da74b0797455c9ee13a1c1545205c": {
+  "zh": "被动：战斗开始时，传送至当前目标的背后，然后获得持续⟦0⟧秒的隐蔽状态。处于隐蔽状态时，不可被普攻选取，在至少有⟦1⟧名其他友军存活时，获得⟦2⟧%伤害减免。<br><br>主动：对当前目标造成⟦3⟧魔法伤害，并对半圆范围内的其他敌人造成⟦4⟧魔法伤害。无视敌人的⟦5⟧%魔法抗性。",
+  "t": "Pasiva: al comienzo del combate, se teletransporta detrás del objetivo actual y obtiene sigilo durante ⟦0⟧ s. En sigilo, no puede ser objetivo de ataques básicos y obtiene un ⟦2⟧ % de reducción de daño mientras haya al menos ⟦1⟧ aliados más con vida.<br><br>Activa: inflige ⟦3⟧ de daño mágico al objetivo actual y ⟦4⟧ de daño mágico a los demás enemigos en un semicírculo. Ignora el ⟦5⟧ % de la resistencia mágica de los enemigos."
+ },
+ "da71127818c58f7c38a1d6add4f90db76b575355": {
+  "zh": "奏响风暴",
+  "t": "Desata la tormenta"
+ },
+ "fcce629b2f5dac32fa19348582e7558966b72ec1": {
+  "zh": "获得持续⟦0⟧秒的⟦1⟧护盾值。晕眩本场战斗中造成最多伤害的敌人⟦2⟧秒，并对其造成⟦3⟧魔法伤害。",
+  "t": "Obtiene un escudo de ⟦1⟧ durante ⟦0⟧ s. Aturde durante ⟦2⟧ s al enemigo que más daño ha infligido en este combate y le inflige ⟦3⟧ de daño mágico."
+ },
+ "adbf74a05a735c6ffde81854b34f2867a60e004f": {
+  "zh": "弹如雨下",
+  "t": "Granizo de balas"
+ },
+ "60200f462c8eebbadc29023808517f4574718b92": {
+  "zh": "被动：每⟦0⟧次攻击发射⟦1⟧枚飞弹，造成⟦2⟧ (%i:scaleAD%%i:scaleAP%)物理伤害。<br>主动：获得持续到战斗结束的⟦3⟧%攻击速度。伤害 %i:scaleAP%[⟦4⟧]伤害：⟦5⟧ (%i:scaleAD%%i:scaleAP%) = ⟦6⟧ (%i:scaleAD%) + ⟦7⟧ (%i:scaleAP%)[⟦8⟧]",
+  "t": "Pasiva: cada ⟦0⟧ ataques, dispara ⟦1⟧ misiles que infligen ⟦2⟧ (%i:scaleAD%%i:scaleAP%) de daño físico.<br>Activa: obtiene un ⟦3⟧ % de velocidad de ataque durante el resto del combate. Daño %i:scaleAP%[⟦4⟧] Daño: ⟦5⟧ (%i:scaleAD%%i:scaleAP%) = ⟦6⟧ (%i:scaleAD%) + ⟦7⟧ (%i:scaleAP%)[⟦8⟧]"
+ },
+ "68979158869379c9070a16c05744428c414bd3e3": {
+  "zh": "在你的世界！",
+  "t": "¡En tu mundo!"
+ },
+ "ee5014253238ac2ac9618762611152bb0275e42d": {
+  "zh": "获得持续⟦0⟧秒的⟦1⟧护盾值。冲锋并将目标向后击退，使目标和命中的其他敌人晕眩⟦2⟧秒。然后猛击目标，造成⟦3⟧物理伤害。冲锋结束后，嘲讽附近的敌人。<br><br><tftbold>⟪0⟫</tftbold>升级：获得⟦4⟧护甲和魔法抗性，并在攻击时造成⟦5⟧额外物理伤害。",
+  "t": "Obtiene un escudo de ⟦1⟧ durante ⟦0⟧ s. Carga, empujando hacia atrás al objetivo y aturdiéndolo, junto con los demás enemigos alcanzados, durante ⟦2⟧ s. Luego golpea al objetivo, infligiendo ⟦3⟧ de daño físico. Al terminar la carga, provoca a los enemigos cercanos.<br><br>Mejora de <tftbold>⟪0⟫</tftbold>: obtiene ⟦4⟧ de armadura y resistencia mágica e inflige ⟦5⟧ de daño físico adicional con sus ataques."
+ },
+ "73b28dd14c641f16f8cb78839d53cfc3307d6b6a": {
+  "zh": "禁忌魔音",
+  "t": "Sonido prohibido"
+ },
+ "00f892d9f0e8b144b9ce6e9dc34a0d8594d110a0": {
+  "zh": "对目标发射一道光束达⟦0⟧秒，造成⟦1⟧魔法伤害。该能量会按一定节奏爆炸⟦2⟧次，对⟦3⟧格范围内的敌人施加持续⟦4⟧秒的⟦5⟧%魔抗击碎，且每次爆发都会造成⟦6⟧魔法伤害。<br><br>魔抗击碎：降低魔法抗性",
+  "t": "Dispara un rayo al objetivo durante ⟦0⟧ s, infligiendo ⟦1⟧ de daño mágico. La energía estalla ⟦2⟧ veces al ritmo, aplicando un ⟦5⟧ % de desgarre durante ⟦4⟧ s a los enemigos en un radio de ⟦3⟧ hexágonos, y cada estallido inflige ⟦6⟧ de daño mágico.<br><br>Desgarre: reduce la resistencia mágica"
+ },
+ "4637408cdae7618080a588dfb11ceb311c9267fe": {
+  "zh": "混响消亡",
+  "t": "Fin de la reverberación"
+ },
+ "5f75a470b14a8a3bbf2324e14a361ee1d4e581c0": {
+  "zh": "轰击目标，造成⟦0⟧物理伤害并标记该目标。如果其已被标记，则转而将它引爆，造成⟦1⟧伤害。<br><br>在引爆或击杀被标记的敌人后，获得持续到战斗结束的⟦2⟧%伤害增幅。",
+  "t": "Dispara al objetivo, infligiendo ⟦0⟧ de daño físico y marcándolo. Si ya está marcado, detona la marca en su lugar, infligiendo ⟦1⟧ de daño.<br><br>Tras detonar o eliminar a un enemigo marcado, obtiene un ⟦2⟧ % de amplificación de daño hasta el final del combate."
+ },
+ "a55f9d144aa648aa2e0c2c4d526b1ff60d8c3ae5": {
+  "zh": "残酷恶魔的行动纲领",
+  "t": "La agenda del cruel demonio"
+ },
+ "29685270a83b7ee6659a28b3039803432fe02b82": {
+  "zh": "进入恶魔形态，获得⟦0⟧最大生命值，且每秒对邻格的敌人们造成⟦1⟧魔法伤害。后续施放时治疗⟦2⟧生命值，并使伤害提升⟦3⟧。",
+  "t": "Entra en forma demoníaca, obteniendo ⟦0⟧ de vida máxima e infligiendo ⟦1⟧ de daño mágico a los enemigos adyacentes cada segundo. Los lanzamientos posteriores curan ⟦2⟧ de vida y aumentan el daño en ⟦3⟧."
+ },
+ "af06168c362aeff1dd04cf600ad1cd0e9a54b204": {
+  "zh": "发球时间",
+  "t": "Hora del saque"
+ },
+ "63f95981c8154a86e6f3776bc4b15dbb3d8d1d92": {
+  "zh": "向当前目标扣杀一记排球，造成⟦0⟧魔法伤害。它会弹射到他们身后装备最少的敌人，造成 ⟦1⟧ 魔法伤害。",
+  "t": "Remata una pelota de voleibol contra el objetivo actual, infligiendo ⟦0⟧ de daño mágico. Rebota hacia el enemigo con menos objetos detrás de él, infligiéndole ⟦1⟧ de daño mágico."
+ },
+ "5e9e823fb2437e2f78e64255babe831bf7a30182": {
+  "zh": "女孩最好的朋友",
+  "t": "La mejor amiga de una chica"
+ },
+ "0abd2758e520b7e9a0fa074f84f1a153485f9f59": {
+  "zh": "被动：在⟦0⟧%生命值时，或当你最强大的那个<tftbold>⟪0⟫</tftbold>阵亡时，进入狂暴状态，获得⟦1⟧最大生命值、⟦2⟧%物理加成，以及在⟦3⟧秒内持续衰减的⟦4⟧%攻击速度。<br><br>主动：获得持续⟦5⟧秒的⟦6⟧护盾。如果已处于狂暴状态，则刷新该持续衰减的攻击速度。",
+  "t": "Pasiva: con un ⟦0⟧ % de vida, o cuando muere tu <tftbold>⟪0⟫</tftbold> más fuerte, entra en frenesí, obteniendo ⟦1⟧ de vida máxima, un ⟦2⟧ % de daño de ataque y un ⟦4⟧ % de velocidad de ataque que decae durante ⟦3⟧ s.<br><br>Activa: obtiene un escudo de ⟦6⟧ durante ⟦5⟧ s. Si ya está en frenesí, renueva la velocidad de ataque decreciente."
+ },
+ "0835efaa0232e56c5bf647177ee1759b51e3113a": {
+  "zh": "特别对待",
+  "t": "Trato especial"
+ },
+ "8fbfa15d3515a17513385f2ec8fa096205f44621": {
+  "zh": "在目标周围召唤<tftbold>战斗中计算</tftbold>把剑。短暂延迟后，将其贯穿，每把剑造成⟦0⟧ (%i:scaleAD%%i:scaleAP%)物理伤害。<br>每参与击杀⟦1⟧次，就会永久获得一把剑。(当前参与击杀数：<tftbold>战斗中计算</tftbold>)伤害 %i:scaleAP%[⟦2⟧]伤害：⟦3⟧ (%i:scaleAD%%i:scaleAP%) = ⟦4⟧ (%i:scaleAD%) + ⟦5⟧ (%i:scaleAP%)[⟦6⟧]",
+  "t": "Invoca <tftbold>se calcula en combate</tftbold> espadas alrededor del objetivo. Tras un breve retraso, lo atraviesan, infligiendo cada una ⟦0⟧ (%i:scaleAD%%i:scaleAP%) de daño físico.<br>Obtiene permanentemente una espada por cada ⟦1⟧ eliminaciones en las que participa. (Eliminaciones actuales: <tftbold>se calcula en combate</tftbold>) Daño %i:scaleAP%[⟦2⟧] Daño: ⟦3⟧ (%i:scaleAD%%i:scaleAP%) = ⟦4⟧ (%i:scaleAD%) + ⟦5⟧ (%i:scaleAP%)[⟦6⟧]"
+ },
+ "265410c77db92599184a4bc681d564ceedad806d": {
+  "zh": "让星火坠落",
+  "t": "Que caigan las chispas"
+ },
+ "7c177f5345640835347d9db54604eee119020798": {
+  "zh": "被动：战斗开始时拥有⟦0⟧团狐火，并且在施放技能后获得⟦1⟧团，最多至⟦2⟧团。然后进入心流状态，移动速度提升，并强化后续技能。主动：向目标发射所有狐火，每团造成⟦3⟧魔法伤害。如果在心流状态中，改为向目标发射一颗爱心，造成⟦4⟧魔法伤害，并将狐火分摊给⟦5⟧格内的所有敌人。",
+  "t": "Pasiva: empieza el combate con ⟦0⟧ fuegos fatuos y obtiene ⟦1⟧ tras lanzar, hasta un máximo de ⟦2⟧. Luego entra en estado de flujo, obteniendo velocidad de movimiento y potenciando sus siguientes habilidades. Activa: dispara todos los fuegos fatuos al objetivo, infligiendo cada uno ⟦3⟧ de daño mágico. En estado de flujo, dispara en su lugar un corazón al objetivo, infligiendo ⟦4⟧ de daño mágico y repartiendo los fuegos fatuos entre todos los enemigos en un radio de ⟦5⟧ hexágonos."
+ },
+ "558f956862cb7005583bfa47c04d14ea959f60d1": {
+  "zh": "雨中哭泣的蓝奶牛",
+  "t": "La vaca azul que llora bajo la lluvia"
+ },
+ "52b92af409e19efccb526f990d0e015c5a900105": {
+  "zh": "治疗⟦0⟧生命值，根据已损失生命值，最多可提升⟦1⟧%。随后猛击目标，将其周围⟦2⟧格内的敌人击飞⟦3⟧秒，并对所有命中的敌人造成⟦4⟧魔法伤害。",
+  "t": "Cura ⟦0⟧ de vida, hasta un ⟦1⟧ % más según la vida perdida. Luego golpea al objetivo, lanzando por los aires durante ⟦3⟧ s a los enemigos en un radio de ⟦2⟧ hexágonos e infligiendo ⟦4⟧ de daño mágico a todos los enemigos alcanzados."
+ },
+ "8ab98c1be2050f0c5a02131c254f1ff7cb11f469": {
+  "zh": "聚光灯",
+  "t": "Foco"
+ },
+ "1365078d720262122ffefcbba99cab14be0683c9": {
+  "zh": "召唤一个聚光灯到目标上，造成⟦0⟧魔法伤害。所有在其⟦1⟧格内的敌人会分摊⟦2⟧魔法伤害。如果该目标死亡，则将溢出伤害分摊给⟦3⟧个相距最近的敌人。<br><br><tftbold>⟪0⟫</tftbold>升级：向目标发射⟦4⟧道震波以造成⟦5⟧魔法伤害。",
+  "t": "Invoca un foco sobre el objetivo, infligiendo ⟦0⟧ de daño mágico. Todos los enemigos en un radio de ⟦1⟧ hexágonos a su alrededor se reparten ⟦2⟧ de daño mágico. Si el objetivo muere, el daño sobrante se reparte entre los ⟦3⟧ enemigos más cercanos.<br><br>Mejora de <tftbold>⟪0⟫</tftbold>: dispara ⟦4⟧ ondas de choque al objetivo, infligiendo ⟦5⟧ de daño mágico."
+ },
+ "f0db921af7bbada47f01b0454baa65a7b84308e3": {
+  "zh": "双界缝隙",
+  "t": "Grieta de los dos mundos"
+ },
+ "72e47127b07c7c1f8359d3621adb1017c98dec0c": {
+  "zh": "闪烁离开，并发射一道震波穿过最佳直线。该震波会对生命值最高的两名敌人造成⟦0⟧魔法伤害，并对其余敌人造成⟦1⟧魔法伤害。随后，闪烁回来。",
+  "t": "Se teletransporta lejos y dispara una onda de choque por la mejor línea. La onda de choque inflige ⟦0⟧ de daño mágico a los dos enemigos con más vida y ⟦1⟧ de daño mágico al resto. Luego se teletransporta de vuelta."
+ },
+ "3f70bb30976d873f2994e4caf1865214f76b07e9": {
+  "zh": "真理之剑",
+  "t": "Espada de la verdad"
+ },
+ "649c141f0ae99d6ae7bf4d3d95608e9f11254e57": {
+  "zh": "治疗⟦0⟧生命值，然后向当前目标发射一道波纹，对命中的敌人造成⟦1⟧物理伤害和持续⟦2⟧秒的⟦3⟧%弱化。<br><br>弱化：降低造成的伤害",
+  "t": "Cura ⟦0⟧ de vida y luego dispara una onda al objetivo actual, infligiendo ⟦1⟧ de daño físico a los enemigos alcanzados y aplicando un ⟦3⟧ % de debilitamiento durante ⟦2⟧ s.<br><br>Debilitamiento: reduce el daño infligido"
+ },
+ "069d299946fe6f426d51f069db9ad26a6df0a64e": {
+  "zh": "左手腾空",
+  "t": "Mano izquierda en alto"
+ },
+ "ea912c53f25d2118b41d950a78f5e1cb8f794422": {
+  "zh": "接下来的⟦0⟧次攻击获得⟦1⟧%攻击速度，冲刺至目标，并且将普通攻击替换为以锥形范围发射⟦2⟧发子弹，每发造成⟦3⟧物理伤害。击杀时，强化额外的一次攻击。",
+  "t": "Durante los próximos ⟦0⟧ ataques, obtiene un ⟦1⟧ % de velocidad de ataque, se lanza hacia el objetivo y sustituye los ataques básicos por un cono de ⟦2⟧ balas que infligen cada una ⟦3⟧ de daño físico. Eliminar a un objetivo potencia un ataque adicional."
+ },
+ "8eea5d37ea1a5b10e233041db476c7d0ece08579": {
+  "zh": "物理专家",
+  "t": "Especialista físico"
+ },
+ "f2870ce11c2029969cc78eaaeb72a4d274975a60": {
+  "zh": "弦乐四重奏",
+  "t": "Cuarteto de cuerda"
+ },
+ "9c6f78ae8dc18bed3fd2d82b40375ed834f62839": {
+  "zh": "被动：将⟦0⟧%额外攻击速度转化为⟦1⟧%物理加成。<br><br>攻击会召唤小提琴发起同步攻击，造成⟦2⟧物理伤害并使该目标沉醉⟦3⟧秒。每第⟦4⟧次攻击将获得强化，造成⟦5⟧物理伤害，并重置小提琴。<br><br>从第⟦6⟧个序列开始，所有小提琴将持续存在，<tftbold>⟪0⟫</tftbold>获得无限距离，并且攻击会贯穿，每命中一个目标，造成的伤害就会降低⟦7⟧%。",
+  "t": "Pasiva: convierte un ⟦0⟧ % de velocidad de ataque adicional en un ⟦1⟧ % de daño de ataque.<br><br>Los ataques invocan violines que atacan en sincronía, infligiendo ⟦2⟧ de daño físico y hechizando al objetivo durante ⟦3⟧ s. Cada ⟦4⟧.º ataque se potencia, infligiendo ⟦5⟧ de daño físico y reiniciando los violines.<br><br>A partir de la secuencia ⟦6⟧, todos los violines persisten, <tftbold>⟪0⟫</tftbold> obtiene alcance ilimitado y los ataques atraviesan, infligiendo un ⟦7⟧ % menos de daño por cada objetivo alcanzado."
+ },
+ "f4c2ed2b3dcca4e99fdb2cd9c72137ca55622742": {
+  "zh": "轰轰砰砰",
+  "t": "Bum bang"
+ },
+ "3a957bb7a1ec1d39c79d12abfd3a918b622a40d6": {
+  "zh": "快速向附近的敌人发射⟦0⟧枚飞弹，每枚造成⟦1⟧ (%i:scaleAD%%i:scaleAP%)物理伤害。飞弹数量：⟦2⟧ (%i:scaleAS%) = ⟦3⟧ + ⟦4⟧% 伤害 %i:scaleAP%[⟦5⟧]伤害：⟦6⟧ (%i:scaleAD%%i:scaleAP%) = ⟦7⟧ (%i:scaleAD%) + ⟦8⟧ (%i:scaleAP%)[⟦9⟧]",
+  "t": "Dispara rápidamente ⟦0⟧ misiles a los enemigos cercanos, cada uno infligiendo ⟦1⟧ (%i:scaleAD%%i:scaleAP%) de daño físico. Número de misiles: ⟦2⟧ (%i:scaleAS%) = ⟦3⟧ + ⟦4⟧ % daño %i:scaleAP%[⟦5⟧] Daño: ⟦6⟧ (%i:scaleAD%%i:scaleAP%) = ⟦7⟧ (%i:scaleAD%) + ⟦8⟧ (%i:scaleAP%)[⟦9⟧]"
+ },
+ "49db5cab1fe624964ae12eb3998e5219de326608": {
+  "zh": "前往地狱的阶梯",
+  "t": "Carretera al infierno"
+ },
+ "06f4c050bb6a8025585910cafa514027e941d968": {
+  "zh": "被动：攻击会造成⟦0⟧额外魔法伤害。<br><br>主动：在⟦1⟧秒内，获得⟦2⟧%攻击速度、无限距离，并且每次攻击都会召唤一把圣剑。随后，对目标降下剑雨，对⟦3⟧格内的所有敌人造成⟦4⟧伤害，并且每把圣剑会对目标额外造成⟦5⟧魔法伤害。",
+  "t": "Pasiva: los ataques infligen ⟦0⟧ de daño mágico adicional.<br><br>Activa: durante ⟦1⟧ s, obtiene un ⟦2⟧ % de velocidad de ataque y alcance ilimitado, y cada ataque invoca una espada sagrada. Luego hace llover espadas sobre el objetivo, infligiendo ⟦4⟧ de daño a todos los enemigos en un radio de ⟦3⟧ hexágonos, y cada espada sagrada inflige ⟦5⟧ de daño mágico adicional al objetivo."
+ },
+ "1807af708e2ae8347a664560987d635e41bf5ab4": {
+  "zh": "协调灯光秀",
+  "t": "Espectáculo de luces coordinado"
+ },
+ "9cc4b55508588691b01a70a24bdea188fafa1315": {
+  "zh": "获得持续⟦0⟧秒的⟦1⟧护盾值。召唤⟦2⟧道光束轰击附近的敌人，每道光束造成⟦3⟧魔法伤害，并使目标的魔法抗性降低⟦4⟧。",
+  "t": "Obtiene un escudo de ⟦1⟧ durante ⟦0⟧ s. Invoca ⟦2⟧ haces que golpean a los enemigos cercanos, infligiendo cada uno ⟦3⟧ de daño mágico y reduciendo la resistencia mágica del objetivo en ⟦4⟧."
+ },
+ "ba33ab9dc34cd4d3974b9215987fb8f779f3d92c": {
+  "zh": "魔法刺客",
+  "t": "Asesino mágico"
+ },
+ "7dfd89b5934c2bdc0ae65ad2300712a57b390ca6": {
+  "zh": "逐罪 (驱魔大钉之歌)",
+  "t": "Cazador de pecados (canto de la estaca exorcista)"
+ },
+ "89523550d25ef015998378a1dd58dc65f4d4f3de": {
+  "zh": "被动：攻击造成⟦0⟧额外魔法伤害。敌人身上的每个标记都会使<tftbold>⟪0⟫</tftbold>对其造成的所有伤害提高⟦1⟧%。<br><br>主动：向⟦2⟧格内相距最远的敌人投掷⟦3⟧枚驱魔大钉，每枚造成⟦4⟧魔法伤害，并标记所有命中的敌人。然后，传送到该敌人身边，造成⟦5⟧魔法伤害。",
+  "t": "Pasiva: los ataques infligen ⟦0⟧ de daño mágico adicional. Cada marca en un enemigo aumenta un ⟦1⟧ % todo el daño que <tftbold>⟪0⟫</tftbold> le inflige.<br><br>Activa: lanza ⟦3⟧ estacas exorcistas al enemigo más lejano en un radio de ⟦2⟧ hexágonos, infligiendo ⟦4⟧ de daño mágico cada una y marcando a todos los enemigos alcanzados. Luego se teletransporta junto a ese enemigo e inflige ⟦5⟧ de daño mágico."
+ },
+ "67f7b9f132c9d24619f96957ce682e60fe3990cf": {
+  "zh": "蓝调之锁链",
+  "t": "Cadenas de blues"
+ },
+ "d098dea8b4862ce27f12fcdfc3b925d78947ca44": {
+  "zh": "发射⟦0⟧枚飞弹，由⟦1⟧个相距最近的敌人分摊，每枚飞弹造成⟦2⟧魔法伤害，并施加一层<tftbold>蓝调</tftbold>。每拥有⟦3⟧层<tftbold>蓝调</tftbold>，敌人受到的该技能伤害就会增加⟦4⟧%。",
+  "t": "Dispara ⟦0⟧ misiles repartidos entre los ⟦1⟧ enemigos más cercanos, infligiendo ⟦2⟧ de daño mágico cada uno y aplicando una acumulación de <tftbold>blues</tftbold>. Por cada ⟦3⟧ acumulaciones de <tftbold>blues</tftbold>, los enemigos reciben un ⟦4⟧ % más de daño de esta habilidad."
+ },
+ "06a7bd273c34acab415d1b3491b779f4aa32c448": {
+  "zh": "龙之力量",
+  "t": "Poder del dragón"
+ },
+ "3a831206664748d2b35537e23e3a1cbe5dcd0fc5": {
+  "zh": "被动：在⟦0⟧%/⟦1⟧%/⟦2⟧%生命值时，变身为魔龙形态。在变身状态下，获得⟦3⟧最大生命值、⟦4⟧%/⟦5⟧%/⟦6⟧%攻击速度，并且每第⟦7⟧次攻击会在⟦8⟧格范围内造成⟦9⟧ (%i:scaleAP%)额外魔法伤害。<br>主动：获得持续⟦10⟧秒的⟦11⟧ (%i:scaleAP%) + ⟦12⟧% (%i:scaleHealth%)护盾。生命值[⟦13⟧]伤害：⟦14⟧ (%i:scaleAP%)[⟦15⟧]护盾：⟦16⟧% (%i:scaleHealth%) + ⟦17⟧ (%i:scaleAP%)[⟦18⟧]",
+  "t": "Pasiva: con un ⟦0⟧ %/⟦1⟧ %/⟦2⟧ % de vida, se transforma en dragón. Transformado, obtiene ⟦3⟧ de vida máxima y un ⟦4⟧ %/⟦5⟧ %/⟦6⟧ % de velocidad de ataque, y cada ⟦7⟧.º ataque inflige ⟦9⟧ (%i:scaleAP%) de daño mágico adicional en un área de ⟦8⟧ hexágonos.<br>Activa: obtiene un escudo de ⟦11⟧ (%i:scaleAP%) + ⟦12⟧ % (%i:scaleHealth%) durante ⟦10⟧ s. Vida [⟦13⟧] Daño: ⟦14⟧ (%i:scaleAP%)[⟦15⟧] Escudo: ⟦16⟧ % (%i:scaleHealth%) + ⟦17⟧ (%i:scaleAP%)[⟦18⟧]"
+ },
+ "90aac10bf8707a1ee36f83e23dac6a3819f564f1": {
+  "zh": "魂引之灯 (再现)",
+  "t": "Linterna guía de almas (reprise)"
+ },
+ "ca31a69f7fd164d20e47862e2c58db065e683a31": {
+  "zh": "被动：每⟦0⟧秒，使相距最远且暂未沉醉的敌人沉醉⟦1⟧秒。<br><br>主动：治疗⟦2⟧生命值。随后，在⟦3⟧秒内从至多⟦4⟧个附近的敌人身上汲取⟦5⟧最大生命值。在汲取状态下，获得⟦6⟧%伤害减免。<br><br>陷入<tftbold>沉醉</tftbold>的敌人会为<tftbold>⟪0⟫</tftbold>弈子提供加成。",
+  "t": "Pasiva: cada ⟦0⟧ s, hechiza durante ⟦1⟧ s al enemigo más lejano que no esté ya hechizado.<br><br>Activa: cura ⟦2⟧ de vida. Luego drena ⟦5⟧ de vida máxima durante ⟦3⟧ s de hasta ⟦4⟧ enemigos cercanos. Mientras drena, obtiene un ⟦6⟧ % de reducción de daño.<br><br>Los enemigos <tftbold>hechizados</tftbold> potencian a los campeones de <tftbold>⟪0⟫</tftbold>."
+ },
+ "4de18b6fcc368e10a0640e651011e7a971c3af4e": {
+  "zh": "至暗时刻",
+  "t": "La hora más oscura"
+ },
+ "0c9030e4d7f54ae72f6bb9aa498f56a501ecb7c0": {
+  "zh": "被动：在施放或被命中时，翻滚并获得持续⟦0⟧秒的⟦1⟧伤害减免。(⟦2⟧秒冷却时间)<br><br>主动：接下来的⟦3⟧次攻击获得强化，造成⟦4⟧物理伤害+相当于目标⟦5⟧%最大生命值的真实伤害。",
+  "t": "Pasiva: al lanzar una habilidad o recibir un golpe, rueda y obtiene ⟦1⟧ de reducción de daño durante ⟦0⟧ s. (⟦2⟧ s de reutilización)<br><br>Activa: sus próximos ⟦3⟧ ataques se potencian e infligen ⟦4⟧ de daño físico + daño verdadero equivalente al ⟦5⟧ % de la vida máxima del objetivo."
+ },
+ "7a7be74fee985792fa992feae961093f89296e5b": {
+  "zh": "万千幻象戏法",
+  "t": "Mil ilusiones"
+ },
+ "f10f314069aa3ae3f7dcf53f1a6297aa4e9c119c": {
+  "zh": "治疗⟦0⟧生命值，并在一个⟦1⟧格圆形范围中派出⟦2⟧个分身，随后分身会迅速折返。分身会从它们途经的敌人身上偷取⟦3⟧护甲和魔法抗性，并造成⟦4⟧物理伤害。当它们返回时，<tftbold>⟪0⟫</tftbold>获得这些偷来的防御属性。",
+  "t": "Cura ⟦0⟧ de vida y envía ⟦2⟧ clones en un círculo de ⟦1⟧ hexágonos, que luego regresan rápidamente. Los clones roban ⟦3⟧ de armadura y resistencia mágica a los enemigos que atraviesan e infligen ⟦4⟧ de daño físico. Al regresar, <tftbold>⟪0⟫</tftbold> obtiene las defensas robadas."
+ },
+ "88203ce8b5cf5acc2ed137af8562920d96514451": {
+  "zh": "羽刃飞如风中叶",
+  "t": "Cuchillas de plumas al viento"
+ },
+ "36232aed0fbdfd90825b8ec1bc0e322b6cbbcb0a": {
+  "zh": "召唤⟦0⟧根羽刃攻击当前目标，每根羽刃造成⟦1⟧物理伤害并降低⟦2⟧护甲。",
+  "t": "Invoca ⟦0⟧ cuchillas de plumas que atacan al objetivo actual, infligiendo ⟦1⟧ de daño físico cada una y reduciendo la armadura en ⟦2⟧."
+ },
+ "1945e6e393e8ab6910ab3fbf62bec070260857ca": {
+  "zh": "狂风绝息斩",
+  "t": "Tajo rompevientos"
+ },
+ "c2813036f2d7696f9e6af657503ee19b8641c3f4": {
+  "zh": "冲刺并向前突刺，对一条直线内的敌人们造成⟦0⟧物理伤害。<br><br>每第⟦1⟧次施放会击飞当前目标，并对其造成⟦2⟧物理伤害。然后将其猛砸下来，对⟦3⟧格内的敌人们造成⟦4⟧物理伤害。",
+  "t": "Se lanza y embiste hacia delante, infligiendo ⟦0⟧ de daño físico a los enemigos en línea.<br><br>Cada ⟦1⟧.º lanzamiento lanza al aire al objetivo actual, infligiéndole ⟦2⟧ de daño físico. Luego lo estrella contra el suelo, infligiendo ⟦4⟧ de daño físico a los enemigos en un radio de ⟦3⟧ hexágonos."
+ },
+ "7daa6b1f16bee49909b9e1e6a6c6d8843a877a87": {
+  "zh": "两面",
+  "t": "Dos caras"
+ },
+ "a859b55f4a2ee71db6ec4e248bd98ddd62b2050b": {
+  "zh": "被动：该技能受益于物理加成或法术加成中较高的那一项。攻击造成⟦0⟧物理伤害。<br><br>主动：对目标及附近至多⟦1⟧个敌人迅速发动⟦2⟧次打击，每次造成⟦3⟧物理伤害。突袭后释放一次强力斩击，对目标造成⟦4⟧物理伤害。<br><br><tftbold>⟪0⟫</tftbold>升级：施放时会额外打击⟦5⟧次，并无视⟦6⟧%⟦7⟧%护甲。",
+  "t": "Pasiva: esta habilidad se beneficia del mayor valor entre daño de ataque y poder de habilidad. Los ataques infligen ⟦0⟧ de daño físico.<br><br>Activa: golpea rápidamente ⟦2⟧ veces al objetivo y a hasta ⟦1⟧ enemigos cercanos, infligiendo ⟦3⟧ de daño físico por golpe. Remata con un tajo poderoso que inflige ⟦4⟧ de daño físico al objetivo.<br><br>Mejora de <tftbold>⟪0⟫</tftbold>: golpea ⟦5⟧ veces más al lanzar e ignora el ⟦6⟧ % del ⟦7⟧ % de armadura."
+ },
+ "ff4ea0598cc538518208421b4c05a9cc63955ddf": {
+  "zh": "死之舞",
+  "t": "Danza de la muerte"
+ },
+ "810c698adce1615c5a03bd9d63d2782390a3e49a": {
+  "zh": "表演一段技惊四座的独奏，从而回复⟦0⟧生命值，并创造一片⟦1⟧格大的地带，每秒对敌人们造成⟦2⟧魔法伤害。最后一记音符会对该地带内的敌人们造成⟦3⟧伤害和持续⟦4⟧秒的⟦5⟧%缓速。<br><br>缓速：降低攻击速度",
+  "t": "Interpreta un solo deslumbrante, recuperando ⟦0⟧ de vida y creando una zona de ⟦1⟧ hexágonos que inflige ⟦2⟧ de daño mágico a los enemigos cada segundo. La nota final inflige ⟦3⟧ de daño a los enemigos de la zona y aplica un ⟦5⟧ % de congelación durante ⟦4⟧ s.<br><br>Congelación: reduce la velocidad de ataque"
+ },
+ "bdefcec612be2f018b48c52c620535bf9d9feaf8": {
+  "zh": "女孩，把你的唱片放在 (你的头上)",
+  "t": "Girl, pon tus discos (en tu cabeza)"
+ },
+ "25877dcd9138d8bf9786a4ee480f3dbc238ff8d8": {
+  "zh": "投掷一张旋转光碟，对目标造成⟦0⟧魔法伤害并堆叠在目标头顶，每秒降低其⟦1⟧魔法抗性。<br><br>敌人拥有⟦2⟧枚光碟时，已堆叠的光碟会倒塌，对目标造成⟦3⟧%的总堆叠光碟伤害，并将除此之外的⟦4⟧%伤害分摊给附近的⟦5⟧个敌人。<br><br>如果身上带有光碟的敌人阵亡，则它会转移到另一名敌人身上。",
+  "t": "Lanza un disco giratorio que inflige ⟦0⟧ de daño mágico al objetivo y se apila sobre su cabeza, reduciendo su resistencia mágica en ⟦1⟧ cada segundo.<br><br>Cuando un enemigo tiene ⟦2⟧ discos, la pila se derrumba e inflige al objetivo el ⟦3⟧ % del daño total de los discos apilados, repartiendo el ⟦4⟧ % del daño entre ⟦5⟧ enemigos cercanos.<br><br>Si muere un enemigo que lleva discos, estos pasan a otro enemigo."
+ },
+ "db11ed834527b8dfae98632354a5a489a2a47f04": {
+  "zh": "炮弹式入水！",
+  "t": "¡Bomba!"
+ },
+ "f59b8a9597105b5a1d0ca4ef0db1264b90d88cbc": {
+  "zh": "蓄力⟦0⟧秒，获得⟦1⟧%伤害减免并治疗⟦2⟧生命值。然后跃击并撞向目标，对邻格的敌人们造成⟦3⟧魔法伤害并将其短暂击飞。",
+  "t": "Se carga durante ⟦0⟧ s, obteniendo un ⟦1⟧ % de reducción de daño y curándose ⟦2⟧ de vida. Luego salta y se estrella contra el objetivo, infligiendo ⟦3⟧ de daño mágico a los enemigos adyacentes y lanzándolos brevemente al aire."
+ },
+ "448b6c644fdbebdc9d9088b6b8cfdd370809be0e": {
+  "zh": "像多米诺被推翻",
+  "t": "Como fichas de dominó"
+ },
+ "210b891b411fdd4cb6350238229bdf27f69f90dc": {
+  "zh": "B面被动：每参与击杀⟦0⟧次，获得⟦1⟧玩家生命值。(<tftbold>战斗中计算</tftbold>/⟦2⟧)<br>主动：快速斩击当前目标，造成⟦3⟧ (%i:scaleAP%)魔法伤害，对坦克额外造成⟦4⟧%伤害。在施放技能的状态下，获得⟦5⟧%伤害减免并且无法被攻击选作目标。<br>随后，闪烁越过目标并投掷一枚炸弹，造成⟦6⟧ (%i:scaleAP%)魔法伤害，该伤害由⟦7⟧格内的所有敌人分摊。伤害：⟦8⟧ (%i:scaleAP%)[⟦9⟧]爆炸伤害：⟦10⟧ (%i:scaleAP%)[⟦11⟧]",
+  "t": "Pasiva cara B: por cada ⟦0⟧ eliminaciones en las que participa, obtiene ⟦1⟧ de vida de jugador. (<tftbold>se calcula en combate</tftbold>/⟦2⟧)<br>Activa: corta rápidamente al objetivo actual, infligiendo ⟦3⟧ (%i:scaleAP%) de daño mágico, con un ⟦4⟧ % de daño adicional a tanques. Mientras lanza, obtiene un ⟦5⟧ % de reducción de daño y no puede ser objetivo de ataques.<br>Luego se teletransporta más allá del objetivo y lanza una bomba que inflige ⟦6⟧ (%i:scaleAP%) de daño mágico, repartido entre todos los enemigos en un radio de ⟦7⟧ hexágonos. Daño: ⟦8⟧ (%i:scaleAP%)[⟦9⟧] Daño de explosión: ⟦10⟧ (%i:scaleAP%)[⟦11⟧]"
+ },
+ "fefceedbb7460bbaec57e8d248e86ce36719f4ff": {
+  "zh": "滑板少女",
+  "t": "Chica skater"
+ },
+ "278c21feaaad59f2c303eef09144f63a51921282": {
+  "zh": "踩着滑板滑过由未被喷涂的敌人所连成的最长直线，对这些敌人造成⟦0⟧物理伤害并且对他们及沿途的格子喷涂颜料。被涂上颜料或处于颜料格子上的敌人会被施加⟦1⟧%的易损效果。<br><br>每施放⟦2⟧次技能后，将引燃颜料，对所有被涂上颜料或处于颜料格子上的敌人造成⟦3⟧物理伤害。<br><br>易损：提升受到的伤害",
+  "t": "Se desliza por la línea más larga de enemigos sin pintar, infligiéndoles ⟦0⟧ de daño físico y pintándolos a ellos y a los hexágonos del recorrido. Los enemigos pintados o que estén sobre pintura sufren un ⟦1⟧ % de vulnerabilidad.<br><br>Cada ⟦2⟧ lanzamientos, prende fuego a la pintura, infligiendo ⟦3⟧ de daño físico a todos los enemigos pintados o sobre pintura.<br><br>Vulnerabilidad: aumenta el daño recibido"
+ },
+ "025c722e1c843c9a52545b04f6e1d8dc818a83f0": {
+  "zh": "“邦呀 邦呀 邦呀”",
+  "t": "«Bang, bang, bang»"
+ },
+ "a4b3e7712531b64f483e3b27723dd3e61083415d": {
+  "zh": "被动：每⟦0⟧次攻击获得获得一把飞轮刃，最多至⟦1⟧把。每装备一把飞轮刃，攻击就会造成⟦2⟧额外物理伤害。收集⟦3⟧把飞轮刃后，获得⟦4⟧%物理加成和无限距离。<br><br>主动：向⟦5⟧个最近的敌人发射弩箭，造成⟦6⟧物理伤害，然后分裂成⟦7⟧支弩箭，对它们途经的敌人们造成⟦8⟧物理伤害。获得持续⟦9⟧秒的⟦10⟧%攻击速度。<br><br><tftbold>⟪0⟫</tftbold>升级：战斗开始时装备⟦11⟧把飞轮刃。",
+  "t": "Pasiva: cada ⟦0⟧ ataques, obtiene un chakram, hasta un máximo de ⟦1⟧. Cada chakram equipado hace que los ataques infligan ⟦2⟧ de daño físico adicional. Con ⟦3⟧ chakrams, obtiene un ⟦4⟧ % de daño de ataque y alcance ilimitado.<br><br>Activa: dispara un virote a los ⟦5⟧ enemigos más cercanos, infligiendo ⟦6⟧ de daño físico, y luego se divide en ⟦7⟧ virotes que infligen ⟦8⟧ de daño físico a los enemigos que atraviesan. Obtiene un ⟦10⟧ % de velocidad de ataque durante ⟦9⟧ s.<br><br>Mejora de <tftbold>⟪0⟫</tftbold>: empieza el combate con ⟦11⟧ chakrams equipados."
+ },
+ "256d8bfa74977f6e8fd9188b2d531b1cc47a69fd": {
+  "zh": "大买卖",
+  "t": "Grandes negocios"
+ },
+ "0523fad5d9a39385d717ca5fe69d482dd58a5001": {
+  "zh": "被动：当<tftbold>⟪0⟫</tftbold>拥有⟦0⟧或更多最大生命值时，会进入<tftbold>斗志满满</tftbold>状态，从而获得⟦1⟧%最大生命值，并使攻击额外造成⟦2⟧魔法伤害。<br><br>主动：在⟦3⟧秒内回复⟦4⟧生命值，并每秒对⟦5⟧格内的所有敌人造成⟦6⟧魔法伤害。",
+  "t": "Pasiva: cuando <tftbold>⟪0⟫</tftbold> tiene ⟦0⟧ o más de vida máxima, entra en estado <tftbold>Enardecido</tftbold>, obteniendo un ⟦1⟧ % de vida máxima y haciendo que sus ataques inflijan ⟦2⟧ de daño mágico adicional.<br><br>Activa: recupera ⟦4⟧ de vida durante ⟦3⟧ s e inflige ⟦6⟧ de daño mágico por segundo a todos los enemigos en un radio de ⟦5⟧ hexágonos."
+ },
+ "7319a6657122a2cbb862ed611cb746a38ab62e7d": {
+  "zh": "长夜发亮的花火",
+  "t": "Fuegos artificiales que iluminan la larga noche"
+ },
+ "ea010b9aefe706f8318925cce028a5e04217d85f": {
+  "zh": "被动：攻击对目标额外造成⟦0⟧魔法伤害，对锥形范围内的其他敌人造成⟦1⟧魔法伤害。冲刺至新目标。<br><br>主动：在战场上召唤一把巨大的剪刀。短暂延迟后，在目标处切出一道横线，对所有命中的敌人造成⟦2⟧魔法伤害，以及由他们分摊的⟦3⟧伤害。如果命中的敌人数量不超过⟦4⟧个，则返还⟦5⟧法力值。",
+  "t": "Pasiva: los ataques infligen ⟦0⟧ de daño mágico adicional al objetivo y ⟦1⟧ de daño mágico a los demás enemigos en un cono. Se lanza hacia el nuevo objetivo.<br><br>Activa: invoca unas tijeras gigantes en el campo de batalla. Tras un breve retraso, corta una línea horizontal en el objetivo, infligiendo ⟦2⟧ de daño mágico a todos los enemigos alcanzados, más ⟦3⟧ de daño repartido entre ellos. Si se alcanza a ⟦4⟧ enemigos o menos, devuelve ⟦5⟧ de maná."
+ },
+ "888c64cb363f7ff9aafe3ecb4bc673f57ed3d101": {
+  "zh": "天风赞歌",
+  "t": "Himno del viento celestial"
+ },
+ "f7dae06eaa2e1e801fbe77272bfbcf65e61efd66": {
+  "zh": "向附近至多⟦0⟧个敌人释放天龙，每只天龙造成⟦1⟧魔法伤害。<br><br>施放第⟦2⟧次技能后，天风将席卷全场，在⟦3⟧秒内对所有敌人造成⟦4⟧魔法伤害。",
+  "t": "Libera dragones celestiales sobre hasta ⟦0⟧ enemigos cercanos, infligiendo ⟦1⟧ de daño mágico cada uno.<br><br>Tras el ⟦2⟧.º lanzamiento, un viento celestial barre todo el campo, infligiendo ⟦4⟧ de daño mágico a todos los enemigos durante ⟦3⟧ s."
+ },
+ "c72b2516c6ab31152cfc87c55294dc8302fc48eb": {
+  "zh": "天界连击，震慑苍穹",
+  "t": "Combo celestial, sacude los cielos"
+ },
+ "483c650a5d440914a34baa1087324a10555aa77e": {
+  "zh": "释放一套强力的⟦0⟧段连击，以神龙猛击起手，并依次施展后续招式。后续释放会延长连招长度。<br><br>神龙猛击：对目标造成⟦1⟧物理伤害。在⟦2⟧格内的其他敌人会受到⟦3⟧%的该伤害。<br><br>风回雷转：对目标造成⟦4⟧物理伤害，并将其击飞⟦5⟧秒。在⟦6⟧格内的其他敌人会受到⟦7⟧%的该伤害。<br><br>天穹重拳：对目标造成⟦8⟧物理伤害并标记该目标。如果该目标已被标记，则该次重拳将直击要害，造成⟦9⟧%额外真实伤害。",
+  "t": "Desata un poderoso combo de ⟦0⟧ golpes, que empieza con Golpe del dragón y continúa con los siguientes movimientos en orden. Los lanzamientos posteriores alargan el combo.<br><br>Golpe del dragón: inflige ⟦1⟧ de daño físico al objetivo. Los demás enemigos en un radio de ⟦2⟧ hexágonos reciben el ⟦3⟧ % de ese daño.<br><br>Trueno torbellino: inflige ⟦4⟧ de daño físico al objetivo y lo lanza al aire durante ⟦5⟧ s. Los demás enemigos en un radio de ⟦6⟧ hexágonos reciben el ⟦7⟧ % de ese daño.<br><br>Puño parteceleste: inflige ⟦8⟧ de daño físico al objetivo y lo marca. Si el objetivo ya está marcado, el puñetazo golpea un punto vital e inflige un ⟦9⟧ % de daño verdadero adicional."
+ },
+ "26b585dbdbfb1a9c7021d2e313105371b877018c": {
+  "zh": "弹球奇才",
+  "t": "Mago del pinball"
+ },
+ "67b83425808392be81ba62f47d227dc48230dc24": {
+  "zh": "向目标发射一颗弹球，造成⟦0⟧物理伤害。弹球命中敌人后会继续弹跳，直至累计对敌人造成⟦1⟧次伤害，每次命中都会使它的伤害降低⟦2⟧%。(最低伤害：⟦3⟧%)",
+  "t": "Dispara una bola de pinball al objetivo, infligiendo ⟦0⟧ de daño físico. Tras golpear a un enemigo, sigue rebotando hasta haber dañado a enemigos ⟦1⟧ veces, y cada impacto reduce su daño un ⟦2⟧ %. (Daño mínimo: ⟦3⟧ %)"
+ },
+ "9dffa171e5fe9c63b734c274fe215bf63d96c7d8": {
+  "zh": "末日之手",
+  "t": "Mano de la perdición"
+ },
+ "a57063ff334ae961618b57f07b042f31e137c1cd": {
+  "zh": "短暂获得⟦0⟧%伤害减免。召唤一只利爪，在一条宽广的直线上造成⟦1⟧魔法伤害。相距最近的⟦2⟧名敌人受到的伤害提升⟦3⟧%，并被拉向<tftbold>⟪0⟫</tftbold>。<br><br>在战斗的剩余时间里，获得⟦4⟧%全能吸血与+⟦5⟧攻击距离，同时将普通攻击替换为猛击，对目标造成⟦6⟧魔法伤害，并对⟦7⟧格内的所有其他敌人造成⟦8⟧魔法伤害。",
+  "t": "Obtiene brevemente un ⟦0⟧ % de reducción de daño. Invoca una garra que inflige ⟦1⟧ de daño mágico en una línea ancha. Los ⟦2⟧ enemigos más cercanos reciben un ⟦3⟧ % más de daño y son atraídos hacia <tftbold>⟪0⟫</tftbold>.<br><br>Durante el resto del combate, obtiene un ⟦4⟧ % de omnisucción y +⟦5⟧ de alcance de ataque, y sustituye los ataques básicos por un golpe que inflige ⟦6⟧ de daño mágico al objetivo y ⟦8⟧ de daño mágico a todos los demás enemigos en un radio de ⟦7⟧ hexágonos."
+ },
+ "a33764597ff42d6de33f494274f95828e1aa4ef0": {
+  "zh": "猛扑派对/生命之舞",
+  "t": "Fiesta de zarpazos / Danza de la vida"
+ },
+ "5be763db36a57b7f7343333283c6a2ed11aab90c": {
+  "zh": "猛扑派对：对敌人们猛扑⟦0⟧次，每次造成⟦1⟧魔法伤害，每次猛扑的伤害提升⟦2⟧%。<br><br>生命之舞：治疗⟦3⟧。随后对当前目标投掷标枪，造成⟦4⟧魔法伤害并在其周围散落⟦5⟧朵花。花朵会在短暂延迟后，对半径⟦6⟧格内的敌人造成⟦7⟧魔法伤害。<br><br>在美洲狮形态下施放<tftbold>猛扑派对</tftbold>，在人类形态下施放<tftbold>生命之舞</tftbold>。",
+  "t": "Fiesta de zarpazos: salta sobre los enemigos ⟦0⟧ veces, infligiendo ⟦1⟧ de daño mágico cada vez, y cada salto inflige un ⟦2⟧ % más de daño.<br><br>Danza de la vida: cura ⟦3⟧. Luego lanza una lanza al objetivo actual, infligiendo ⟦4⟧ de daño mágico y esparciendo ⟦5⟧ flores a su alrededor. Tras un breve retraso, las flores infligen ⟦7⟧ de daño mágico a los enemigos en un radio de ⟦6⟧ hexágonos.<br><br>Lanza <tftbold>Fiesta de zarpazos</tftbold> en forma de puma y <tftbold>Danza de la vida</tftbold> en forma humana."
+ },
+ "2392bfd089b6afd288e3d327de9dd0b00876e87c": {
+  "zh": "魔法专家",
+  "t": "Especialista mágico"
+ },
+ "eb30309a7e147c2eff07fa672e5dc77d09d8196c": {
+  "zh": "⟪0⟫时间到！",
+  "t": "¡Hora de ⟪0⟫!"
+ },
+ "a8c9c42c26dcfd585da961e7620529183ce11e91": {
+  "zh": "被动：获得⟦0⟧法力回复。在四周缓慢滚动一颗⟪0⟫球，对它途经的所有敌人造成<tftbold>战斗中计算</tftbold>魔法伤害。<br>主动：获得移动速度，并使⟪1⟫球的体型和伤害提升⟦1⟧%/⟦2⟧%/⟦3⟧%，持续到本场战斗结束。法力值：⟦4⟧[⟦5⟧]伤害：⟦6⟧%[⟦7⟧%/⟦8⟧%/⟦9⟧%]",
+  "t": "Pasiva: obtiene ⟦0⟧ de regeneración de maná. Hace rodar lentamente una bola de ⟪0⟫, infligiendo <tftbold>se calcula en combate</tftbold> de daño mágico a cada enemigo que atraviesa.<br>Activa: obtiene velocidad de movimiento y aumenta el tamaño y el daño de la bola de ⟪1⟫ un ⟦1⟧ %/⟦2⟧ %/⟦3⟧ % hasta el final del combate. Maná: ⟦4⟧[⟦5⟧] Daño: ⟦6⟧ %[⟦7⟧ %/⟦8⟧ %/⟦9⟧ %]"
+ },
+ "726ddf70f9c378e0823e4cd1af2acaa0e62cabe9": {
+  "zh": "赐你处决",
+  "t": "Deseo concedido: ejecución"
+ },
+ "07444bc91e1dafddcca6a645943cec33114cceb8": {
+  "zh": "被动：每当一名敌人生命值低于⟦0⟧时，立即对其施放技能，然后冲刺回当前目标。<br><br>主动：对目标造成⟦1⟧物理伤害，并对一个X型区域内的敌人们造成⟦2⟧伤害。处决任何生命值低于⟦3⟧的敌人。",
+  "t": "Pasiva: cada vez que la vida de un enemigo cae por debajo de ⟦0⟧, lanza al instante la habilidad sobre él y luego se lanza de vuelta al objetivo actual.<br><br>Activa: inflige ⟦1⟧ de daño físico al objetivo y ⟦2⟧ de daño a los enemigos en un área en forma de X. Ejecuta a cualquier enemigo con menos de ⟦3⟧ de vida."
+ },
+ "464f7b0f04e3bddb4932f8a21b3605b2a1d00ba9": {
+  "zh": "韵律爆音 / 金属小马俱乐部",
+  "t": "Explosión rítmica / Club del pony metálico"
+ },
+ "691ae57759245ed1f19387a6856d2da0715b15d8": {
+  "zh": "韵律爆音：在⟦0⟧秒期间，获得⟦1⟧护盾值，并召唤⟦2⟧个扬声器。扬声器每秒释放一道音波，对命中的敌人造成⟦3⟧魔法伤害。<br><br>金属小马俱乐部：猛击一个敌群，对中心的敌人造成⟦4⟧魔法伤害，以及由⟦5⟧格范围内的敌人分摊的⟦6⟧伤害。<br><br>非骑乘状态施放<tftbold>韵律爆音</tftbold>，骑乘状态施放<tftbold>金属小马俱乐部</tftbold>。",
+  "t": "Explosión rítmica: durante ⟦0⟧ s, obtiene un escudo de ⟦1⟧ e invoca ⟦2⟧ altavoces. Cada altavoz libera una onda sonora cada segundo, infligiendo ⟦3⟧ de daño mágico a los enemigos alcanzados.<br><br>Club del pony metálico: embiste a un grupo de enemigos, infligiendo ⟦4⟧ de daño mágico al enemigo central y ⟦6⟧ de daño repartido entre los enemigos en un radio de ⟦5⟧ hexágonos.<br><br>Lanza <tftbold>Explosión rítmica</tftbold> a pie y <tftbold>Club del pony metálico</tftbold> montado."
+ },
+ "6f863b8aa00623023d053b32be0f8660760ef12c": {
+  "zh": "人群冲浪",
+  "t": "Crowd surfing"
+ },
+ "f7c841e5fed2b5bbefe297bf83786308bc68d1e7": {
+  "zh": "向目标投掷⟦0⟧块岩石，每块造成⟦1⟧魔法伤害。<br><br>每第⟦2⟧次施放时，转而迅速变换位置并沿直线冲浪。命中的敌人会受到⟦3⟧+相当于其⟦4⟧最大生命值的魔法伤害，并被短暂击飞。",
+  "t": "Lanza ⟦0⟧ rocas al objetivo, infligiendo ⟦1⟧ de daño mágico cada una.<br><br>Cada ⟦2⟧.º lanzamiento, en su lugar cambia rápidamente de posición y surfea en línea recta. Los enemigos alcanzados reciben ⟦3⟧ + ⟦4⟧ de su vida máxima como daño mágico y salen brevemente despedidos por los aires."
+ },
+ "3270989a2fbc7ee1c212fa707384bdcc54de17de": {
+  "zh": "病毒式传播",
+  "t": "Viral"
+ },
+ "1f2530e9e1eb1ddd5ed04f69446ff6b66a4fe042": {
+  "zh": "被动：攻击会施加病毒效果，在⟦0⟧秒里持续造成⟦1⟧魔法伤害。被感染的敌人阵亡时会变成丧尸，追踪未受感染的敌人并自爆，对邻格的敌人们造成⟦2⟧伤害并施加病毒效果。<br><br>主动：投掷一个蘑菇，对半径⟦3⟧格内的敌人施加病毒效果，并造成⟦4⟧魔法伤害，每远离中心一格，该伤害就会降低⟦5⟧%。",
+  "t": "Pasiva: los ataques aplican un virus que inflige ⟦1⟧ de daño mágico durante ⟦0⟧ s. Cuando muere un enemigo infectado, se convierte en un zombi que persigue a un enemigo no infectado y explota, infligiendo ⟦2⟧ de daño a los enemigos adyacentes y aplicando el virus.<br><br>Activa: lanza una seta que aplica el virus a los enemigos en un radio de ⟦3⟧ hexágonos e inflige ⟦4⟧ de daño mágico, reducido un ⟦5⟧ % por cada hexágono de distancia al centro."
+ },
+ "36e8b35a3752255b15bac5bd4126c3db5c63d1fa": {
+  "zh": "百搭可塔朵",
+  "t": "Cantata comodín"
+ },
+ "2bb19745bb050c9cfc71baab1d3da7795028bb1f": {
+  "zh": "被动：战斗开始时，商店中每有一个弈子，便抽一张牌。如果你的商店本回合已刷新过，则根据已抽到的卡牌获得战利品！<br><br>两条及以下：⟦0⟧金币 三条：随机弈子 四条：神秘宝箱 五条：皇家神秘宝箱！<br><br>主动：接下来的⟦1⟧次攻击获得⟦2⟧%攻击速度，并替换为投掷卡牌，对目标造成⟦3⟧魔法伤害，并对附近⟦4⟧名敌人造成⟦5⟧魔法伤害。",
+  "t": "Pasiva: al comienzo del combate, roba una carta por cada campeón de tu tienda. Si tu tienda se actualizó en esta ronda, obtiene botín según las cartas robadas.<br><br>Pareja o menos: ⟦0⟧ de oro Trío: campeón aleatorio Póker: cofre misterioso Repóker: cofre misterioso real.<br><br>Activa: durante los próximos ⟦1⟧ ataques, obtiene un ⟦2⟧ % de velocidad de ataque y los sustituye por lanzamientos de cartas, infligiendo ⟦3⟧ de daño mágico al objetivo y ⟦5⟧ de daño mágico a ⟦4⟧ enemigos cercanos."
+ },
+ "b0851393fcd4ad63032358952e98c46a43c5ef4c": {
+  "zh": "节拍痛击",
+  "t": "Paliza rítmica"
+ },
+ "1a8fdf15f7f7a4b9786b6dd17a8d3e9a3fa700db": {
+  "zh": "召唤⟦0⟧个巨型全息拳头。获得持续⟦1⟧秒的⟦2⟧护盾值，并为⟦3⟧名附近的友军提供⟦4⟧护盾值。猛击当前目标⟦5⟧次，每次对其造成⟦6⟧物理伤害，并对⟦7⟧格内的所有其他敌人造成⟦8⟧伤害。<br><br><tftbold>⟪0⟫</tftbold>升级：额外猛击⟦9⟧次，并获得相当于该技能⟦10⟧%造成伤害的治疗。",
+  "t": "Invoca ⟦0⟧ puños holográficos gigantes. Obtiene un escudo de ⟦2⟧ durante ⟦1⟧ s y otorga un escudo de ⟦4⟧ a ⟦3⟧ aliados cercanos. Golpea al objetivo actual ⟦5⟧ veces, infligiéndole ⟦6⟧ de daño físico con cada golpe y ⟦8⟧ de daño a todos los demás enemigos en un radio de ⟦7⟧ hexágonos.<br><br>Mejora de <tftbold>⟪0⟫</tftbold>: golpea ⟦9⟧ veces más y se cura un ⟦10⟧ % del daño que inflige esta habilidad."
+ },
+ "7c131ad598e5f8b2d124138e3d46132c9f2f214c": {
+  "zh": "歌剧魅影",
+  "t": "El fantasma de la ópera"
+ },
+ "e9050f0620dbaf91135fc9638a33fa929cbd23df": {
+  "zh": "被动：获得⟦0⟧%全能吸血。处于减益状态的敌人陷入沉醉。<br><br>主动：对⟦1⟧个相距最近的敌人造成⟦2⟧魔法伤害和持续⟦3⟧秒的沉醉。<br><br>每第⟦4⟧次施放技能时，会在棋盘上掉落一盏吊灯。吊灯会对所有敌人造成⟦5⟧魔法伤害，敌人每远离爆炸中心一格，这个伤害就会降低⟦6⟧%。<br><br>减益：灼烧、重伤、魔抗击碎、护甲击碎、破法、弱化、缓速、易损",
+  "t": "Pasiva: obtiene un ⟦0⟧ % de omnisucción. Los enemigos con un efecto negativo quedan hechizados.<br><br>Activa: inflige ⟦2⟧ de daño mágico a los ⟦1⟧ enemigos más cercanos y los hechiza durante ⟦3⟧ s.<br><br>Cada ⟦4⟧.º lanzamiento, cae una lámpara de araña sobre el tablero. La lámpara inflige ⟦5⟧ de daño mágico a todos los enemigos, reducido un ⟦6⟧ % por cada hexágono que separe al enemigo del centro de la explosión.<br><br>Efectos negativos: quemadura, herida, desgarre, resquebrajamiento, segado de maná, debilitamiento, congelación, vulnerabilidad"
+ },
+ "83233dd36934fd4c692ca62a9b0af68be0340ce6": {
+  "zh": "午夜镭射",
+  "t": "Láser de medianoche"
+ },
+ "0c66bfd7ac3cdf5c85a4a8da239ca6a37abb2f10": {
+  "zh": "在棋盘上快速冲刺，将⟦0⟧道激光瞄准当前目标。激光连续发射，每道激光对命中的敌人们造成⟦1⟧物理伤害，并无视其⟦2⟧%护甲。",
+  "t": "Se lanza a través del tablero y apunta ⟦0⟧ láseres al objetivo actual. Los láseres se disparan en sucesión, infligiendo cada uno ⟦1⟧ de daño físico a los enemigos alcanzados e ignorando un ⟦2⟧ % de su armadura."
+ },
+ "4b63cda1569e2f507906f25a046a7c1ab7443b05": {
+  "zh": "乐团成团",
+  "t": "Banda al completo"
+ },
+ "01add8f49a39dfa68642b8ece99c4e8fd152fa6e": {
+  "zh": "召唤一支⟦0⟧人乐团和一只即兴先锋，将所有敌人击飞⟦1⟧秒，并造成⟦2⟧物理伤害和⟦3⟧魔法伤害，由所有敌人分摊。<br><br>每个小兵攻击⟦4⟧次，每次攻击造成⟦5⟧物理伤害。",
+  "t": "Invoca una banda de ⟦0⟧ miembros y a un pionero de la improvisación, lanzando por los aires a todos los enemigos durante ⟦1⟧ s e infligiendo ⟦2⟧ de daño físico y ⟦3⟧ de daño mágico repartidos entre todos los enemigos.<br><br>Cada esbirro ataca ⟦4⟧ veces, infligiendo ⟦5⟧ de daño físico con cada ataque."
+ },
+ "a83d3cb23366ceefee9bc57056a490984ebe0bb0": {
+  "zh": "翩若孔雀",
+  "t": "Gracia de pavo real"
+ },
+ "2491e6b05c18710e9e319ab310a6f113177323d8": {
+  "zh": "冲向附近的一群敌人，然后猛掷⟦0⟧根羽毛，由⟦1⟧格内的敌人们分摊，每根造成⟦2⟧魔法伤害。<br><br><tftbold>⟪0⟫</tftbold>的本尊会命中⟦3⟧格内的敌人，并将他们短暂击飞。",
+  "t": "Se lanza hacia un grupo de enemigos cercano y luego arroja ⟦0⟧ plumas repartidas entre los enemigos en un radio de ⟦1⟧ hexágonos, infligiendo ⟦2⟧ de daño mágico cada una.<br><br>La verdadera forma de <tftbold>⟪0⟫</tftbold> alcanza a los enemigos en un radio de ⟦3⟧ hexágonos y los lanza brevemente por los aires."
+ },
+ "ef73c3058a44c4caf24421cf706e24538c7bd5c3": {
+  "zh": "节奏上扬",
+  "t": "Tempo ascendente"
+ },
+ "f191d050cbee7dc5705029d170b1f505ecaf4f9d": {
+  "zh": "被动：每次攻击获得⟦0⟧到⟦1⟧节拍值。每⟦2⟧秒施放一次。<br>主动：获得持续⟦3⟧秒的⟦4⟧ (%i:scaleAP%)护盾并对⟦5⟧格内的所有敌人造成⟦6⟧ (%i:scaleAD%)物理伤害。随后打击当前目标⟦7⟧次，每次造成⟦8⟧ (%i:scaleAD%)物理伤害+⟦9⟧ (%i:scaleAD%)×节拍值的物理伤害。<br>在释放⟦10⟧节拍值后，获得一个你并未激活的羁绊纹章，并提升所需节拍值数量。<br>(已释放节拍值：<tftbold>战斗中计算</tftbold>/⟦11⟧)护盾：⟦12⟧ (%i:scaleAP%)[⟦13⟧]圆形伤害：⟦14⟧ (%i:scaleAD%)[⟦15⟧]打击伤害：⟦16⟧ (%i:scaleAD%)[⟦17⟧]每节拍伤害：⟦18⟧ (%i:scaleAD%)[⟦19⟧]",
+  "t": "Pasiva: cada ataque otorga de ⟦0⟧ a ⟦1⟧ de ritmo. Se lanza cada ⟦2⟧ s.<br>Activa: obtiene un escudo de ⟦4⟧ (%i:scaleAP%) durante ⟦3⟧ s e inflige ⟦6⟧ (%i:scaleAD%) de daño físico a todos los enemigos en un radio de ⟦5⟧ hexágonos. Luego golpea al objetivo actual ⟦7⟧ veces, infligiendo cada golpe ⟦8⟧ (%i:scaleAD%) de daño físico + ⟦9⟧ (%i:scaleAD%) × ritmo como daño físico.<br>Tras liberar ⟦10⟧ de ritmo, obtiene un emblema de un rasgo que no tengas activo y aumenta la cantidad de ritmo necesaria.<br>(Ritmo liberado: <tftbold>se calcula en combate</tftbold>/⟦11⟧) Escudo: ⟦12⟧ (%i:scaleAP%)[⟦13⟧] Daño circular: ⟦14⟧ (%i:scaleAD%)[⟦15⟧] Daño de golpe: ⟦16⟧ (%i:scaleAD%)[⟦17⟧] Daño por ritmo: ⟦18⟧ (%i:scaleAD%)[⟦19⟧]"
+ },
+ "7a7a6e9a5cdbd2686e224cc014666cc1e595aa8d": {
+  "zh": "客串：娑娜",
+  "t": "Aparición especial: Sona"
+ },
+ "21dac9a54d94cadb4065a6990a035992eadb4f2b": {
+  "zh": "被动：无法攻击，转而每⟦0⟧秒获得<tftbold>战斗中计算</tftbold>法力值，对⟦1⟧个相距最近的敌人造成⟦2⟧ (%i:scaleAP%)魔法伤害，并且使⟦3⟧名友军获得持续⟦4⟧秒的⟦5⟧ (%i:scaleAP%)护盾值。<tftbold>⟪0⟫</tftbold>获得不可阻挡效果。<br>主动：在战场上释放一道音波，造成由所有敌人分摊的⟦6⟧ (%i:scaleAP%)魔法伤害，并晕眩他们⟦7⟧秒。友军获得由他们分摊且持续⟦8⟧秒的⟦9⟧ (%i:scaleAP%)护盾值。被动护盾：⟦10⟧ (%i:scaleAP%)[⟦11⟧]被动伤害：⟦12⟧ (%i:scaleAP%)[⟦13⟧]音波护盾：⟦14⟧ (%i:scaleAP%)[⟦15⟧]音波伤害：⟦16⟧ (%i:scaleAP%)[⟦17⟧]",
+  "t": "Pasiva: no puede atacar. En su lugar, cada ⟦0⟧ s obtiene <tftbold>se calcula en combate</tftbold> de maná, inflige ⟦2⟧ (%i:scaleAP%) de daño mágico a los ⟦1⟧ enemigos más cercanos y otorga a ⟦3⟧ aliados un escudo de ⟦5⟧ (%i:scaleAP%) durante ⟦4⟧ s. <tftbold>⟪0⟫</tftbold> obtiene imparabilidad.<br>Activa: libera una onda sonora por el campo de batalla, infligiendo ⟦6⟧ (%i:scaleAP%) de daño mágico repartido entre todos los enemigos y aturdiéndolos durante ⟦7⟧ s. Los aliados obtienen un escudo de ⟦9⟧ (%i:scaleAP%), repartido entre ellos, durante ⟦8⟧ s. Escudo pasivo: ⟦10⟧ (%i:scaleAP%)[⟦11⟧] Daño pasivo: ⟦12⟧ (%i:scaleAP%)[⟦13⟧] Escudo de onda sonora: ⟦14⟧ (%i:scaleAP%)[⟦15⟧] Daño de onda sonora: ⟦16⟧ (%i:scaleAP%)[⟦17⟧]"
+ },
+ "9fd259a132e8e3922d33fea7106b2c2631242da2": {
+  "zh": "<tftbold>⟪0⟫</tftbold>在<tftbold>⟪1⟫</tftbold>唱片的每一面都会获得不同的被动技能。A面会产出金币。B面会回复玩家生命值。",
+  "t": "<tftbold>⟪0⟫</tftbold> obtiene una pasiva distinta en cada cara del disco de <tftbold>⟪1⟫</tftbold>. La cara A produce oro. La cara B restaura vida del jugador."
+ },
+ "0e6a30f585af73e838e7928e738c64664792b12d": {
+  "zh": "⟪0⟫每受到相当于其最大生命值的伤害时，便会获得毅力。获得层毅力后，他将在此次战斗环节的剩余时间里获得伤害减免。",
+  "t": "⟪0⟫ obtiene aguante cada vez que recibe daño equivalente a su vida máxima. Tras obtener aguante, obtiene reducción de daño durante el resto de este combate."
+ },
+ "9d40bfa8d269c6d2f99cfc9f9839892c00812d65": {
+  "zh": "⟪0⟫，即情绪摇滚，一种摇滚乐风格。战斗开始时，如果<tftbold>⟪1⟫</tftbold>周围格内没有友军，他就会获得⟦0⟧护甲和魔法抗性。",
+  "t": "⟪0⟫ es la abreviatura de «emotional rock», un estilo de música rock. Al comienzo del combate, si <tftbold>⟪1⟫</tftbold> no tiene aliados en hexágonos adyacentes, obtiene ⟦0⟧ de armadura y resistencia mágica."
+ },
+ "1fd58e20044b4e25deba2412c16893dc7d95fca6": {
+  "zh": "你的队伍获得法术加成，<tftbold>⟪0⟫</tftbold>获得更多。",
+  "t": "Tu equipo obtiene poder de habilidad, y los <tftbold>⟪0⟫</tftbold> obtienen más."
+ },
+ "e59ea87337b2eb41877bf1368d60b8d1e39e7802": {
+  "zh": "⟦0⟧% %i:scaleAP%，<tftbold>⟪0⟫</tftbold>获得⟦1⟧% %i:scaleAP%",
+  "t": "⟦0⟧ % %i:scaleAP%, los <tftbold>⟪0⟫</tftbold> obtienen ⟦1⟧ % %i:scaleAP%"
+ },
+ "ea8b569c4ca62a81cabec87c7fc61c6bda83dc61": {
+  "zh": "<tftbold>⟪0⟫</tftbold>占用⟦0⟧个弈子栏位，且为不可阻挡状态。<br><br><tftbold>⟪1⟫</tftbold>首次施法后，他会用歌声笼罩全场，从而从所有敌人身上偷取⟦1⟧%物理加成、法术加成、攻击速度和暴击几率。",
+  "t": "<tftbold>⟪0⟫</tftbold> ocupa ⟦0⟧ huecos del equipo y es imparable.<br><br>Tras el primer lanzamiento de <tftbold>⟪1⟫</tftbold>, envuelve todo el campo con su canto y roba un ⟦1⟧ % de daño de ataque, poder de habilidad, velocidad de ataque y probabilidad de golpe crítico a todos los enemigos."
+ },
+ "318fe3412937b962f3041f78c27640dfe7a50ae1": {
+  "zh": "当至少有⟦0⟧个<tftbold>⟪0⟫</tftbold>还存活时，你的队伍获得⟦1⟧护甲和魔法抗性。<tftbold>⟪1⟫</tftbold>获得更多。",
+  "t": "Mientras sigan vivos al menos ⟦0⟧ <tftbold>⟪0⟫</tftbold>, tu equipo obtiene ⟦1⟧ de armadura y resistencia mágica. Los <tftbold>⟪1⟫</tftbold> obtienen más."
+ },
+ "e03f1037e2f7eba4deb65d19f0e0319856de4de1": {
+  "zh": "⟦0⟧ %i:scaleArmor%%i:scaleMR%",
+  "t": "⟦0⟧ %i:scaleArmor%%i:scaleMR%"
+ },
+ "81cc94443c1a39b176848cd072b23c13c3a966ac": {
+  "zh": "战斗开始时，位于前⟦0⟧排的友军获得护盾值。其他友军获得伤害增幅。<tftbold>⟪0⟫</tftbold>获得⟦1⟧倍该加成。",
+  "t": "Al comienzo del combate, los aliados de las ⟦0⟧ primeras filas obtienen un escudo. Los demás aliados obtienen amplificación de daño. Los <tftbold>⟪0⟫</tftbold> obtienen ⟦1⟧ veces esa bonificación."
+ },
+ "c88c03b4276749d4820879e88411b0eb3ac648f8": {
+  "zh": "⟦0⟧护盾；⟦1⟧% %i:scaleDA%",
+  "t": "Escudo de ⟦0⟧; ⟦1⟧ % %i:scaleDA%"
+ },
+ "235d16ef87998cc554c1376a18acdab0a259356c": {
+  "zh": "<tftbold>⟪0⟫</tftbold>弈子携手过往羁绊，打造专属演出！",
+  "t": "¡Los campeones de <tftbold>⟪0⟫</tftbold> se unen a rasgos del pasado para ofrecer su espectáculo exclusivo!"
+ },
+ "770f578c817377047d53016c37dfefced8b6f5ee": {
+  "zh": "获得⟦0⟧%%i:scaleAD%%i:scaleAP%物理加成和法术加成。",
+  "t": "Obtiene ⟦0⟧ %%i:scaleAD%%i:scaleAP% de daño de ataque y poder de habilidad."
+ },
+ "13a5a2474af53fd9aa9b2c7e1f744235b8653f56": {
+  "zh": "他到场时会击飞相邻的敌人，持续秒。",
+  "t": "Cuando llega, lanza por los aires a los enemigos adyacentes."
+ },
+ "98c00b020de47b4f09b053db94103fc852606197": {
+  "zh": "其击飞范围翻倍，且造成伤害时对敌人施加⟦0⟧%<tftbold>灼烧</tftbold>和⟦1⟧%<tftbold>重伤</tftbold>效果。",
+  "t": "Su alcance de lanzamiento por los aires se duplica y su daño aplica un ⟦0⟧ % de <tftbold>quemadura</tftbold> y un ⟦1⟧ % de <tftbold>herida</tftbold> a los enemigos."
+ },
+ "0643344cf3a2f5f04a0b3d96709fe01366d2b19f": {
+  "zh": "升级他的技能！",
+  "t": "¡Mejora su habilidad!"
+ },
+ "cbc128dc3a637cf1e238be63d7f44f549123bf1c": {
+  "zh": "获得一份唱片合约，使你能选择一位赛季之星。赛季之星获得⟦0⟧%伤害增幅，并且他们参与击杀会为⟪0⟫永久提升⟦1⟧生命值。",
+  "t": "Obtienes un contrato discográfico que te permite elegir a una estrella de la temporada. La estrella de la temporada obtiene un ⟦0⟧ % de amplificación de daño y, cada vez que participa en una eliminación, ⟪0⟫ obtiene permanentemente ⟦1⟧ de vida."
+ },
+ "440ccb05b07807bddb01b06e4deb67068a9b6dd2": {
+  "zh": "<tftbold>⟪0⟫</tftbold>技能变得更硬核、更强劲、更快速、更有力。",
+  "t": "Las habilidades de los <tftbold>⟪0⟫</tftbold> se vuelven más duras, más fuertes, más rápidas, más potentes."
+ },
+ "4fb01bdfa4c178ca17ed4e5165c8a3148e185ca7": {
+  "zh": "安可，演出结束后应观众要求返场再唱的表演形式。当<tftbold>⟪0⟫</tftbold>弈子通过其技能发射飞弹时，他们还会以削弱后的效能，再额外发射⟦0⟧枚飞弹。<br><br><tftbold>⟪1⟫</tftbold>弈子施放技能时，会以较低效果重复施放该技能。",
+  "t": "Un bis es una actuación que se repite tras el espectáculo a petición del público. Cuando los campeones de <tftbold>⟪0⟫</tftbold> disparan misiles con sus habilidades, también disparan ⟦0⟧ misiles adicionales con eficacia reducida.<br><br>Cuando los campeones de <tftbold>⟪1⟫</tftbold> lanzan su habilidad, la repiten con un efecto reducido."
+ },
+ "bf8bacbe90b0da7576e91bf188be79c2767ba36d": {
+  "zh": "⟦0⟧%效果",
+  "t": "⟦0⟧ % de efecto"
+ },
+ "45b9efd97eea3741622b45f1c0a567119f67c1b4": {
+  "zh": "⟦0⟧%效能",
+  "t": "⟦0⟧ % de eficacia"
+ },
+ "3d37c5c7f6da2cdce9c35448d82f734268d00321": {
+  "zh": "你的队伍获得⟦0⟧生命值。<tftbold>⟪0⟫</tftbold>获得更多(生命值高，肺活量才大……唱歌的<tftbold>斗士</tftbold>？)。当他们在战斗中首次施放技能后，该加成还会提升。",
+  "t": "Tu equipo obtiene ⟦0⟧ de vida. Los <tftbold>⟪0⟫</tftbold> obtienen más (más vida, más capacidad pulmonar... ¿un <tftbold>luchador</tftbold> que canta?). Tras lanzar su habilidad por primera vez en combate, la bonificación aumenta aún más."
+ },
+ "6b2f143617e380b57f346ac16abf6c88dde3ba41": {
+  "zh": "⟦0⟧% %i:scaleHealth%，提升至⟦1⟧% %i:scaleHealth%",
+  "t": "⟦0⟧ % %i:scaleHealth%, aumenta hasta ⟦1⟧ % %i:scaleHealth%"
+ },
+ "73dd0ed68e1940e3d49f638c7ebef343577b2c43": {
+  "zh": "⟪0⟫，一种电子音乐流派。在⟦0⟧%生命值时，获得持续⟦1⟧秒的护盾，数额相当于本场战斗中获得的⟦2⟧%治疗和护盾效果。",
+  "t": "⟪0⟫ es un género de música electrónica. Con un ⟦0⟧ % de vida, obtiene un escudo durante ⟦1⟧ s equivalente al ⟦2⟧ % de la curación y los escudos recibidos durante este combate."
+ },
+ "01e0f41862e2456bb00736eff66ca025487ab11b": {
+  "zh": "<tftbold>⟪0⟫</tftbold>弈子获得生命值和攻击速度。玩家对战结束时：每个<tftbold>⟪1⟫</tftbold>弈子基于其星级生成⟦0⟧<tftbold>热度</tftbold>，以及每次参与击杀+⟦1⟧<tftbold>热度</tftbold>。<br><br>你每次到达⟦2⟧个新的<tftbold>热度</tftbold>等级，就会获得特殊的奖励！羁绊层级越高，获得<tftbold>热度</tftbold>越多！",
+  "t": "Los campeones de <tftbold>⟪0⟫</tftbold> obtienen vida y velocidad de ataque. Al final del combate contra jugadores: cada campeón de <tftbold>⟪1⟫</tftbold> genera ⟦0⟧ de <tftbold>calor</tftbold> según su nivel de estrellas, más ⟦1⟧ de <tftbold>calor</tftbold> por eliminación.<br><br>Cada vez que alcanzas ⟦2⟧ nuevos niveles de <tftbold>calor</tftbold>, obtienes una recompensa especial. Cuanto mayor sea el nivel del rasgo, más <tftbold>calor</tftbold> obtienes."
+ },
+ "1b45124674f578f2d906829f9bb595b106ce1daa": {
+  "zh": "+⟦0⟧ %i:scaleHealth%+⟦1⟧% %i:scaleAS%",
+  "t": "+⟦0⟧ %i:scaleHealth%+⟦1⟧ % %i:scaleAS%"
+ },
+ "2412a266ef12e1112781e4054bfde07e9820df07": {
+  "zh": "在战斗的最初⟦0⟧秒，你最强大的那个<tftbold>⟪0⟫</tftbold>会由雾霭所笼罩，无法被选取为普攻的目标。友军在雾霭中时获得⟦1⟧%伤害减免。",
+  "t": "Durante los primeros ⟦0⟧ segundos del combate, tu <tftbold>⟪0⟫</tftbold> más fuerte queda envuelto en niebla y no puede ser objetivo de ataques básicos. Los aliados en la niebla obtienen un ⟦1⟧ % de reducción de daño."
+ },
+ "8a088aef745a8fb5738f963e5113a4d18d7d0ce8": {
+  "zh": "<tftbold>⟪0⟫</tftbold>：⟦0⟧%i:scaleHealth%<br><tftbold>⟪1⟫</tftbold>：⟦1⟧%%i:scaleAD%<br><tftbold>⟪2⟫</tftbold>：⟦2⟧%%i:scaleCrit%<br><tftbold>⟪3⟫</tftbold>：⟦3⟧%i:scaleArmor%%i:scaleMR%<br><tftbold>⟪4⟫</tftbold>：⟦4⟧%%i:scaleAP%<br><tftbold>⟪5⟫</tftbold>：⟦5⟧%%i:scaleSV%<br><tftbold>⟪6⟫</tftbold>：⟦6⟧%%i:scaleAS%<br><tftbold>纹章</tftbold>：⟦7⟧%%i:scaleDR%<br><tftbold>⟪7⟫</tftbold>：提升⟦8⟧%治疗量/护盾值",
+  "t": "<tftbold>⟪0⟫</tftbold>: ⟦0⟧%i:scaleHealth%<br><tftbold>⟪1⟫</tftbold>: ⟦1⟧%%i:scaleAD%<br><tftbold>⟪2⟫</tftbold>: ⟦2⟧%%i:scaleCrit%<br><tftbold>⟪3⟫</tftbold>: ⟦3⟧%i:scaleArmor%%i:scaleMR%<br><tftbold>⟪4⟫</tftbold>: ⟦4⟧%%i:scaleAP%<br><tftbold>⟪5⟫</tftbold>: ⟦5⟧%%i:scaleSV%<br><tftbold>⟪6⟫</tftbold>: ⟦6⟧%%i:scaleAS%<br><tftbold>Emblema</tftbold>: ⟦7⟧%%i:scaleDR%<br><tftbold>⟪7⟫</tftbold>: +⟦8⟧ % de curación/escudos"
+ },
+ "88c8642ed0bea119419dcd0b4c816c5c38e7612d": {
+  "zh": "<tftbold>⟪0⟫</tftbold>成员为己方队伍提供增益。",
+  "t": "Los miembros de <tftbold>⟪0⟫</tftbold> potencian a tu equipo."
+ },
+ "9c4eb9db732d5281d310474ac72eec6a228817a3": {
+  "zh": "选择一个本命，强化其技能。",
+  "t": "Elige a tu favorito para potenciar su habilidad."
+ },
+ "3ab33e26727b7116dfddcb77f79f96496618d302": {
+  "zh": "选择第二项偏好。",
+  "t": "Elige a un segundo favorito."
+ },
+ "14fd731357715b30e3b81968e53dbac920eb5cd7": {
+  "zh": "<tftbold>⟪0⟫</tftbold>弈子额外获得⟦0⟧%已激活的<tftbold>⟪1⟫</tftbold>加成。<br><tftbold>棱彩：</tftbold>准备好\u2014\u2014<tftbold>⟪2⟫</tftbold>大势回归！",
+  "t": "Los campeones de <tftbold>⟪0⟫</tftbold> obtienen un ⟦0⟧ % adicional de las bonificaciones activas de <tftbold>⟪1⟫</tftbold>.<br><tftbold>Prismático:</tftbold> prepárate, ¡<tftbold>⟪2⟫</tftbold> vuelve con fuerza!"
+ },
+ "fd5ff2d8f4d5c67b4fe9dd60c81e4f69859ac350": {
+  "zh": "<tftbold>⟪0⟫</tftbold>弈子获得各种属性，且会基于你的玩家等级提升。",
+  "t": "Los campeones de <tftbold>⟪0⟫</tftbold> obtienen diversas estadísticas, que aumentan con tu nivel de jugador."
+ },
+ "3880a577e7d5f67f9dd232f0ea9cd042242ae89a": {
+  "zh": "每级提供⟦0⟧%攻击力和法术强度、⟦1⟧护甲和魔抗。",
+  "t": "Por nivel, otorga ⟦0⟧ % de daño de ataque y poder de habilidad, y ⟦1⟧ de armadura y resistencia mágica."
+ },
+ "f7af2ae96365bb179f936ce1b27958d3bed4f1b6": {
+  "zh": "<tftbold>⟪0⟫</tftbold>弈子获得加成的⟦0⟧%。",
+  "t": "Los campeones de <tftbold>⟪0⟫</tftbold> obtienen un ⟦0⟧ % de la bonificación."
+ },
+ "6fb3ab8c8d241fef0edf61788e1e0a911d6552e8": {
+  "zh": "从两份强力卷轴中选择一份，卷轴可以由<tftbold>⟪0⟫</tftbold>弈子装备。其中一份卷轴会开启通往⟦0⟧级的危险道路。",
+  "t": "Elige uno de dos poderosos pergaminos que los campeones de <tftbold>⟪0⟫</tftbold> pueden equipar. Uno de los pergaminos abre un peligroso camino hacia el nivel ⟦0⟧."
+ },
+ "5f6b02e6640ffcaa952dedb4a6b98e94d82f151d": {
+  "zh": "<tftbold>⟪0⟫</tftbold>都是杰出的C位。<tftbold>⟪1⟫</tftbold>获得⟦0⟧%物理加成。携带最多装备的<tftbold>⟪2⟫</tftbold>会变为<tftbold>金曲制作人</tftbold>，获得更多物理加成。",
+  "t": "Los <tftbold>⟪0⟫</tftbold> son todos grandes estrellas del centro del escenario. Los <tftbold>⟪1⟫</tftbold> obtienen un ⟦0⟧ % de daño de ataque. El <tftbold>⟪2⟫</tftbold> que lleve más objetos se convierte en <tftbold>productor de éxitos</tftbold> y obtiene más daño de ataque."
+ },
+ "9457711988ac14c44326bf05ab9818c567146dfc": {
+  "zh": "⟦0⟧大腕枪手",
+  "t": "⟦0⟧ pistoleros estrella"
+ },
+ "e77fe3819a1edc8c77091a0ee82d142073a2d18f": {
+  "zh": "打开<tftbold>⟪0⟫混音台</tftbold>以分配分贝。<tftbold>⟪1⟫</tftbold>弈子会基于你的混音获得不同属性。你的队伍获得⟦0⟧%混音加成。",
+  "t": "Abre la <tftbold>mesa de mezclas de ⟪0⟫</tftbold> para repartir decibelios. Los campeones de <tftbold>⟪1⟫</tftbold> obtienen distintas estadísticas según tu mezcla. Tu equipo obtiene un ⟦0⟧ % de bonificación de mezcla."
+ },
+ "64099f712466bba3c17feb5016b8d4a0599dbff7": {
+  "zh": "获得⟦0⟧层音量",
+  "t": "Obtiene ⟦0⟧ de volumen"
+ },
+ "f54c8e68927fc2a67fd6626e436656076b0e2f19": {
+  "zh": "⟦0⟧ Decibels",
+  "t": "⟦0⟧ decibelios"
+ },
+ "cc0e0292ffd8cec7180441084f1d878a3053464b": {
+  "zh": "⟦0⟧分贝(⟦1⟧)混音加成提升⟦2⟧%。",
+  "t": "⟦0⟧ decibelios (⟦1⟧): la bonificación de mezcla aumenta un ⟦2⟧ %."
+ },
+ "3701782809c0519644fae755341e142d6c26dc49": {
+  "zh": "粉丝们为<tftbold>⟪0⟫</tftbold>成员热情应援，每过⟦0⟧秒会送上<tftbold>礼物</tftbold>。<tftbold>⟪1⟫</tftbold>成员获得生命值。",
+  "t": "Los fans animan con entusiasmo a los miembros de <tftbold>⟪0⟫</tftbold> y envían un <tftbold>regalo</tftbold> cada ⟦0⟧ s. Los miembros de <tftbold>⟪1⟫</tftbold> obtienen vida."
+ },
+ "7de765d5b83d3993e43f018f8f8c287b939ffa67": {
+  "zh": "⟦0⟧ %i:scaleHealth%。可以恢复⟦1⟧%生命值并提供⟦2⟧%攻击速度的信函。",
+  "t": "⟦0⟧ %i:scaleHealth%. Una carta que puede restaurar un ⟦1⟧ % de vida y otorgar un ⟦2⟧ % de velocidad de ataque."
+ },
+ "c37214ad0e70d33330b29da289ca56e6515d4881": {
+  "zh": "%i:scaleHealth%。演出时间到！己方队伍每完成一次击杀，即可推进演出进度。完成演出后，粉丝会提供奖励。",
+  "t": "%i:scaleHealth%. ¡Es hora del espectáculo! Cada eliminación de tu equipo hace avanzar el espectáculo. Cuando el espectáculo termina, los fans ofrecen una recompensa."
+ },
+ "a895248b979467dcd790ebf5ec90ab243e78b481": {
+  "zh": "粉丝们冲上舞台！",
+  "t": "¡Los fans invaden el escenario!"
+ },
+ "cdaa82be382c1bd67503a0ac14c76f5b265db35c": {
+  "zh": "%i:scaleHealth%。可以恢复生命值并提供攻击速度的信函。",
+  "t": "%i:scaleHealth%. Una carta que puede restaurar vida y otorgar velocidad de ataque."
+ },
+ "554f6a15f07ff188cbdc58fde1a0af759352f028": {
+  "zh": "战斗开始时：你最强大的那个<tftbold>⟪0⟫</tftbold>释放一道龙卷风向前推进，将它路径上的敌人击飞⟦0⟧秒。",
+  "t": "Al comienzo del combate: tu <tftbold>⟪0⟫</tftbold> más fuerte libera un tornado que avanza, lanzando por los aires durante ⟦0⟧ s a los enemigos en su camino."
+ },
+ "2dbbd7b89aedd6533c1bb30b427fba2f8e534781": {
+  "zh": "每拥有⟦0⟧个处于激活状态的羁绊(唯一羁绊除外)，你的队伍就会获得额外生命值和伤害增幅。",
+  "t": "Por cada ⟦0⟧ rasgos activos (excepto los rasgos únicos), tu equipo obtiene vida y amplificación de daño adicionales."
+ },
+ "aa56a213c17c50035a6d241f2c26e9055d50cf55": {
+  "zh": "⟦0⟧%%i:scaleHealth%，⟦1⟧%%i:scaleDA%",
+  "t": "⟦0⟧%%i:scaleHealth%, ⟦1⟧%%i:scaleDA%"
+ },
+ "27db33ce93b869ca61e854a79f4413699771fb33": {
+  "zh": "重装战士会获得韧性，且随着其已损失生命值的增加而提升。<br><br>己方获得⟦0⟧%伤害减免。",
+  "t": "Los Colosos obtienen tenacidad, que aumenta con su vida perdida.<br><br>Tu equipo obtiene un ⟦0⟧ % de reducción de daño."
+ },
+ "3572761ea16b512b353765bb85ecb82d77cf2c5a": {
+  "zh": "⟦0⟧% %i:scaleDR%到⟦1⟧% %i:scaleDR%",
+  "t": "⟦0⟧ % %i:scaleDR% a ⟦1⟧ % %i:scaleDR%"
+ },
+ "d1b8222a9c2cb80a4dd3f06c9d3cd14cddba188a": {
+  "zh": "<tftbold>⟪0⟫</tftbold>弈子会基于其总星级发布新歌。在战斗开始时以及⟦0⟧秒后，<tftbold>⟪1⟫</tftbold>弈子从每首歌中获得强化。",
+  "t": "Los campeones de <tftbold>⟪0⟫</tftbold> lanzan nuevas canciones según su nivel de estrellas total. Al comienzo del combate y tras ⟦0⟧ s, los campeones de <tftbold>⟪1⟫</tftbold> se potencian con cada canción."
+ },
+ "4e3185e9509354f88656588ae72700317b10c79a": {
+  "zh": "%i:star%《POP/STARS》：施放技能所消耗的法力值降低⟦0⟧%。",
+  "t": "%i:star% «POP/STARS»: las habilidades cuestan un ⟦0⟧ % menos de maná."
+ },
+ "b99866c29ddc572acc5e65ad303fe6c66790971c": {
+  "zh": "%i:star%《DRUM GO DUM》：⟦0⟧% %i:scaleHealth%护盾值，持续⟦1⟧秒。",
+  "t": "%i:star% «DRUM GO DUM»: escudo de ⟦0⟧ % %i:scaleHealth% durante ⟦1⟧ s."
+ },
+ "73fd59d71a5d3c5736317cca6a90b8e05eedc789": {
+  "zh": "%i:star%《VILLAIN》：在⟦0⟧秒内衰减的⟦1⟧% %i:scaleAS%。",
+  "t": "%i:star% «VILLAIN»: ⟦1⟧ % %i:scaleAS% que decae durante ⟦0⟧ s."
+ },
+ "8353da724c09593b965a62d15d920cfb8481286d": {
+  "zh": "%i:star%《I'LL SHOW YOU》：之前的所有效果提升⟦0⟧。",
+  "t": "%i:star% «I'LL SHOW YOU»: todos los efectos anteriores aumentan en ⟦0⟧."
+ },
+ "a24cafa1d3962adbd16bc93001118d658c58ea05": {
+  "zh": "%i:star%《登场(WATCH ME)》：晕眩所有敌人⟦0⟧秒。",
+  "t": "%i:star% «WATCH ME»: aturde a todos los enemigos durante ⟦0⟧ s."
+ },
+ "6f18bfa5f9ee162bf6b7d9aa9d5188f192fa417e": {
+  "zh": "%i:star%《燃(FIRESTARTER)》：敌人在⟦0⟧秒内受到相当于⟦1⟧%最大生命值的魔法伤害。",
+  "t": "%i:star% «FIRESTARTER»: los enemigos reciben daño mágico equivalente al ⟦1⟧ % de su vida máxima durante ⟦0⟧ s."
+ },
+ "d226efb8bf5f0a91e2ea5f5caa3691494853ae91": {
+  "zh": "%i:star%《女孩儿(GIRLS)》：<tftbold>⟪0⟫</tftbold>成员跃升至⟦0⟧星。",
+  "t": "%i:star% «GIRLS»: los miembros de <tftbold>⟪0⟫</tftbold> ascienden a ⟦0⟧ estrellas."
+ },
+ "8bd18183bdf9df3f25107e7e66e5bef081cc5316": {
+  "zh": "<tftbold>神秘乐器</tftbold>可能会出现在你的商店中。每种稀有度各有⟦0⟧个。<br><br>你每拥有⟦1⟧个，你的队伍就会获得⟦2⟧%法术加成。<tftbold>⟪0⟫</tftbold>获得双倍该加成。<br><br>如果他造成了⟦3⟧伤害，并且你拥有全部⟦4⟧种乐器，那么<tftbold>⟪1⟫</tftbold>将创作出他的杰作，从而解锁<tftbold>⟪2⟫</tftbold>。",
+  "t": "Pueden aparecer <tftbold>instrumentos místicos</tftbold> en tu tienda. Hay ⟦0⟧ de cada rareza.<br><br>Por cada ⟦1⟧ que tengas, tu equipo obtiene un ⟦2⟧ % de poder de habilidad. <tftbold>⟪0⟫</tftbold> obtiene el doble de esa bonificación.<br><br>Si inflige ⟦3⟧ de daño y tienes los ⟦4⟧ instrumentos, <tftbold>⟪1⟫</tftbold> compone su obra maestra y desbloquea a <tftbold>⟪2⟫</tftbold>."
+ },
+ "2a76572fb3cd3fe6f328d61d90a2e2785bdeb362": {
+  "zh": "获得⟦0⟧个<tftbold>聚光灯格</tftbold>。位于该格内的友军，在战斗开始时以及每过⟦1⟧秒会获得加成。",
+  "t": "Obtiene ⟦0⟧ <tftbold>hexágonos de foco</tftbold>. Los aliados que se encuentren en ellos obtienen bonificaciones al comienzo del combate y cada ⟦1⟧ s."
+ },
+ "9bbc9ba81a752b658918ec2b82f5fc5c21ada3fb": {
+  "zh": "⟦0⟧个聚光灯格，⟦1⟧% %i:scaleHealth%",
+  "t": "⟦0⟧ hexágonos de foco, ⟦1⟧ % %i:scaleHealth%"
+ },
+ "205885af82d33eef4193a1f04323a484c4536619": {
+  "zh": "己方队伍每轮造成的伤害将不断累计，且⟪0⟫造成的伤害按三倍计算。每当打破高分纪录，即可获得愈发丰厚的奖励。",
+  "t": "El daño que inflige tu equipo en cada ronda se acumula, y el daño de ⟪0⟫ cuenta triple. Cada vez que superas tu récord, obtienes recompensas cada vez más generosas."
+ },
+ "664c3600bc65056da5ce0f22a04b87f297234495": {
+  "zh": "<tftbold>⟪0⟫</tftbold>获得攻击速度和全能吸血，这些加成基于其已损失生命值，至多提升至⟦0⟧%。",
+  "t": "Los <tftbold>⟪0⟫</tftbold> obtienen velocidad de ataque y omnisucción según su vida perdida, hasta un ⟦0⟧ %."
+ },
+ "8ddc8721b913a9de84cc0a74172db38428f119b0": {
+  "zh": "⟦0⟧% %i:scaleAS%，⟦1⟧% %i:scaleSV%",
+  "t": "⟦0⟧ % %i:scaleAS%, ⟦1⟧ % %i:scaleSV%"
+ },
+ "8a8b59b97cc556114b6c64c6907a9b7d87b84914": {
+  "zh": "⟪0⟫，一种传统的墨西哥音乐。当<tftbold>⟪1⟫</tftbold>在生命值高于⟦0⟧%时施放技能，她会变身为美洲狮形态并施放<tftbold>猛扑派对</tftbold>。否则，她将施放<tftbold>生命之舞</tftbold>。<br><br>每当她的生命值降至⟦1⟧%以下时，她会跳开并变回人类形态。",
+  "t": "⟪0⟫ es un género de música tradicional mexicana. Cuando <tftbold>⟪1⟫</tftbold> lanza su habilidad con más de un ⟦0⟧ % de vida, se transforma en puma y lanza <tftbold>Fiesta de zarpazos</tftbold>. En caso contrario, lanza <tftbold>Danza de la vida</tftbold>.<br><br>Cada vez que su vida cae por debajo del ⟦1⟧ %, salta lejos y recupera su forma humana."
+ },
+ "d97e656881b6ea0a95565c4283fb2a54a58615dd": {
+  "zh": "你的队伍每秒治疗⟦0⟧%最大生命值。<br><br>在施放⟦1⟧次之后，进入<tftbold>⟪0⟫狂热</tftbold>，从而为你的队伍提供⟦2⟧%攻击速度。",
+  "t": "Tu equipo cura un ⟦0⟧ % de la vida máxima cada segundo.<br><br>Tras ⟦1⟧ lanzamientos, entra en <tftbold>fiebre de ⟪0⟫</tftbold>, otorgando a tu equipo un ⟦2⟧ % de velocidad de ataque."
+ },
+ "d5898261c3d56da040f757d30da2a5b065417899": {
+  "zh": "获得可放置的乐器，能够强化邻格的友军。被强化的友军每⟦0⟧秒回复⟦1⟧%生命值。<br><br>被强化的<tftbold>⟪0⟫</tftbold>弈子每⟦2⟧秒获得攻击速度和回复法力值。",
+  "t": "Obtiene instrumentos colocables que potencian a los aliados adyacentes. Los aliados potenciados recuperan un ⟦1⟧ % de vida cada ⟦0⟧ s.<br><br>Los campeones de <tftbold>⟪0⟫</tftbold> potenciados obtienen velocidad de ataque y restauran maná cada ⟦2⟧ s."
+ },
+ "28d5895afbf6b3f225eb6a09f78af4abc7541f44": {
+  "zh": "邦戈鼓： %i:scaleAD%%i:scaleAP%",
+  "t": "Bongós: %i:scaleAD%%i:scaleAP%"
+ },
+ "0daf31cfac9a64adc227dbda837ef69e32a1cf40": {
+  "zh": "排箫： %i:scaleHealth%回复速率",
+  "t": "Flauta de Pan: %i:scaleHealth% de velocidad de regeneración"
+ },
+ "619e3ab934ee2082eba5b4351ecae16297aefc02": {
+  "zh": "选择一件乐器，为己方队伍提供独特效果。<br><br>邦戈鼓：战斗中，每⟦0⟧秒将所有敌人击飞，持续⟦1⟧秒。<br><br>排箫：在战斗开始时及此后每⟦2⟧秒，己方队伍中的一个弈子会获得一件临时推荐装备。",
+  "t": "Elige un instrumento para otorgar a tu equipo un efecto único.<br><br>Bongós: durante el combate, cada ⟦0⟧ s lanza por los aires a todos los enemigos durante ⟦1⟧ s.<br><br>Flauta de Pan: al comienzo del combate y cada ⟦2⟧ s a partir de entonces, un campeón de tu equipo recibe un objeto recomendado temporal."
+ },
+ "d55ca5bf45d481d2fe115e706428912bcab9ffb3": {
+  "zh": "<tftbold>⟪0⟫</tftbold>成员获得物理加成和法术加成。<br><br>生命值最先低于⟦0⟧%的少量敌人会被处决，并在原地召唤⟦1⟧个己方<tftbold>恶鬼</tftbold>。<br><br>获得可由任意队友装备的残暴武器。由<tftbold>⟪1⟫</tftbold>弈子装备时，残暴武器会在每场战斗的第⟦2⟧个和第⟦3⟧个敌人阵亡后嘶吼，获得强力加成。<br><br>每装配一件装备，就会为<tftbold>⟪2⟫</tftbold>弈子提供生命值。",
+  "t": "Los miembros de <tftbold>⟪0⟫</tftbold> obtienen daño de ataque y poder de habilidad.<br><br>Los primeros enemigos cuya vida caiga por debajo del ⟦0⟧ % son ejecutados e invocan en su lugar ⟦1⟧ <tftbold>demonios</tftbold> aliados.<br><br>Obtiene un arma brutal que cualquier compañero puede equipar. Si la equipa un campeón de <tftbold>⟪1⟫</tftbold>, el arma brutal ruge tras la ⟦2⟧.ª y la ⟦3⟧.ª muerte de enemigos de cada combate, obteniendo poderosas bonificaciones.<br><br>Por cada objeto equipado, otorga vida a los campeones de <tftbold>⟪2⟫</tftbold>."
+ },
+ "a3fad2961152492913900b1d31dfd671a7e36ee1": {
+  "zh": "嘶吼概率",
+  "t": "Probabilidad de rugido"
+ },
+ "fd69c1a9897f4e7042b5f809d3ef73b585f99093": {
+  "zh": "⟦0⟧% %i:scaleAD%%i:scaleAP%. MOSH PIT!!!!!!!",
+  "t": "⟦0⟧ % %i:scaleAD%%i:scaleAP%. ¡MOSH PIT!!!!!!!"
+ },
+ "9430b4915989f2db11c47813089468dc9d010c29": {
+  "zh": "你的队伍获得⟦0⟧法力回复。<tftbold>⟪0⟫</tftbold>获得更多。",
+  "t": "Tu equipo obtiene ⟦0⟧ de regeneración de maná. Los <tftbold>⟪0⟫</tftbold> obtienen más."
+ },
+ "f02304f252b1831888120d80bb4c34709f11e8db": {
+  "zh": "⟦0⟧ %i:scaleManaRegen%",
+  "t": "⟦0⟧ %i:scaleManaRegen%"
+ },
+ "3833058acb06d193dd4369a3019cbf62367c0e52": {
+  "zh": "⟦0⟧ %i:scaleManaRegen%；生命值最低的友军治疗自身生命值，治疗量相当于<tftbold>⟪0⟫</tftbold>造成的技能伤害的⟦1⟧%。",
+  "t": "⟦0⟧ %i:scaleManaRegen%; el aliado con menos vida se cura un ⟦1⟧ % del daño de habilidad infligido por los <tftbold>⟪0⟫</tftbold>."
+ },
+ "a321e5eca9be66f12d75d2069482d37ddbae79ca": {
+  "zh": "<tftbold>⟪0⟫</tftbold>将与⟦0⟧个可放置的复制体一同登场，复制体拥有他⟦1⟧%的最大生命值，造成⟦2⟧%伤害，并复制他携带的成装、光明武器和纹章。",
+  "t": "<tftbold>⟪0⟫</tftbold> llega con ⟦0⟧ clones colocables, que tienen el ⟦1⟧ % de su vida máxima, infligen un ⟦2⟧ % de daño y copian sus objetos completados, objetos radiantes y emblemas."
+ },
+ "a9adacd632738fd2fc5f410767480afb10b6a1ac": {
+  "zh": "在⟦0⟧%生命值时，<tftbold>⟪0⟫</tftbold>会骑乘坐骑，并在⟦1⟧秒内持续治疗自身至满生命值。<br><br>骑乘状态下，她的最大法力值降低⟦2⟧，且每进行第⟦3⟧次攻击时，会对一条直线上的敌人造成⟦4⟧%她总护甲和魔法抗性的魔法伤害。",
+  "t": "Con un ⟦0⟧ % de vida, <tftbold>⟪0⟫</tftbold> monta su corcel y sigue curándose hasta tener la vida completa durante ⟦1⟧ s.<br><br>Mientras está montada, su maná máximo se reduce en ⟦2⟧ y, cada ⟦3⟧.º ataque, inflige a los enemigos en línea daño mágico equivalente al ⟦4⟧ % de su armadura y resistencia mágica totales."
+ },
+ "635557416aabd9077845fcf6d5f71091f13232a4": {
+  "zh": "<tftbold>⟪0⟫</tftbold>获得技能暴击、暴击几率和暴击伤害。",
+  "t": "Los <tftbold>⟪0⟫</tftbold> obtienen precisión, probabilidad de golpe crítico y daño crítico."
+ },
+ "5e44f6c123e5894bfa503158ff597e1fda46fbdb": {
+  "zh": "⟦0⟧% %i:scaleCrit%，⟦1⟧% %i:scaleCritMult%",
+  "t": "⟦0⟧ % %i:scaleCrit%, ⟦1⟧ % %i:scaleCritMult%"
+ },
+ "b0b71c1f0cb0dce35d1a896e9c92de3b62626a07": {
+  "zh": "⟦0⟧% %i:scaleCrit%、⟦1⟧% %i:scaleCritMult%。此外，叛逆者获得⟦2⟧%伤害减免。",
+  "t": "⟦0⟧ % %i:scaleCrit%, ⟦1⟧ % %i:scaleCritMult%. Además, los Renegados obtienen un ⟦2⟧ % de reducción de daño."
+ },
+ "cdc04520bc9aa5205f2afce2b632a65b50744f06": {
+  "zh": "己方队伍受到的技能伤害减少⟦0⟧%。",
+  "t": "Tu equipo recibe un ⟦0⟧ % menos de daño de habilidades."
+ },
+ "6e78c0cb30abff52b285c23207e18cde4574e1b3": {
+  "zh": "己方最强的梅尔与芮尔将灵魂相连，梅尔所受伤害的⟦0⟧%会转移到芮尔身上。芮尔将获得治疗，治疗量相当于梅尔所造成伤害的⟦1⟧%。",
+  "t": "Tu Mel y tu Rell más fuertes quedan unidas por el alma: el ⟦0⟧ % del daño que recibe Mel se transfiere a Rell. Rell se cura un ⟦1⟧ % del daño que inflige Mel."
+ },
+ "21548e31b5970aff595d4617892eb63ff9a6e646": {
+  "zh": "战斗结束后，<tftbold>⟪0⟫</tftbold>会吸引新粉丝，从而为你提供一名随机弈子。 当你将一名弈子升至⟦0⟧星时，她会成为“⟪1⟫”，从而升级她的技能并为你带来专属订阅者奖励。<br><br>在将⟦1⟧个弈子升到⟦2⟧星后，她会成为“⟪2⟫”！",
+  "t": "Cuando termina el combate, <tftbold>⟪0⟫</tftbold> atrae a nuevos fans y te da un campeón aleatorio. Cuando asciendes a un campeón a ⟦0⟧ estrellas, se convierte en «⟪1⟫», mejorando su habilidad y otorgando una recompensa exclusiva de suscriptor.<br><br>Tras ascender ⟦1⟧ campeones a ⟦2⟧ estrellas, ¡se convierte en «⟪2⟫»!"
+ },
+ "0204b981c073e14ba39af30a6f2107cbe7091a14": {
+  "zh": "在<tftbold>⟪0⟫</tftbold>登场时，选择一支要客串的乐队，从而获得该乐队的羁绊。<br><br><tftbold>⟪1⟫</tftbold>会将所有额外物理加成和攻击速度转化为法术加成。",
+  "t": "Cuando llega <tftbold>⟪0⟫</tftbold>, elige un grupo como invitado y obtén el rasgo de ese grupo.<br><br><tftbold>⟪1⟫</tftbold> convierte todo el daño de ataque y la velocidad de ataque adicionales en poder de habilidad."
+ },
+ "d46ba9c6f3b03fb972ac2b5b76b25c6fe1957716": {
+  "zh": "你的队伍获得⟦0⟧%攻击速度。<br><br><tftbold>⟪0⟫</tftbold>每⟦1⟧秒还会再获得⟦2⟧层攻击速度，至多获得⟦3⟧层。",
+  "t": "Tu equipo obtiene un ⟦0⟧ % de velocidad de ataque.<br><br><tftbold>⟪0⟫</tftbold> también obtiene ⟦2⟧ acumulaciones de velocidad de ataque cada ⟦1⟧ s, hasta un máximo de ⟦3⟧ acumulaciones."
+ },
+ "43a58d63ab0d4c4d061285b9eeae5c9b0120591f": {
+  "zh": "每层⟦0⟧% %i:scaleAS%",
+  "t": "⟦0⟧ % %i:scaleAS% por acumulación"
+ },
+ "3b2d883e15320495621e5953d28985cf583a65d1": {
+  "zh": "每当<tftbold>⟪0⟫</tftbold>弈子造成⟦0⟧伤害或受到⟦1⟧伤害时，都会为<tftbold>⟪1⟫</tftbold>热力条额外积攒一点。<br><br>已积攒点数：",
+  "t": "Cada vez que los campeones de <tftbold>⟪0⟫</tftbold> infligen ⟦0⟧ de daño o reciben ⟦1⟧ de daño, suman un punto extra a la barra de calor de <tftbold>⟪1⟫</tftbold>.<br><br>Puntos acumulados:"
+ },
+ "eb37d09760a76cd79926ac317d9f3a9f0b1373f2": {
+  "zh": "<tftbold>⟪0⟫</tftbold>的攻击和技能会弹射。每次弹射会造成相当于一部分前一次伤害的弹射伤害。",
+  "t": "Los ataques y habilidades de <tftbold>⟪0⟫</tftbold> rebotan. Cada rebote inflige como daño de rebote una parte del daño anterior."
+ },
+ "881f257baa0e36e6f66730b20f8a7945b9905499": {
+  "zh": "⟦0⟧次弹射；造成前一次伤害的⟦1⟧%",
+  "t": "⟦0⟧ rebotes; inflige el ⟦1⟧ % del daño anterior"
+ },
+ "6b13b2f20c9bece3312af5f86c6b36921e715317": {
+  "zh": "处于A面时，通过赢得玩家对战赚取<tftbold>珠光贵气</tftbold>。处于B面时，则通过输掉玩家对战赚取。<br><br>每过⟦0⟧个回合，就可以选择是将<tftbold>珠光贵气</tftbold>兑换为奖励，还是继续打榜累积。",
+  "t": "En la cara A, consigue <tftbold>lujo</tftbold> ganando combates contra jugadores. En la cara B, lo consigue perdiéndolos.<br><br>Cada ⟦0⟧ rondas, elige si canjear el <tftbold>lujo</tftbold> por una recompensa o seguir escalando en las listas para acumular más."
+ },
+ "ab9935fb8c1b2a15169c0a90196c2479aee7f0ab": {
+  "zh": "每回合战斗结束后，治疗玩家生命值，并获得经验值。<br><tftbold>棱彩：</tftbold>《巨人(GIANTS)》从唱片机中轰然响起！<br><tftbold>⟪0⟫</tftbold>成员造成⟦0⟧%额外真实伤害，且在击杀时掉落金币。",
+  "t": "Tras cada ronda de combate, cura al jugador y obtiene XP.<br><tftbold>Prismático:</tftbold> ¡«GIANTS» suena a todo volumen desde la gramola!<br>Los miembros de <tftbold>⟪0⟫</tftbold> infligen un ⟦0⟧ % de daño verdadero adicional y sueltan oro al eliminar."
+ },
+ "93838a77b1adf1ae6b149c18fd701d36b972b1c4": {
+  "zh": "真实伤害。击杀敌人时获得闪耀值，战斗获胜则额外获得。",
+  "t": "True Damage. Obtiene brillo al eliminar enemigos, y más si gana el combate."
+ },
+ "141ee9b7d7ac497933708e60ab70bec41c62d760": {
+  "zh": "<tftbold>⟪0⟫</tftbold>将相距最近的友军标记为他的<tftbold>探戈舞伴</tftbold>。他们燃起激情，获得⟦0⟧%攻击速度。他们的伤害会对敌人们造成持续⟦1⟧秒的⟦2⟧%灼烧效果和⟦3⟧%重伤效果。",
+  "t": "<tftbold>⟪0⟫</tftbold> marca al aliado más cercano como su <tftbold>pareja de tango</tftbold>. Ambos se encienden de pasión y obtienen un ⟦0⟧ % de velocidad de ataque. Su daño aplica a los enemigos un ⟦2⟧ % de quemadura y un ⟦3⟧ % de herida durante ⟦1⟧ s."
+ },
+ "d9679766390dbed015992e0e9aa4de02755f035c": {
+  "zh": "<tftbold>⟪0⟫</tftbold>弈子会用独特的方式使敌人陷入迷醉。他们会因此获得伤害增幅，每有一名敌人陷入迷醉，则每⟦0⟧秒增幅提高⟦1⟧%。",
+  "t": "Los campeones de <tftbold>⟪0⟫</tftbold> hechizan a los enemigos a su manera. Por ello obtienen amplificación de daño, que aumenta un ⟦1⟧ % cada ⟦0⟧ s por cada enemigo hechizado."
+ },
+ "ac35d1bf99f1799b8ac1a71d3835c1f1767fc48e": {
+  "zh": "⟦0⟧% %i:scaleDA%；陷入迷醉的单位造成的伤害降低⟦1⟧%。",
+  "t": "⟦0⟧ % %i:scaleDA%; las unidades hechizadas infligen un ⟦1⟧ % menos de daño."
+ },
+ "a001d566c9cc3f86cbe21381c97f915c2bd7656a": {
+  "zh": "⟦0⟧% %i:scaleDA%；并且陷入迷醉的敌人阵亡时会抛出玫瑰花束，为你生命值最低的<tftbold>⟪0⟫</tftbold>弈子恢复 %i:scaleHealth%生命值",
+  "t": "⟦0⟧ % %i:scaleDA%; y cuando muere un enemigo hechizado, lanza un ramo de rosas que restaura %i:scaleHealth% de vida al campeón de <tftbold>⟪0⟫</tftbold> con menos vida"
+ },
+ "957bc0ea65bbd4339289461d4db9f5f9b99f41f9": {
+  "zh": "⟦0⟧% %i:scaleDA%；且处于迷醉状态的弈子在阵亡时有⟦1⟧%的概率加入你的备战席",
+  "t": "⟦0⟧ % %i:scaleDA%; y los campeones hechizados tienen un ⟦1⟧ % de probabilidad de unirse a tu banquillo al morir"
+ },
+ "51f8afd8e5a159055b81833203ecf63ba5e5b27d": {
+  "zh": "哥特，即哥特摇滚，自⟦0⟧年代晚期开始出现的一种摇滚乐类型。每场战斗中，你最强大的那个<tftbold>⟪0⟫</tftbold>首次对敌人造成伤害时，吸血蝙蝠会从敌人身上偷取⟦1⟧%物理加成，并带回给她。",
+  "t": "Goth es la abreviatura de rock gótico, un género de rock surgido a finales de los años ⟦0⟧. En cada combate, la primera vez que tu <tftbold>⟪0⟫</tftbold> más fuerte daña a un enemigo, un murciélago vampiro le roba un ⟦1⟧ % de daño de ataque y se lo lleva a ella."
+ },
+ "e4f07c0f5b33254268f6cba8be6669e71e6e602c": {
+  "zh": "从所有来源中获得额外的⟦0⟧%法力值。携带者获得基于其角色定位的一个额外加成：<br><br>坦克和战士：获得⟦1⟧护甲和魔法抗性。<br><br>其它角色定位：获得⟦2⟧%物理加成和法术加成。",
+  "t": "Obtiene un ⟦0⟧ % de maná adicional de todas las fuentes. El portador obtiene una bonificación extra según su rol:<br><br>Tanques y luchadores: obtiene ⟦1⟧ de armadura y resistencia mágica.<br><br>Otros roles: obtiene un ⟦2⟧ % de daño de ataque y poder de habilidad."
+ },
+ "d59725c392350563216a3436417a569b3f91fcf0": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br><br>在击杀时获得⟦0⟧法力值。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br><br>Obtiene ⟦0⟧ de maná al eliminar."
+ },
+ "9970a718245aad520a268ee55160f58ee3c2e521": {
+  "zh": "在战斗期间，每⟦0⟧秒获得⟦1⟧%法术加成。",
+  "t": "Durante el combate, obtiene un ⟦1⟧ % de poder de habilidad cada ⟦0⟧ s."
+ },
+ "5492df1a9a51f710ae0bd3e9eb350b65ebb0a0ec": {
+  "zh": "每⟦0⟧秒，从⟦1⟧格内的敌人处偷取⟦2⟧护甲，并治疗相当于携带者⟦3⟧%护甲值的生命值。<br>如果还携带了<tftbold>⟪0⟫</tftbold>，则转而每⟦4⟧秒触发这件装备的效果。<br>治疗效果基于阶段提升。",
+  "t": "Cada ⟦0⟧ s, roba ⟦2⟧ de armadura a los enemigos en un radio de ⟦1⟧ hexágonos y se cura un ⟦3⟧ % de la armadura del portador.<br>Si también lleva equipado <tftbold>⟪0⟫</tftbold>, el efecto de este objeto se activa en su lugar cada ⟦4⟧ s.<br>La curación aumenta con la etapa."
+ },
+ "e026502fe1c4de339b8733800f58af772139e187": {
+  "zh": "每⟦0⟧秒，从⟦1⟧格内的敌人处偷取⟦2⟧魔抗，并造成相当于携带者⟦3⟧%魔抗值的魔法伤害。<br><br>如果还携带了<tftbold>⟪0⟫</tftbold>，则转而每⟦4⟧秒触发这件装备的效果。<br><br>造成的伤害基于阶段提升。",
+  "t": "Cada ⟦0⟧ s, roba ⟦2⟧ de resistencia mágica a los enemigos en un radio de ⟦1⟧ hexágonos e inflige daño mágico equivalente al ⟦3⟧ % de la resistencia mágica del portador.<br><br>Si también lleva equipado <tftbold>⟪0⟫</tftbold>, el efecto de este objeto se activa en su lugar cada ⟦4⟧ s.<br><br>El daño aumenta con la etapa."
+ },
+ "81ba15ca55aa8400dd5614777bb916608d2a428a": {
+  "zh": "造成魔法伤害时会将目标的魔法抗性削减⟦0⟧。如果目标的魔法抗性是⟦1⟧，则转而为携带者提供⟦2⟧法力值。<br><br>持续伤害每⟦3⟧秒仅能在每个敌人身上触发⟦4⟧次该效果。",
+  "t": "Infligir daño mágico reduce la resistencia mágica del objetivo en ⟦0⟧. Si la resistencia mágica del objetivo ya es ⟦1⟧, el portador obtiene en su lugar ⟦2⟧ de maná.<br><br>El daño continuo solo puede activar este efecto ⟦4⟧ vez por enemigo cada ⟦3⟧ s."
+ },
+ "e2d1abc1ba0b4362c8546aed6624c6385c6b3a43": {
+  "zh": "携带者在每次参与击杀后戴上⟦0⟧顶帽子。携带者从每顶帽子中获得⟦1⟧%物理加成和法术加成。阵亡时，失去⟦2⟧%总帽子数。",
+  "t": "El portador se pone ⟦0⟧ sombrero tras cada eliminación. El portador obtiene un ⟦1⟧ % de daño de ataque y poder de habilidad por cada sombrero. Al morir, pierde el ⟦2⟧ % de sus sombreros."
+ },
+ "5b249bb70e9d28c44709482b46100a199311ffcf": {
+  "zh": "携带者施放技能所消耗的法力值降低⟦0⟧。后续每次施放技能时，会使所消耗的法力值降低⟦1⟧%，直至最小值⟦2⟧。",
+  "t": "Las habilidades del portador cuestan ⟦0⟧ menos de maná. Cada lanzamiento posterior reduce el coste de maná otro ⟦1⟧ %, hasta un mínimo de ⟦2⟧."
+ },
+ "9917c8a1aed7e521a9265afa2aa0acfea973bdf4": {
+  "zh": "携带者受到伤害的⟦0⟧%会转而在⟦1⟧秒内作为非致命伤害逐渐承受。<br><br>唯一 - 每个弈子仅可装备⟦2⟧件",
+  "t": "El ⟦0⟧ % del daño que recibe el portador se recibe en su lugar de forma gradual durante ⟦1⟧ s como daño no letal.<br><br>Único: máximo ⟦2⟧ por campeón"
+ },
+ "52bc4cd3f1445c506efaae0a53dee85db6aa406a": {
+  "zh": "每场战斗仅触发⟦0⟧次：绑定最大生命值最高的那个己方弈子。如果该友军阵亡，则获得⟦1⟧法力回复和⟦2⟧%法术加成。<br><br>当该友军使用其技能时，则获得⟦3⟧法力值。每⟦4⟧秒，为该友军提供相当于携带者⟦5⟧%法术加成的护盾值。",
+  "t": "Solo se activa ⟦0⟧ vez por combate: se vincula al campeón aliado con más salud máxima. Si ese aliado muere, obtiene ⟦1⟧ de regeneración de maná y un ⟦2⟧ % de poder de habilidad.<br><br>Cuando ese aliado lanza su habilidad, obtiene ⟦3⟧ de maná. Cada ⟦4⟧ s, otorga a ese aliado un escudo igual al ⟦5⟧ % del poder de habilidad del portador."
+ },
+ "bed42769b4fe619ce13c9cde8b75bab9c6e9f33a": {
+  "zh": "携带者的攻击会瞄准随机的敌人。获得+⟦0⟧攻击距离。",
+  "t": "Los ataques del portador atacan a enemigos aleatorios. Obtiene +⟦0⟧ de alcance de ataque."
+ },
+ "ae619e6b879efedfca5a6dbeaf1fa7f94a8f53f5": {
+  "zh": "护盾效果会将其⟦0⟧%的护盾值转化为最大生命值作为替代。",
+  "t": "Los efectos de escudo convierten en su lugar el ⟦0⟧ % de su valor en salud máxima."
+ },
+ "299b77f6b7e50e0ade9d65f6c22eab272d3bd8ba": {
+  "zh": "获得⟦0⟧%x你金币存款的额外攻击速度（在⟦1⟧金币时达到最大值）。<br>每次攻击有⟦2⟧%几率掉落⟦3⟧金币。<br>唯一 - 每位英雄仅可装备⟦4⟧件",
+  "t": "Obtiene velocidad de ataque adicional igual al ⟦0⟧ % × tus ahorros de oro (máximo a ⟦1⟧ de oro).<br>Cada ataque tiene un ⟦2⟧ % de probabilidad de soltar ⟦3⟧ de oro.<br>Único - límite de ⟦4⟧ por campeón"
+ },
+ "b6ccbf71882a6b52748f9ec71dde931f0038cd6c": {
+  "zh": "攻击和技能会处决生命值低于最大生命值⟦0⟧%的目标。处决有⟦1⟧%几率掉落⟦2⟧金币。<br>唯一 - 每个弈子仅可装备⟦3⟧件",
+  "t": "Los ataques y las habilidades ejecutan a los objetivos con menos del ⟦0⟧ % de su salud máxima. Las ejecuciones tienen un ⟦1⟧ % de probabilidad de soltar ⟦2⟧ de oro.<br>Único - límite de ⟦3⟧ por campeón"
+ },
+ "359e1b41da4e9436164c52bb27d516fabbc5b776": {
+  "zh": "攻击造成相当于携带者最大生命值⟦0⟧%的额外物理伤害。每损失⟦1⟧%生命值，获得⟦2⟧%攻击速度。",
+  "t": "Los ataques infligen daño físico adicional igual al ⟦0⟧ % de la salud máxima del portador. Por cada ⟦1⟧ % de salud perdida, obtiene un ⟦2⟧ % de velocidad de ataque."
+ },
+ "53bd237d0f8f7a7aee6e1772261564032a9c4620": {
+  "zh": "将一名敌人眩晕时会引发闪电对其进行打击，造成相当于其⟦0⟧%最大生命值的魔法伤害。",
+  "t": "Aturdir a un enemigo hace caer un rayo sobre él, infligiendo daño mágico igual al ⟦0⟧ % de su salud máxima."
+ },
+ "d6c9e2bd53fd7c0d209d289e6e8e3f86796e982a": {
+  "zh": "战斗开始时：如果邻格内没有友军，获得⟦0⟧生命值、⟦1⟧%物理加成和⟦2⟧%法术加成。",
+  "t": "Al inicio del combate: si no hay aliados en casillas adyacentes, obtiene ⟦0⟧ de salud, un ⟦1⟧ % de daño de ataque y un ⟦2⟧ % de poder de habilidad."
+ },
+ "645e6f363ef68b9231a0116a70f5473d1784bcb3": {
+  "zh": "成吨的一切！",
+  "t": "¡Un montón de todo!"
+ },
+ "c461bd24501c8e630952d8eb18498ec4bc3c9716": {
+  "zh": "携带者在每次技能施放后的第一次攻击造成⟦0⟧额外魔法伤害。<br>这个伤害基于阶段数提升。",
+  "t": "El primer ataque del portador tras lanzar cada habilidad inflige ⟦0⟧ de daño mágico adicional.<br>Este daño escala con la etapa."
+ },
+ "580bfab2e8b4d2d81055489d496601e53f7fe2b7": {
+  "zh": "每⟦0⟧秒，为生命值百分比最低的友军提供持续⟦1⟧秒的护盾，护盾值相当于携带者⟦2⟧%的护甲与魔法抗性总和。<br><br>阵亡时，为所有友军提供该护盾。",
+  "t": "Cada ⟦0⟧ s, otorga al aliado con menor porcentaje de salud un escudo durante ⟦1⟧ s igual al ⟦2⟧ % de la armadura y la resistencia mágica combinadas del portador.<br><br>Al morir, otorga este escudo a todos los aliados."
+ },
+ "1f50dfdf2ec9076e03229e3bea7a504b06b4046e": {
+  "zh": "在击杀目标时，会对与目标相距最近的两个敌人造成魔法伤害，伤害值为过量伤害的⟦0⟧%外加⟦1⟧。",
+  "t": "Al matar a un objetivo, inflige daño mágico a los dos enemigos más cercanos al objetivo igual al ⟦0⟧ % del daño sobrante más ⟦1⟧."
+ },
+ "567312653460251296094dd0e1a84780755a7271": {
+  "zh": "在战斗中首次施放技能后，在⟦0⟧秒内持续回复共⟦1⟧法力值。",
+  "t": "Tras lanzar la primera habilidad en combate, recupera un total de ⟦1⟧ de maná durante ⟦0⟧ s."
+ },
+ "2f0abe2f88c7564a89cb6ea8aed15d7aeeaba70c": {
+  "zh": "将携带者缩小，为其提供移动速度提升并免疫缓速、灼烧、以及重伤。<br><br>缓速：降低攻击速度。 灼烧：每秒造成目标一部分最大生命值的真实伤害。 重伤：降低受到的治疗效果。",
+  "t": "Encoge al portador, aumentando su velocidad de movimiento y volviéndolo inmune a Congelación, Quemadura y Herida.<br><br>Congelación: reduce la velocidad de ataque. Quemadura: inflige cada segundo una parte de la salud máxima del objetivo como daño verdadero. Herida: reduce la curación recibida."
+ },
+ "471d5811a53fa059d2a9e8d93642139f7df2071d": {
+  "zh": "在承受伤害时提供⟦0⟧护甲、⟦1⟧魔抗和⟦2⟧生命值，这个效果至多叠加至⟦3⟧次。<br>在满层时，提供<tftbold>GOLD</tftbold>⟦4⟧金币并且每⟦5⟧秒继续提供<tftbold>GOLD</tftbold>⟦6⟧金币。<br>唯一 - 每位弈子仅可装备⟦7⟧件",
+  "t": "Al recibir daño, obtiene ⟦0⟧ de armadura, ⟦1⟧ de resistencia mágica y ⟦2⟧ de salud, acumulable hasta ⟦3⟧ veces.<br>Con las acumulaciones al máximo, otorga ⟦4⟧ <tftbold>GOLD</tftbold> y luego ⟦6⟧ <tftbold>GOLD</tftbold> cada ⟦5⟧ s.<br>Único - límite de ⟦7⟧ por campeón"
+ },
+ "c43b2c593be897d3515a26a25f069c8bd794397e": {
+  "zh": "攻击提供⟦0⟧%可叠加的攻击速度。每⟦1⟧次攻击还会提供⟦2⟧%物理加成和⟦3⟧%法术加成。",
+  "t": "Los ataques otorgan un ⟦0⟧ % de velocidad de ataque acumulable. Cada ⟦1⟧ ataques también otorgan un ⟦2⟧ % de daño de ataque y un ⟦3⟧ % de poder de habilidad."
+ },
+ "aed4372816014137a30327fce4eabe68d2c5d8d7": {
+  "zh": "获得+⟦0⟧攻击距离，并且这个距离会在携带者每击败一个敌人时提升⟦1⟧。",
+  "t": "Obtiene +⟦0⟧ de alcance de ataque, que aumenta en ⟦1⟧ cada vez que el portador derrota a un enemigo."
+ },
+ "2e476531a2a69519c6eb2de16b6e68734a2c5ac6": {
+  "zh": "参与击杀后会使携带者的护甲、魔抗和法术加成提升⟦0⟧。",
+  "t": "Participar en una eliminación aumenta la armadura, la resistencia mágica y el poder de habilidad del portador en ⟦0⟧."
+ },
+ "739fec32eda82d1fb44d3fa4ccea5716838081b6": {
+  "zh": "为携带者提供免疫晕眩，并且携带者的攻击可以使目标晕眩⟦0⟧秒。<br><br>携带者的攻击速度被锁定在⟦1⟧。",
+  "t": "Otorga al portador inmunidad al aturdimiento, y los ataques del portador aturden al objetivo durante ⟦0⟧ s.<br><br>La velocidad de ataque del portador queda fijada en ⟦1⟧."
+ },
+ "4bf2b60b37e6c8cfd4ca6e6abbad6e18ca38e405": {
+  "zh": "每第⟦0⟧次攻击对⟦1⟧名敌人造成⟦2⟧+携带者⟦3⟧%法术加成的额外魔法伤害。",
+  "t": "Cada ⟦0⟧.º ataque inflige ⟦2⟧ + el ⟦3⟧ % del poder de habilidad del portador como daño mágico adicional a ⟦1⟧ enemigos."
+ },
+ "97ecff2b777275bb137d3f75cdf94fb6496f79f6": {
+  "zh": "携带者的移动速度大幅降低。<br><br>获得⟦0⟧%最大生命值、不可阻挡效果，并将当前目标拉到近战距离。",
+  "t": "La velocidad de movimiento del portador se reduce enormemente.<br><br>Obtiene un ⟦0⟧ % de salud máxima e Imparable, y atrae al objetivo actual al alcance cuerpo a cuerpo."
+ },
+ "ba941c772aa53598602b7ca67c10242049205679": {
+  "zh": "攻击对目标和邻格敌人造成相当于携带者最大生命值⟦0⟧%外加⟦1⟧%物理加成的额外物理伤害。",
+  "t": "Los ataques infligen daño físico adicional al objetivo y a los enemigos adyacentes igual al ⟦0⟧ % de la salud máxima del portador más un ⟦1⟧ % de daño de ataque."
+ },
+ "afa755eb2d27fbf293d3dc3c5edd9cfa63bfbf97": {
+  "zh": "储存⟦0⟧%最大生命值且每秒再额外储存⟦1⟧%。阵亡时，释放相当于已储存生命值的魔法伤害，由⟦2⟧格内的敌人均摊。<br><br>唯一 - 每个弈子仅可装备⟦3⟧件",
+  "t": "Almacena el ⟦0⟧ % de la salud máxima y un ⟦1⟧ % adicional cada segundo. Al morir, libera daño mágico igual a la salud almacenada, repartido entre los enemigos a ⟦2⟧ casillas o menos.<br><br>Único - límite de ⟦3⟧ por campeón"
+ },
+ "5cf25c20850b7888dcb12624276268f0c9ff6f1e": {
+  "zh": "攻击造成⟦0⟧额外魔法伤害。治疗携带者，数额为造成所有魔法伤害的⟦1⟧%。<br>此伤害基于阶段提升。",
+  "t": "Los ataques infligen ⟦0⟧ de daño mágico adicional. Cura al portador por el ⟦1⟧ % de todo el daño mágico infligido.<br>Este daño escala con la etapa."
+ },
+ "9ed720368e692afeccbf980c7608b62eb11a733b": {
+  "zh": "每场战斗仅触发⟦0⟧次：在⟦1⟧%生命值时，携带者获得持续⟦2⟧秒的免疫伤害、不可阻挡和不可被选取效果。<br><br>唯一 - 每个弈子仅可装备⟦3⟧件",
+  "t": "Solo se activa ⟦0⟧ vez por combate: al ⟦1⟧ % de salud, el portador obtiene inmunidad al daño, Imparable e imposibilidad de ser objetivo durante ⟦2⟧ s.<br><br>Único - límite de ⟦3⟧ por campeón"
+ },
+ "35c109b371291e154c221a0dc37c4d2d94e0fe44": {
+  "zh": "将<tftbold>⟪0⟫</tftbold>的技能替换为一个召唤木灵的技能，你可以出售这些木灵来获取经验值。施放该技能需额外消耗⟦0⟧法力值。<br><br>只能由<tftbold>⟪1⟫</tftbold>携带该装备。将<tftbold>⟪2⟫</tftbold>移至备战席，即可移除该装备！在超时状态施放后，或在野怪对战回合中，会暂时中断",
+  "t": "Sustituye la habilidad de <tftbold>⟪0⟫</tftbold> por una que invoca espíritus de madera, que puedes vender por experiencia. Lanzarla cuesta ⟦0⟧ de maná adicional.<br><br>Solo <tftbold>⟪1⟫</tftbold> puede llevar este objeto. ¡Mueve a <tftbold>⟪2⟫</tftbold> al banquillo para quitar el objeto! Lanzarla durante la prórroga o en una ronda de monstruos la interrumpirá temporalmente"
+ },
+ "7974d09ab0db83c0921dedd5f45fb04565ff1cbc": {
+  "zh": "每场战斗仅触发⟦0⟧次：在⟦1⟧%生命值时，获得相当于⟦2⟧%最大生命值的护盾值。在该效果触发后，获得⟦3⟧%全能吸血，持续至战斗结束。",
+  "t": "Solo se activa ⟦0⟧ vez por combate: al ⟦1⟧ % de salud, obtiene un escudo igual al ⟦2⟧ % de la salud máxima. Tras activarse este efecto, obtiene un ⟦3⟧ % de omnisucción hasta el final del combate."
+ },
+ "9cfe237c83259a2affa6dfe4285e36c1339aa51d": {
+  "zh": "战斗开始时：获得⟦0⟧法力值。",
+  "t": "Al inicio del combate: obtiene ⟦0⟧ de maná."
+ },
+ "3b2ee8ca3ad8f051fd2d5494219f6f7df1c6030a": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br><br>获得相当于⟦0⟧%总护甲的物理加成和相当于⟦1⟧%总魔法抗性的法术加成。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br><br>Obtiene daño de ataque igual al ⟦0⟧ % de la armadura total y poder de habilidad igual al ⟦1⟧ % de la resistencia mágica total."
+ },
+ "cf8718f683d2492bbbc9a74053aab1f6730b6292": {
+  "zh": "获得⟦0⟧%最大生命值。<br><br>减免来自攻击的⟦1⟧%伤害。在被任一攻击命中时，对邻格所有敌人造成⟦2⟧魔法伤害。<br><br>冷却时间：⟦3⟧秒",
+  "t": "Obtiene un ⟦0⟧ % de salud máxima.<br><br>Reduce el daño de los ataques un ⟦1⟧ %. Al ser golpeado por cualquier ataque, inflige ⟦2⟧ de daño mágico a todos los enemigos adyacentes.<br><br>Enfriamiento: ⟦3⟧ s"
+ },
+ "b9301d615c972fd3fa978314050b832bf85673b8": {
+  "zh": "获得⟦0⟧%最大生命值。<br><br>使来自攻击的伤害降低⟦1⟧%。在被任一攻击命中时，对邻格所有敌人造成⟦2⟧魔法伤害。<br><br>冷却时间：⟦3⟧秒",
+  "t": "Obtiene un ⟦0⟧ % de salud máxima.<br><br>El daño de los ataques se reduce un ⟦1⟧ %. Al ser golpeado por cualquier ataque, inflige ⟦2⟧ de daño mágico a todos los enemigos adyacentes.<br><br>Enfriamiento: ⟦3⟧ s"
+ },
+ "55956350aed62efbcce97ca175f322dcfe387ffe": {
+  "zh": "提供⟦0⟧%法术加成和⟦1⟧法力回复给携带者和同一排⟦2⟧格内的友军。",
+  "t": "Otorga un ⟦0⟧ % de poder de habilidad y ⟦1⟧ de regeneración de maná al portador y a los aliados a ⟦2⟧ casillas o menos en la misma fila."
+ },
+ "37b7eb1d10e86708f09a6cae43e93e75ffa176bd": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊，并根据其位于前⟦0⟧排还是后⟦1⟧排获得额外加成。<br><br>前排：提升⟦2⟧%治疗量和护盾值。<br><br>后排：⟦3⟧%攻击速度和额外移动速度。<br><br>难以捉摸 - 无法被打造。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold> y una bonificación adicional según esté en las ⟦0⟧ primeras filas o en las ⟦1⟧ últimas.<br><br>Fila delantera: +⟦2⟧ % de curación y escudos.<br><br>Fila trasera: ⟦3⟧ % de velocidad de ataque y velocidad de movimiento adicional.<br><br>Esquivo - no se puede fabricar."
+ },
+ "d5d77a7a1c2fff60574f76b45e470f5caf782e5a": {
+  "zh": "+⟦0⟧%物理加成",
+  "t": "+⟦0⟧ % de daño de ataque"
+ },
+ "45f7f07b7c0b70f110a3db75855802f4eee57dc2": {
+  "zh": "+⟦0⟧护甲",
+  "t": "+⟦0⟧ de armadura"
+ },
+ "eb6ba9514b43702f0ad6d5211ad26c77c82db5fe": {
+  "zh": ".……不然它怎么会在这里？",
+  "t": "...¿Por qué si no estaría aquí?"
+ },
+ "8f20318140853b504595ba86603820051668a318": {
+  "zh": "+⟦0⟧生命值",
+  "t": "+⟦0⟧ de salud"
+ },
+ "67cb3ab5f6d31e486591f71739b81ceb5df78049": {
+  "zh": "+⟦0⟧%法术加成",
+  "t": "+⟦0⟧ % de poder de habilidad"
+ },
+ "94a495d14298ece2f1ef5090516b2141f544bc28": {
+  "zh": "+⟦0⟧魔抗",
+  "t": "+⟦0⟧ de resistencia mágica"
+ },
+ "8b04406150ccf7f4133c5c2e5bfe08e8cb644132": {
+  "zh": "+⟦0⟧%攻击速度",
+  "t": "+⟦0⟧ % de velocidad de ataque"
+ },
+ "882b61857fb79dc5747c7b0b1322cc35da42a694": {
+  "zh": "+⟦0⟧%暴击几率",
+  "t": "+⟦0⟧ % de probabilidad de crítico"
+ },
+ "7a71f97a08505502f330abedeb6ce62e2900deb9": {
+  "zh": "它必须做点什么...",
+  "t": "Tiene que servir para algo..."
+ },
+ "bfd22119999d057b26d4eae5f091413d10550618": {
+  "zh": "+⟦0⟧法力回复",
+  "t": "+⟦0⟧ de regeneración de maná"
+ },
+ "dcd32defa38092654988b82e32190ae442fdebff": {
+  "zh": "用在一个弈子身上，即可生成一个该弈子的⟦0⟧星版本到你的备战区。<br><br>消耗品 - 此物品会在使用后消失。",
+  "t": "Úsalo en un campeón para generar en tu banquillo una versión de ⟦0⟧ estrellas de ese campeón.<br><br>Consumible - este objeto desaparece tras usarse."
+ },
+ "b72520b60213934b73308e8fffe95ae54e35759b": {
+  "zh": "用在一个弈子身上，即可卸下其所有装备，次数不限。将所有未来的<tftbold>⟪0⟫</tftbold>转化为<tftbold>⟪1⟫</tftbold>。<br><br>无法在战斗时对弈子使用。使用后不会消失。",
+  "t": "Úsalo en un campeón para quitarle todos sus objetos, cuantas veces quieras. Convierte todos los futuros <tftbold>⟪0⟫</tftbold> en <tftbold>⟪1⟫</tftbold>.<br><br>No se puede usar en campeones durante el combate. No desaparece tras usarse."
+ },
+ "2b76e57c662def684a5f810e2fb4bacbe4ec6d5a": {
+  "zh": "用在一个弈子身上即可取下其所有装备。<br><br>无法在战斗时对弈子们使用。 消耗品：此物品会在使用后消失。",
+  "t": "Úsalo en un campeón para quitarle todos sus objetos.<br><br>No se puede usar en campeones durante el combate. Consumible: este objeto desaparece tras usarse."
+ },
+ "c93aa5dd04eb6cfbc86b8c4861ce275ff05fe6a2": {
+  "zh": "对一个⟦0⟧费或以下的弈子使用，即可生成一个该弈子的⟦1⟧星版本到你的备战区。<br><br>消耗品：此物品会在使用后消失。",
+  "t": "Úsalo en un campeón de coste ⟦0⟧ o menos para generar en tu banquillo una versión de ⟦1⟧ estrellas de ese campeón.<br><br>Consumible: este objeto desaparece tras usarse."
+ },
+ "692ecd83c055f9cabbb66fc575afa0e668454d0e": {
+  "zh": "战斗开始时：获得持续⟦0⟧秒的相当于⟦1⟧%最大生命值的护盾值。<br><br>携带者获得的所有治疗量和护盾值提升⟦2⟧%。",
+  "t": "Al inicio del combate: obtiene un escudo durante ⟦0⟧ s igual al ⟦1⟧ % de la salud máxima.<br><br>Toda la curación y los escudos que recibe el portador aumentan un ⟦2⟧ %."
+ },
+ "7354a6f6a423a6a7fcb033e17f06acd35b22ce66": {
+  "zh": "从所有来源中获得⟦0⟧%额外物理加成。",
+  "t": "Obtiene un ⟦0⟧ % de daño de ataque adicional de todas las fuentes."
+ },
+ "a8b2b64a316de5ee91e6f900c5a19099afc9433c": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>."
+ },
+ "ca0ad2a70a4496b784aae1fe2d00bb0bad33c0ea": {
+  "zh": "获得⟦0⟧%最大生命值。每⟦1⟧秒，回复⟦2⟧%最大生命值。",
+  "t": "Obtiene un ⟦0⟧ % de salud máxima. Cada ⟦1⟧ s, recupera un ⟦2⟧ % de la salud máxima."
+ },
+ "e17d51e352f76e7572e17aa7674133e9ce0842b7": {
+  "zh": "获得⟦0⟧%最大生命值。<br><br>每⟦1⟧秒，回复⟦2⟧%最大生命值。",
+  "t": "Obtiene un ⟦0⟧ % de salud máxima.<br><br>Cada ⟦1⟧ s, recupera un ⟦2⟧ % de la salud máxima."
+ },
+ "267aed8be689b97370b81fcbc696d42fd719d1e0": {
+  "zh": "在⟦0⟧%生命值时，短暂变为不可被选取状态、摆脱负面效果并回复⟦1⟧%已损失生命值。",
+  "t": "Al ⟦0⟧ % de salud, pasa brevemente a ser imposible de seleccionar, elimina los efectos negativos y recupera un ⟦1⟧ % de la salud perdida."
+ },
+ "eb51121a27ff7f2659ee88aa06db5847173771c5": {
+  "zh": "在⟦0⟧%生命值时，短暂变为不可被选取状态、摆脱负面效果并治疗所有已损失生命值。",
+  "t": "Al ⟦0⟧ % de salud, pasa brevemente a ser imposible de seleccionar, elimina los efectos negativos y cura toda la salud perdida."
+ },
+ "cc88ea9a0a3821477f23b3f47516eb9436bb7de0": {
+  "zh": "⟦0⟧格内的敌人们会被施加⟦1⟧%护甲击碎。在战斗的最初⟦2⟧秒获得⟦3⟧护甲和魔抗。<br><br>护甲击碎：降低护甲值",
+  "t": "Aplica ⟦1⟧ % de Resquebrajamiento a los enemigos a ⟦0⟧ casillas o menos. Durante los primeros ⟦2⟧ s de combate, obtiene ⟦3⟧ de armadura y resistencia mágica.<br><br>Resquebrajamiento: reduce la armadura"
+ },
+ "35c72b5dc94d79a7eb8157cbfb62f5df708bc26b": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br><br>攻击造成携带者⟦0⟧%最大生命值的魔法伤害。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br><br>Los ataques infligen daño mágico igual al ⟦0⟧ % de la salud máxima del portador."
+ },
+ "504e1a06b4209d199d8d776db9971752f293cf3e": {
+  "zh": "每有一个敌人以携带者为目标，携带者就会获得⟦0⟧护甲和⟦1⟧魔抗。",
+  "t": "Por cada enemigo que tenga como objetivo al portador, este obtiene ⟦0⟧ de armadura y ⟦1⟧ de resistencia mágica."
+ },
+ "4eb66c561217b90f14cc0f6cf09d77aad5361d24": {
+  "zh": "对抗坦克时获得⟦0⟧%额外伤害增幅。",
+  "t": "Obtiene un ⟦0⟧ % de amplificación de daño adicional contra tanques."
+ },
+ "603f394e9cdf8225dee1af16b96bd8f07c9b8bea": {
+  "zh": "每秒获得⟦0⟧%可叠加的攻击速度。",
+  "t": "Obtiene un ⟦0⟧ % de velocidad de ataque acumulable cada segundo."
+ },
+ "a6a4de37ece777de84a52ac558646bfa9d0a3357": {
+  "zh": "获得⟦0⟧个效果： • ⟦1⟧%物理加成和⟦2⟧%法术加成。 • ⟦3⟧%全能吸血。<br><br>生命值高于⟦4⟧%时，物理加成和法术加成翻倍。生命值低于⟦5⟧%时，全能吸血翻倍。",
+  "t": "Obtiene ⟦0⟧ efectos: • ⟦1⟧ % de daño de ataque y ⟦2⟧ % de poder de habilidad. • ⟦3⟧ % de omnisucción.<br><br>Por encima del ⟦4⟧ % de salud, el daño de ataque y el poder de habilidad se duplican. Por debajo del ⟦5⟧ % de salud, la omnisucción se duplica."
+ },
+ "2ff071711442e32838d2315e668e81f9829a6a2e": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br><br><tftbold>本命</tftbold>效果：获得每种<tftbold>⟪1⟫</tftbold>加成的⟦0⟧%。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br><br>Efecto de <tftbold>favorito</tftbold>: obtiene el ⟦0⟧ % de cada bonificación de <tftbold>⟪1⟫</tftbold>."
+ },
+ "25918b8c4b491c850a5f809aa559210ad12b0235": {
+  "zh": "帮助<tftbold>⟪0⟫</tftbold>成员为他们的下一次回归做准备！",
+  "t": "¡Ayuda a los miembros de <tftbold>⟪0⟫</tftbold> a prepararse para su próximo regreso!"
+ },
+ "76d4f49b69d3f08dfa7024f105ed22df1f225bac": {
+  "zh": "立刻获得相当于你⟦0⟧%玩家生命值的经验值。吞噬万曲之兽对你虎视眈眈，这份威压将笼罩至游戏结束。如果你连续输掉⟦1⟧场玩家对战，异兽会将你吞噬！<br>当你赢得玩家对战时，获得⟦2⟧经验值，若你已到达⟦3⟧级则获得⟦4⟧经验值。通过获得⟦5⟧经验值到达⟦6⟧级后，你将开悟异兽，并羽化登仙。<br>只能由<tftbold>⟪0⟫</tftbold>弈子携带该装备。",
+  "t": "Obtiene al instante experiencia igual al ⟦0⟧ % de tu salud de jugador. La bestia que devora diez mil canciones te tiene en la mira, y esta presión se mantendrá hasta el final de la partida. ¡Si pierdes ⟦1⟧ combates de jugador seguidos, la bestia te devorará!<br>Al ganar un combate de jugador, obtienes ⟦2⟧ de experiencia, o ⟦4⟧ si has alcanzado el nivel ⟦3⟧. Tras llegar al nivel ⟦6⟧ obteniendo ⟦5⟧ de experiencia, iluminas a la bestia y asciendes a la inmortalidad.<br>Solo los campeones <tftbold>⟪0⟫</tftbold> pueden llevar este objeto."
+ },
+ "745a8b8fb7793adb8d9de3ea1ac083b89fc02f34": {
+  "zh": "每回合：配备⟦0⟧件随机推荐装备。<br><br>只能由<tftbold>⟪0⟫</tftbold>弈子携带该装备。",
+  "t": "Cada ronda: equipa ⟦0⟧ objetos recomendados aleatorios.<br><br>Solo los campeones <tftbold>⟪0⟫</tftbold> pueden llevar este objeto."
+ },
+ "95fe1c5836f28c63d35ae21393f7ad2e4cdd4f31": {
+  "zh": "为生命值百分比最低的友军提供相当于造成伤害值⟦0⟧%的治疗。",
+  "t": "Cura al aliado con menor porcentaje de salud por el ⟦0⟧ % del daño infligido por el portador."
+ },
+ "1944218f042667a2faa6c443c4c58906b3294e44": {
+  "zh": "为生命值百分比最低的友军提供相当于造成伤害⟦0⟧%的治疗。",
+  "t": "Cura al aliado con menor porcentaje de salud por el ⟦0⟧ % del daño infligido por el portador."
+ },
+ "c97bae315a3eb9d404f23cfecfeea5a534bdf33a": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br><br>变为⟦0⟧个额外的<tftbold>金曲制作人</tftbold>。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br><br>Cuenta como ⟦0⟧ <tftbold>Productores de éxitos</tftbold> adicionales."
+ },
+ "ea3f0e1d43106095cabd56236d13344a33284924": {
+  "zh": "获得技能暴击。<br><br><tftbold>技能暴击</tftbold>：技能伤害可以造成暴击。额外的<tftbold>技能暴击</tftbold>提供⟦0⟧%暴击伤害。",
+  "t": "Obtiene Precisión.<br><br><tftbold>Precisión</tftbold>: el daño de las habilidades puede ser crítico. La <tftbold>Precisión</tftbold> adicional otorga un ⟦0⟧ % de daño crítico."
+ },
+ "59c58bd9f47e3df7714776bd43037063c469a657": {
+  "zh": "对⟦0⟧格内的敌人们施加⟦1⟧%魔抗击碎。在敌人施放一次技能时，对该敌人造成相当于其⟦2⟧%法力值消耗的魔法伤害。<br><br>魔抗击碎：降低魔法抗性",
+  "t": "Aplica ⟦1⟧ % de Desgarre a los enemigos a ⟦0⟧ casillas o menos. Cuando un enemigo lanza una habilidad, le inflige daño mágico igual al ⟦2⟧ % de su coste de maná.<br><br>Desgarre: reduce la resistencia mágica"
+ },
+ "5722f98c7ddad4c0402b880062b26dff959188e4": {
+  "zh": "用在一个<tftbold>⟪0⟫</tftbold>弈子身上，即可生成⟦0⟧个该弈子的⟦1⟧星复制体到你的备战席。<br><br>消耗品：这个物品会在使用后消失",
+  "t": "Úsalo en un campeón <tftbold>⟪0⟫</tftbold> para generar en tu banquillo ⟦0⟧ copias de ⟦1⟧ estrellas de ese campeón.<br><br>Consumible: este objeto desaparece tras usarse"
+ },
+ "f4e68663abc657a1526c26a470a4d307da137f23": {
+  "zh": "用在一个<tftbold>⟪0⟫</tftbold>弈子身上，可为其提供⟦0⟧%法术加成。<br><br>消耗品：这个物品会在使用后消失",
+  "t": "Úsalo en un campeón <tftbold>⟪0⟫</tftbold> para otorgarle un ⟦0⟧ % de poder de habilidad.<br><br>Consumible: este objeto desaparece tras usarse"
+ },
+ "0810f9f84f7bfcd776e2dce007cb59a55cfd9b6e": {
+  "zh": "用在一个<tftbold>⟪0⟫</tftbold>弈子身上，可为其提供⟦0⟧%攻击速度。<br><br>消耗品：这个物品会在使用后消失",
+  "t": "Úsalo en un campeón <tftbold>⟪0⟫</tftbold> para otorgarle un ⟦0⟧ % de velocidad de ataque.<br><br>Consumible: este objeto desaparece tras usarse"
+ },
+ "cbc6bab8add91602bc3895e0e67fd8abea96309a": {
+  "zh": "用在一个<tftbold>⟪0⟫</tftbold>弈子身上，可为其提供⟦0⟧%暴击几率。<br><br>消耗品：这个物品会在使用后消失",
+  "t": "Úsalo en un campeón <tftbold>⟪0⟫</tftbold> para otorgarle un ⟦0⟧ % de probabilidad de crítico.<br><br>Consumible: este objeto desaparece tras usarse"
+ },
+ "3cdeed6e93307c7543225c19cea66bf2c30eee81": {
+  "zh": "用在一个<tftbold>⟪0⟫</tftbold>弈子身上，可为其提供⟦0⟧%最大生命值。<br><br>消耗品：这个物品会在使用后消失",
+  "t": "Úsalo en un campeón <tftbold>⟪0⟫</tftbold> para otorgarle un ⟦0⟧ % de salud máxima.<br><br>Consumible: este objeto desaparece tras usarse"
+ },
+ "9ea1a970d295b416cc26fa527ca92f9d59e37b90": {
+  "zh": "用在一个⟦0⟧费或以下的<tftbold>⟪0⟫</tftbold>弈子身上，即可生成⟦1⟧个该弈子的⟦2⟧星复制体到你的备战席。<br><br>消耗品：这个物品会在使用后消失",
+  "t": "Úsalo en un campeón <tftbold>⟪0⟫</tftbold> de coste ⟦0⟧ o menos para generar en tu banquillo ⟦1⟧ copias de ⟦2⟧ estrellas de ese campeón.<br><br>Consumible: este objeto desaparece tras usarse"
+ },
+ "aeaeb1367883f84a699e45c904bb598ca8df35d2": {
+  "zh": "成为⟪0⟫的头号粉丝！",
+  "t": "¡Conviértete en el mayor fan de ⟪0⟫!"
+ },
+ "8c2cc5f940b6b8d4488b1f9af0c388276d1aa0de": {
+  "zh": "用在一个<tftbold>⟪0⟫</tftbold>弈子身上，可为其提供⟦0⟧%物理加成。<br><br>消耗品：这个物品会在使用后消失",
+  "t": "Úsalo en un campeón <tftbold>⟪0⟫</tftbold> para otorgarle un ⟦0⟧ % de daño de ataque.<br><br>Consumible: este objeto desaparece tras usarse"
+ },
+ "09a04f2209646ab9b4e8761c30450e9cecb5a9e2": {
+  "zh": "在⟦0⟧秒后，获得⟦1⟧%最大生命值、⟦2⟧法力回复和⟦3⟧%伤害增幅，持续到战斗环节结束。",
+  "t": "Tras ⟦0⟧ s, obtiene un ⟦1⟧ % de salud máxima, ⟦2⟧ de regeneración de maná y un ⟦3⟧ % de amplificación de daño hasta el final del combate."
+ },
+ "fba951acc5e684d951733ff59d3234c939448f5f": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br><br>难以捉摸 - 无法被打造。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br><br>Esquivo - no se puede fabricar."
+ },
+ "dad4f3b00af873819a3e6e43eb903a6f6f626513": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊，以及不可阻挡效果。<br><br>携带者每拥有⟦0⟧最大生命值，就会获得⟦1⟧%伤害增幅。<br><br>难以捉摸 - 无法被打造。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold> e Imparable.<br><br>Por cada ⟦0⟧ de salud máxima del portador, obtiene un ⟦1⟧ % de amplificación de daño.<br><br>Esquivo - no se puede fabricar."
+ },
+ "a0b427ab2a320e9cf1922b993d6e9f38daf719ee": {
+  "zh": "<tftbold>⟪0⟫</tftbold>总星级达到⟦0⟧！",
+  "t": "¡El nivel de estrellas total de <tftbold>⟪0⟫</tftbold> alcanza ⟦0⟧!"
+ },
+ "d67bbecf735ad2b46084dd87b02f50a4f12ec3eb": {
+  "zh": "每次攻击提供⟦0⟧%可叠加物理加成，最多叠加⟦1⟧次。攻击⟦2⟧次后，获得⟦3⟧%攻击速度。",
+  "t": "Cada ataque otorga un ⟦0⟧ % de daño de ataque acumulable, hasta ⟦1⟧ acumulaciones. Tras ⟦2⟧ ataques, obtiene un ⟦3⟧ % de velocidad de ataque."
+ },
+ "3139b4b1aa67b3ebdc38735aa3f55dcb30dba54c": {
+  "zh": "每次普攻提供⟦0⟧%可叠加物理加成，最多叠加⟦1⟧次。攻击⟦2⟧次后，获得⟦3⟧%攻击速度。",
+  "t": "Cada ataque básico otorga un ⟦0⟧ % de daño de ataque acumulable, hasta ⟦1⟧ acumulaciones. Tras ⟦2⟧ ataques, obtiene un ⟦3⟧ % de velocidad de ataque."
+ },
+ "9ecfd1766c11b7fb570b491356c62fe8e14583c8": {
+  "zh": "普攻和技能伤害都会对目标施加持续⟦0⟧秒的⟦1⟧%护甲击碎。这个效果不会叠加。<br><br>护甲击碎：降低护甲值",
+  "t": "Los ataques básicos y el daño de habilidades aplican ⟦1⟧ % de Resquebrajamiento al objetivo durante ⟦0⟧ s. Este efecto no se acumula.<br><br>Resquebrajamiento: reduce la armadura"
+ },
+ "56d3ad4a63a44a9d593b3615f288d1a5c32f4b2c": {
+  "zh": "攻击和技能伤害都会对目标施加持续至战斗环节结束的⟦0⟧%护甲击碎。这个效果不会叠加。<br><br>护甲击碎：降低护甲值",
+  "t": "Los ataques y el daño de habilidades aplican ⟦0⟧ % de Resquebrajamiento al objetivo hasta el final del combate. Este efecto no se acumula.<br><br>Resquebrajamiento: reduce la armadura"
+ },
+ "5b9abc3ad3a08ff3f66cd37311bb2d73d00bc5d9": {
+  "zh": "用在一个弈子身上即可开启一个武器库，包含为其特别定制的装备。<br><br>这些装备都是基于该弈子的推荐装备。",
+  "t": "Úsalo en un campeón para abrir un arsenal con objetos a su medida.<br><br>Estos objetos se basan en los objetos recomendados del campeón."
+ },
+ "f8e0b34fae991a0407290062022b35dda47d9e84": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br><br>在施放技能时，将携带者消耗法力值的⟦0⟧%提供给位于<tftbold>聚光灯格</tftbold>内的友军。<br><br>难以捉摸 - 无法被打造。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br><br>Al lanzar una habilidad, otorga el ⟦0⟧ % del coste de maná del portador a los aliados situados en <tftbold>casillas de foco</tftbold>.<br><br>Esquivo - no se puede fabricar."
+ },
+ "10a2689322add3a4c7fe9464772456b5fd41d749": {
+  "zh": "用在一个弈子上，即可选择该弈子身上可合成的成装的一个光明版。将你所选的装备升级为光明版，并将其卸下。",
+  "t": "Úsalo en un campeón para elegir una versión radiante de uno de sus objetos completos fabricables. Mejora el objeto elegido a su versión radiante y lo quita."
+ },
+ "1e1981a8bd9153c2fbe83d7cb426ebb43d24f647": {
+  "zh": "攻击和技能的伤害对敌人们造成持续⟦0⟧秒的⟦1⟧%灼烧效果和⟦2⟧%重伤效果。<br><br>灼烧：每秒造成目标一部分最大生命值的真实伤害 重伤：降低受到的治疗效果",
+  "t": "El daño de ataques y habilidades aplica ⟦1⟧ % de Quemadura y ⟦2⟧ % de Herida a los enemigos durante ⟦0⟧ s.<br><br>Quemadura: inflige cada segundo una parte de la salud máxima del objetivo como daño verdadero Herida: reduce la curación recibida"
+ },
+ "49b7a57dc2b7d944a724623d77a5ef0df2d7c195": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br><br>基于敌人的已损失生命值，对其造成至多⟦0⟧%额外伤害。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br><br>Inflige hasta un ⟦0⟧ % de daño adicional según la salud perdida del enemigo."
+ },
+ "1b8c7d85d105a423fc62fb9cb3fe6bee119ae229": {
+  "zh": "每次普攻提供⟦0⟧额外法力值，如果暴击则提升至⟦1⟧额外法力值。",
+  "t": "Cada ataque básico otorga ⟦0⟧ de maná adicional, que aumenta a ⟦1⟧ si es crítico."
+ },
+ "b758cfa5f17d73a1b811c99f00e0154858b8cd49": {
+  "zh": "拿到⟦0⟧次五杀！",
+  "t": "¡Ha conseguido ⟦0⟧ pentakills!"
+ },
+ "6045c03d08c160f48aceb8b046de106dc1bbec84": {
+  "zh": "战斗开始时：获得⟦0⟧法力值。<br><br>生命值达到⟦1⟧%时，获得⟦2⟧法力值和相当于⟦3⟧%最大生命值的护盾值。",
+  "t": "Al inicio del combate: obtiene ⟦0⟧ de maná.<br><br>Al ⟦1⟧ % de salud, obtiene ⟦2⟧ de maná y un escudo igual al ⟦3⟧ % de la salud máxima."
+ },
+ "2ebe843c1269eff237f5d366c790fc7e3ef04085": {
+  "zh": "战斗开始时：获得⟦0⟧法力值。<br><br>生命值达到⟦1⟧%时，获得⟦2⟧法力值和相当于最大生命值⟦3⟧%的护盾值。",
+  "t": "Al inicio del combate: obtiene ⟦0⟧ de maná.<br><br>Al ⟦1⟧ % de salud, obtiene ⟦2⟧ de maná y un escudo igual al ⟦3⟧ % de la salud máxima."
+ },
+ "49f4ba991dc0dbf22dde249cd5947272845e7fd9": {
+  "zh": "在战斗的最初⟦0⟧秒内获得不可阻挡效果。<br><br>每秒获得⟦1⟧%可叠加的攻击速度。",
+  "t": "Obtiene Imparable durante los primeros ⟦0⟧ s de combate.<br><br>Obtiene un ⟦1⟧ % de velocidad de ataque acumulable cada segundo."
+ },
+ "2a2356dc4bdd082c567a12e0ee2e82f070cbfae5": {
+  "zh": "从所有来源中获得⟦0⟧%额外法术加成。",
+  "t": "Obtiene un ⟦0⟧ % de poder de habilidad adicional de todas las fuentes."
+ },
+ "5b2ab584365521497fa01999edd5f2e77e89a026": {
+  "zh": "提供⟦0⟧护甲和魔法抗性给携带者和⟦1⟧格内的友军。",
+  "t": "Otorga ⟦0⟧ de armadura y resistencia mágica al portador y a los aliados a ⟦1⟧ casillas o menos."
+ },
+ "68c185ad4e536fc420e437c9ada7574bd685f95c": {
+  "zh": "卸下所有装备并将它们随机变形为拥有相似类型和品质的全新装备。<br><br>无法在战斗中对弈子使用。 消耗品：这个物品会在使用后消失",
+  "t": "Quita todos los objetos y los reforja al azar en objetos nuevos de tipo y calidad similares.<br><br>No se puede usar en campeones durante el combate. Consumible: este objeto desaparece tras usarse"
+ },
+ "6583223aa8397e102254165bfd388b1add30f95e": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br><br>暴击有⟦0⟧%几率造成⟦1⟧%额外暴击伤害。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br><br>Los críticos tienen un ⟦0⟧ % de probabilidad de infligir un ⟦1⟧ % de daño crítico adicional."
+ },
+ "da0d83b8c6e3d4cbf334810dd0af90eb114ff9af": {
+  "zh": "用在一个弈子身上，即可移除其所有装备并将它们拆分为基础装备。 冠冕系装备和纹章无法被拆分。 无法在战斗中对弈子使用。 消耗品：这个物品会在使用后消失",
+  "t": "Úsalo en un campeón para quitarle todos sus objetos y descomponerlos en componentes. Los objetos de tipo corona y los emblemas no se pueden descomponer. No se puede usar en campeones durante el combate. Consumible: este objeto desaparece tras usarse"
+ },
+ "5010bb8eae1f503c4ed269e3cbb4ac65fb7e764e": {
+  "zh": "每次普攻提供⟦0⟧额外法力值。",
+  "t": "Cada ataque básico otorga ⟦0⟧ de maná adicional."
+ },
+ "65eecd98bdfef3a217bf7a81472f70b8eee805bc": {
+  "zh": "每次攻击提供⟦0⟧ 额外法力值。",
+  "t": "Cada ataque otorga ⟦0⟧ de maná adicional."
+ },
+ "04e29cc5639c1ceb96e2bf5f68eeee1229a5cc97": {
+  "zh": "每秒回复⟦0⟧%已损失生命值。",
+  "t": "Recupera un ⟦0⟧ % de la salud perdida cada segundo."
+ },
+ "393b51f6e50f2999a01d374feece20ebaa0b79bd": {
+  "zh": "获得⟦0⟧%伤害减免。在高于⟦1⟧%生命值时，转而获得⟦2⟧%伤害减免。",
+  "t": "Obtiene un ⟦0⟧ % de reducción de daño. Con más del ⟦1⟧ % de salud, obtiene en su lugar un ⟦2⟧ % de reducción de daño."
+ },
+ "ec69a60d5d4600eea6b54e096db86a2d7750ec71": {
+  "zh": "在⟦0⟧%生命值时，获得相当于携带者⟦1⟧%最大生命值的护盾值，在⟦2⟧秒内快速衰减。",
+  "t": "Al ⟦0⟧ % de salud, obtiene un escudo igual al ⟦1⟧ % de la salud máxima del portador que decae rápidamente durante ⟦2⟧ s."
+ },
+ "63c803d25f6aa19eb396b9fef400e3e6cd84a310": {
+  "zh": "暴击提供持续⟦0⟧秒的⟦1⟧%伤害增幅，可叠加至多⟦2⟧次。",
+  "t": "Los críticos otorgan un ⟦1⟧ % de amplificación de daño durante ⟦0⟧ s, acumulable hasta ⟦2⟧ veces."
+ },
+ "d89f214c10933bf112a22820fea84f8c8997209a": {
+  "zh": "获得⟦0⟧%最大生命值。<br><br>每过⟦1⟧秒，对⟦2⟧格内的一名敌人施加持续⟦3⟧秒的⟦4⟧%灼烧效果和⟦5⟧%重伤效果。<br><br>灼烧：每秒造成目标一部分最大生命值的真实伤害 重伤：降低受到的治疗效果。",
+  "t": "Obtiene un ⟦0⟧ % de salud máxima.<br><br>Cada ⟦1⟧ s, aplica ⟦4⟧ % de Quemadura y ⟦5⟧ % de Herida a un enemigo a ⟦2⟧ casillas o menos durante ⟦3⟧ s.<br><br>Quemadura: inflige cada segundo una parte de la salud máxima del objetivo como daño verdadero Herida: reduce la curación recibida."
+ },
+ "d7b647e9c9beab06fe45dc3eddf4f0c98f1d2eb3": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。<br>攻击造成⟦0⟧额外真实伤害。<br>伤害基于阶段数提升。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>.<br>Los ataques infligen ⟦0⟧ de daño verdadero adicional.<br>Este daño escala con la etapa."
+ },
+ "3f49d19f0267a0172bf994ae72b42047712fdd42": {
+  "zh": "你的队伍获得最大队伍规模+⟦0⟧。<br><br>在战斗⟦1⟧秒后，有⟦2⟧%几率掉落⟦3⟧金币。<br><br>……外加几分运气。",
+  "t": "Tu equipo obtiene +⟦0⟧ de tamaño máximo de equipo.<br><br>Tras ⟦1⟧ s de combate, tiene un ⟦2⟧ % de probabilidad de soltar ⟦3⟧ de oro.<br><br>...Y un poco de suerte."
+ },
+ "5f8b37310b87b8ba13e3a3b591c7c28f6c64b6fc": {
+  "zh": "你的队伍获得+⟦0⟧最大队伍规模。 在你赢下战斗时，有⟦1⟧%几率掉落⟦2⟧金币。<br><br>“……英雄的心……”",
+  "t": "Tu equipo obtiene +⟦0⟧ de tamaño máximo de equipo. Al ganar un combate, tiene un ⟦1⟧ % de probabilidad de soltar ⟦2⟧ de oro.<br><br>«...El corazón de un campeón...»"
+ },
+ "5b6e37662858750599e64bdc298679615d910417": {
+  "zh": "你的队伍获得+⟦0⟧最大队伍规模。<br><br>在携带者阵亡时，有⟦1⟧%几率掉落⟦2⟧金币。<br><br>充满了某位哲学家的智慧……",
+  "t": "Tu equipo obtiene +⟦0⟧ de tamaño máximo de equipo.<br><br>Cuando el portador muere, tiene un ⟦1⟧ % de probabilidad de soltar ⟦2⟧ de oro.<br><br>Lleno de la sabiduría de cierto filósofo..."
+ },
+ "e84aac28fb014a744fcc30af1836a92671387c55": {
+  "zh": "每回合：装备⟦0⟧件随机装备<br><br>[需要用掉⟦1⟧个装备格。]",
+  "t": "Cada ronda: equipa ⟦0⟧ objetos aleatorios<br><br>[Usa ⟦1⟧ ranuras de objeto.]"
+ },
+ "7981e33c030392108780d7984f59130a632913da": {
+  "zh": "每回合：装备⟦0⟧件随机光明版装备<br><br>[需要用掉⟦1⟧个装备格。]",
+  "t": "Cada ronda: equipa ⟦0⟧ objetos radiantes aleatorios<br><br>[Usa ⟦1⟧ ranuras de objeto.]"
+ },
+ "02de3a2ed23c93048b51567c2c7b3fc3e2a01ed4": {
+  "zh": "在攻击或受到伤害时获得⟦0⟧%物理加成和法术加成，至多可叠加⟦1⟧次。<br><br>在叠满层数后，获得⟦2⟧%最大生命值，并获得不可阻挡效果。",
+  "t": "Obtiene un ⟦0⟧ % de daño de ataque y poder de habilidad al atacar o recibir daño, acumulable hasta ⟦1⟧ veces.<br><br>Con las acumulaciones al máximo, obtiene un ⟦2⟧ % de salud máxima e Imparable."
+ },
+ "ca5add332e4da1ff78c8ff6e63f5647e80fb0a0f": {
+  "zh": "写一首<tftbold>⟪0⟫</tftbold>的混音曲！",
+  "t": "¡Escribe un remix de <tftbold>⟪0⟫</tftbold>!"
+ },
+ "643e2698f61a5cbf47acd7f8f30682c9df059d7d": {
+  "zh": "携带者获得<tftbold>⟪0⟫</tftbold>羁绊。被其技能命中的敌人会陷入沉醉⟦0⟧秒。<br><br>陷入<tftbold>沉醉</tftbold>的敌人会为<tftbold>⟪1⟫</tftbold>弈子提供加成。",
+  "t": "El portador obtiene el rasgo <tftbold>⟪0⟫</tftbold>. Los enemigos alcanzados por sus habilidades quedan hechizados durante ⟦0⟧ s.<br><br>Los enemigos <tftbold>hechizados</tftbold> potencian a los campeones <tftbold>⟪1⟫</tftbold>."
+ },
+ "544392e82929d499332ec8af1e1138654129dde1": {
+  "zh": "攻击和技能伤害都会对目标施加持续⟦0⟧秒的⟦1⟧%魔抗击碎。这个效果不会叠加。<br><br>魔抗击碎：降低魔法抗性",
+  "t": "Los ataques y el daño de habilidades aplican ⟦1⟧ % de Desgarre al objetivo durante ⟦0⟧ s. Este efecto no se acumula.<br><br>Desgarre: reduce la resistencia mágica"
+ },
+ "34ab229b256832f8a034755a6dc46713d3e3a9c0": {
+  "zh": "攻击和技能伤害都会对目标施加持续至战斗环节结束的⟦0⟧%魔抗击碎。这个效果不会叠加。<br><br>魔抗击碎：降低魔法抗性",
+  "t": "Los ataques y el daño de habilidades aplican ⟦0⟧ % de Desgarre al objetivo hasta el final del combate. Este efecto no se acumula.<br><br>Desgarre: reduce la resistencia mágica"
+ },
+ "3004f69e5e530ac2b0f1ad6c9b3715517de08670": {
+  "zh": "获得⟦0⟧%最大生命值。",
+  "t": "Obtiene un ⟦0⟧ % de salud máxima."
+ },
+ "ce10af9c000274e699c976ea2ac71610070f7f4c": {
+  "zh": "召唤⟦0⟧个大型虚灵。它的强度基于阶段数提升。",
+  "t": "Invoca ⟦0⟧ espectro(s) grande(s). Su fuerza escala con la etapa."
+ },
+ "0aee37bf3c9591a3d889b38e09ef3b20373f880f": {
+  "zh": "提供⟦0⟧%攻击速度给携带者和同一排⟦1⟧格内的友军。",
+  "t": "Otorga un ⟦0⟧ % de velocidad de ataque al portador y a los aliados a ⟦1⟧ casillas o menos en la misma fila."
+ }
+}

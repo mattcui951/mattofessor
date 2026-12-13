@@ -28,6 +28,7 @@
   import { COST_COLOR, ratePct, ratesAreBoards, signed, type TftBracket, type TftStats } from '../lib/tft';
   import { label, nameOf } from '../lib/tft.svelte';
   import { tftPage } from '../lib/tft-page.svelte';
+  import { searchTextOf } from '../lib/tft-tip.svelte';
   import { changeDir, costsOf, filterUnits, sortStats, STAT_SORTS } from '../lib/tft-stats';
   import { tick } from 'svelte';
 
@@ -42,10 +43,10 @@
 
   const rows = $derived.by(() => {
     if (!data) return [];
-    const list = filterUnits(data.units, costs, query, nameOf).filter((u) => showSmall || u.ranked || u.unit === openId);
+    const list = filterUnits(data.units, costs, query, nameOf, searchTextOf('unit')).filter((u) => showSmall || u.ranked || u.unit === openId);
     return sortStats(list, sort);
   });
-  const smallHidden = $derived(data && !showSmall ? filterUnits(data.units, costs, query, nameOf).filter((u) => !u.ranked && u.unit !== openId).length : 0);
+  const smallHidden = $derived(data && !showSmall ? filterUnits(data.units, costs, query, nameOf, searchTextOf('unit')).filter((u) => !u.ranked && u.unit !== openId).length : 0);
   const costOptions = $derived(data ? costsOf(data.units).map((c) => ({ value: c, label: String(c), hint: t('tft.costN', c) })) : []);
 
   async function toggle(id: string) {

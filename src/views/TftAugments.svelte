@@ -23,8 +23,12 @@
   import { compact, dec, num } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
   import { isRiotRegion, type TftBracket } from '../lib/tft';
-  import { label, nameOf } from '../lib/tft.svelte';
+  import RefNote from '../components/tft/ref/RefNote.svelte';
+  import { label, nameOf, refData } from '../lib/tft.svelte';
+  import { refAugment } from '../lib/tft-ref';
+  import { plainRich } from '../lib/richtext';
   import { tftPage } from '../lib/tft-page.svelte';
+  import { searchTextOf } from '../lib/tft-tip.svelte';
   import { AUGMENT_TIERS, filterAugments, pickPlace, sortAugments } from '../lib/tft-stats';
 
   let { patch: routePatch, tier: routeTier }: { patch?: string; tier?: TftBracket } = $props();
@@ -35,7 +39,7 @@
     if (page.patch) page.sync({ name: 'tftAugments', patch: page.patch, tier: page.tier });
   });
 
-  const base = $derived(data ? filterAugments(data.augments, tiers, query, nameOf) : []);
+  const base = $derived(data ? filterAugments(data.augments, tiers, query, nameOf, searchTextOf('augment')) : []);
   const rows = $derived(sortAugments(base.filter((a) => showSmall || a.ranked), sort));
   const smallHidden = $derived(showSmall ? 0 : base.filter((a) => !a.ranked).length);
   const tierOptions = AUGMENT_TIERS.map((v) => ({ value: v, label: '' }));
@@ -77,6 +81,7 @@
                 <span class="nm">
                   <b>{label('augment', a.augment)}</b>
                   <small class="tier {a.tier ?? 'none'}">{a.tier ? t(`tft.augTier.${a.tier}`) : ''}</small>
+                  {#if refAugment(refData(), a.augment)?.text}<small class="atx">{plainRich(refAugment(refData(), a.augment)!.text!)}</small>{/if}
                   {#if !a.ranked}<span class="small-tag" title={t('tft.smallStatTip', num(a.n), num(d.floors.build))}>{t('tft.small')} · n {compact(a.n)}</span>{/if}
                 </span>
               </span>
@@ -92,6 +97,7 @@
         {:else}
           <div class="empty sempty"><h3>{t('tft.noMatchAugments')}</h3><p>{t('tft.noMatchHint')}</p></div>
         {/each}
+        {#if refData()}<RefNote kind="augment" texts={[]} />{/if}
         {#if smallHidden > 0}<p class="sfoot">{t('tft.smallHiddenStat', smallHidden, num(d.floors.build))}</p>{/if}
       </div>
     </div>
@@ -112,6 +118,17 @@
   }
   .tier {
     font-weight: 600 !important;
+  }
+  .nm small.atx {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--text-3);
+    font-size: 11.5px;
+    line-height: 1.35;
+    font-weight: 400 !important;
   }
   .tier.silver {
     color: var(--rar-silver) !important;

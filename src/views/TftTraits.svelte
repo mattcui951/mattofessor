@@ -12,6 +12,8 @@
   import '../components/tft/tft.css';
   import Icon from '../components/Icon.svelte';
   import Select from '../components/Select.svelte';
+  import RichText from '../components/RichText.svelte';
+  import RefNote from '../components/tft/ref/RefNote.svelte';
   import TftIcon from '../components/tft/TftIcon.svelte';
   import TftShell from '../components/tft/TftShell.svelte';
   import TftStyleChip from '../components/tft/TftStyleChip.svelte';
@@ -19,7 +21,8 @@
   import { compact, dec, num } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
   import { ratePct, type TftBracket, type TftSet, type TftTraitStat } from '../lib/tft';
-  import { label, nameOf } from '../lib/tft.svelte';
+  import { label, nameOf, refData } from '../lib/tft.svelte';
+  import { refTrait, textMatches, refSearchText } from '../lib/tft-ref';
   import { tftPage } from '../lib/tft-page.svelte';
   import { bestTraitPlace, traitBoards } from '../lib/tft-stats';
 
@@ -37,7 +40,7 @@
     const w = query.toLowerCase().split(/\s+/).filter(Boolean);
     const list = data.traits.filter((tr) => {
       const n = (nameOf('trait', tr.trait) || tr.trait).toLowerCase();
-      return w.every((x) => n.includes(x));
+      return w.every((x) => n.includes(x)) || textMatches(w, n, ...refSearchText('trait', refTrait(refData(), tr.trait)));
     });
     const by = {
       place: (a: TftTraitStat, b: TftTraitStat) => bestTraitPlace(a) - bestTraitPlace(b) || traitBoards(b) - traitBoards(a),
@@ -57,6 +60,13 @@
     const counts = [...new Set([...setBps.map((b) => b.count), ...tr.levels.map((l) => l.count)])].sort((a, b) => a - b);
     return counts.map((count) => ({ count, style: have.get(count)?.style ?? setBps.find((b) => b.count === count)?.style ?? null, stat: have.get(count) }));
   }
+  const ref = (id: string) => refTrait(refData(), id);
+  /** A step's text; none when it is the trait's own description (a one-step trait). */
+  const bpText = (id: string, count: number) => {
+    const r = ref(id);
+    const b = r?.breakpoints?.find((x) => x.count === count)?.text;
+    return b && !(r!.breakpoints!.length === 1 && b === r!.text) ? b : '';
+  };
   const unitsOf = (tr: string, s: TftSet | undefined) =>
     (s?.units ?? [])
       .filter((u) => u.traits.includes(tr))
@@ -82,6 +92,9 @@
             <b>{label('trait', tr.trait)}</b>
             <span class="us">{#each unitsOf(tr.trait, set) as u (u.unit)}<TftUnit id={u.unit} size={22} title="" bare />{/each}</span>
           </header>
+          {#if ref(tr.trait)?.text}
+            <div class="desc"><RichText text={ref(tr.trait)!.text!} /></div>
+          {/if}
           <table class="tt">
             <thead><tr><th>{t('tft.breakpoint')}</th><th>{t('tft.avgPlace')}</th><th>{t('tft.top4')}</th><th>{t('tft.win')}</th><th>{t('tft.playRate')}</th><th>{t('tft.boards')}</th></tr></thead>
             <tbody>
@@ -99,9 +112,11 @@
                     <td class="dim msg" colspan="5">{t('tft.noBreakpointData')}</td>
                   {/if}
                 </tr>
+              {#if bpText(tr.trait, l.count)}<tr class="bptx"><td colspan="6"><RichText text={bpText(tr.trait, l.count)} /></td></tr>{/if}
               {/each}
             </tbody>
           </table>
+          {#if ref(tr.trait)}<RefNote kind="trait" texts={[ref(tr.trait)?.text, ...(ref(tr.trait)?.breakpoints ?? []).map((b) => b.text)]} />{/if}
         </section>
       {:else}
         <div class="empty sempty"><h3>{t('tft.noMatchTraits')}</h3><p>{t('tft.noMatchHint')}</p></div>
@@ -145,6 +160,17 @@
   }
   .dimr {
     opacity: 0.6;
+  }
+  .desc {
+    padding-bottom: 2px;
+  }
+  .tt :global(tr.bptx td) {
+    padding: 0 8px 7px 8px;
+    text-align: left;
+  }
+  .tt :global(tr.bptx) :global(.rich) {
+    font-size: 12px;
+    color: var(--text-3);
   }
   .msg {
     text-align: left !important;
