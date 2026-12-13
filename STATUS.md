@@ -5,6 +5,21 @@ Version: 1.0.38
 
 ## In progress
 
+- Windows 10 Alt+Tab icon (2026-12-12, not released): Alt+Tab on Windows 10 showed a blank icon.
+  Tauri (tao) sets only a window's small icon (ICON_SMALL); Windows 10's Alt+Tab draws the big
+  one (ICON_BIG), which no window had. Windows 11 takes it from the taskbar, so it looked fine
+  there. Now `os::prepare_window` (main) and `os::prepare_overlay` subclass the window and set
+  both icons from the exe's icon resource (id 32512) at the window's DPI, again on WM_DPICHANGED.
+  The in-game windows are also tool windows now (WS_EX_TOOLWINDOW, no WS_EX_APPWINDOW), so they
+  can never add Alt+Tab entries, and their WS_EX_NOACTIVATE is enforced on WM_STYLECHANGING:
+  tao rewrites the whole extended style when one of its flags changes (click-through), which
+  had dropped it on 3 of 4 overlays in 1.0.38. Verified on this Windows 11 PC with the local
+  installer (upgrade over 1.0.38 and uninstall + clean install): main window ICON_BIG 40 px /
+  small 20 px at 125%, overlays in a mock game are tool windows that keep WS_EX_NOACTIVATE, Task
+  View lists one Mattofessor entry with its icon while overlays are shown, Explorer and Start
+  menu icons right. Not verified: a real Windows 10 PC's Alt+Tab (no Windows 10 machine here),
+  a real game (clicks on the panels keep the game focused).
+
 - Streamer mode keeps its row (2026-12-06, released in 1.0.38): in the 2026-12-06 22:54 game an enemy
   in streamer mode was missing from the client's session (9 puuids), so `game::settle` dropped
   them and the panel showed 5 rows against 4. Now a game player the session does not list gets

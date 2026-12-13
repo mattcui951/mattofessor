@@ -223,6 +223,9 @@ pub fn own_rect(w: &WebviewWindow) -> Option<Rect> {
     Some(Rect { x: (p.x as f64 / s).round() as i32, y: (p.y as f64 / s).round() as i32, w: (z.width as f64 / s).round() as i32, h: (z.height as f64 / s).round() as i32 })
 }
 
+/// Windows-only window setup (both icon sizes); macOS takes the Dock icon from the bundle.
+pub fn prepare_window(_w: &WebviewWindow) {}
+
 /// Make an in-game window a non-activating panel that shows on every space, over a game in
 /// Full screen too.
 pub fn prepare_overlay(w: &WebviewWindow) {

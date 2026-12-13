@@ -190,10 +190,12 @@ impl Core {
                 .traffic_light_position(tauri::LogicalPosition::new(14.0, 22.0));
             #[cfg(not(target_os = "macos"))]
             let built = built.decorations(false);
-            let built = built.build();
-            if let Err(e) = built {
-                log::error!("main window: {e}");
-                crate::recover::restart_if_lost(&self.app, &e.to_string(), true);
+            match built.build() {
+                Ok(w) => os::prepare_window(&w),
+                Err(e) => {
+                    log::error!("main window: {e}");
+                    crate::recover::restart_if_lost(&self.app, &e.to_string(), true);
+                }
             }
             return;
         }

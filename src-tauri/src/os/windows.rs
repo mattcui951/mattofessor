@@ -2,8 +2,8 @@
 
 use super::{Image, ProcInfo, Rect, WindowId};
 use tauri::WebviewWindow;
-use windows::core::{BOOL, PWSTR};
-use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, RECT};
+use windows::core::{BOOL, PCWSTR, PWSTR};
+use windows::Win32::Foundation::{CloseHandle, HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
 use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
@@ -11,9 +11,14 @@ use windows::Win32::System::Diagnostics::ToolHelp::{
 use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
+use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible, SetForegroundWindow,
-    SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_NOACTIVATE,
+    EnumWindows, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible, LoadImageW, SendMessageW,
+    SetForegroundWindow, SetWindowLongPtrW, GWL_EXSTYLE, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTCOLOR, SM_CXICON,
+    SM_CXSMICON, SM_CYICON, SM_CYSMICON, STYLESTRUCT, WM_DPICHANGED, WM_SETICON, WM_STYLECHANGING, WS_EX_APPWINDOW,
+    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 
 /// Snapshot of running processes (cheap: one ToolHelp snapshot).
@@ -123,14 +128,84 @@ pub fn own_rect(w: &WebviewWindow) -> Option<Rect> {
     Some(Rect { x: p.x, y: p.y, w: s.width as i32, h: s.height as i32 })
 }
 
-/// Make an in-game window clickable without ever taking focus from the game.
+/// Give a window the app icon in both sizes Windows draws (see `set_icons`).
+pub fn prepare_window(w: &WebviewWindow) {
+    if let Some(h) = hwnd_of(w) {
+        unsafe { watch_window(h, false) };
+    }
+}
+
+/// Make an in-game window clickable without ever taking focus from the game, and keep it out
+/// of Alt+Tab and the taskbar (a tool window, like the panels on macOS that skip Command+`).
 pub fn prepare_overlay(w: &WebviewWindow) {
     let Some(h) = hwnd_of(w) else { return };
     unsafe {
-        let ex = GetWindowLongPtrW(h, GWL_EXSTYLE);
-        SetWindowLongPtrW(h, GWL_EXSTYLE, ex | WS_EX_NOACTIVATE.0 as isize);
+        watch_window(h, true);
+        let ex = GetWindowLongPtrW(h, GWL_EXSTYLE) as u32;
+        SetWindowLongPtrW(h, GWL_EXSTYLE, overlay_ex_style(ex) as isize);
     }
 }
+
+/// An in-game window's extended style: a tool window that never activates, never an app window.
+fn overlay_ex_style(ex: u32) -> u32 {
+    (ex | WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0) & !WS_EX_APPWINDOW.0
+}
+
+const SUBCLASS_ID: usize = 0x4D41_5454;
+
+/// Set the icons now and keep the window right later: Tauri (tao) rewrites the whole extended
+/// style whenever one of its own flags changes (click-through, always on top), which dropped
+/// an overlay's WS_EX_NOACTIVATE, and a move to a screen with another DPI wants new icon sizes.
+/// Runs on the thread that owns the window (the main thread).
+unsafe fn watch_window(h: HWND, overlay: bool) {
+    let _ = SetWindowSubclass(h, Some(window_proc), SUBCLASS_ID, overlay as usize);
+    set_icons(h, GetDpiForWindow(h));
+}
+
+unsafe extern "system" fn window_proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM, _id: usize, overlay: usize) -> LRESULT {
+    match msg {
+        WM_STYLECHANGING if overlay != 0 && wp.0 as i32 == GWL_EXSTYLE.0 => {
+            let s = &mut *(lp.0 as *mut STYLESTRUCT);
+            s.styleNew = overlay_ex_style(s.styleNew);
+        }
+        WM_DPICHANGED => set_icons(h, (wp.0 & 0xFFFF) as u32),
+        _ => {}
+    }
+    DefSubclassProc(h, msg, wp, lp)
+}
+
+/// The app icon as both the window's big icon (Alt+Tab, and the taskbar on Windows 10) and its
+/// small one, at the sizes Windows uses for this DPI. Tauri sets only the small one, so Windows
+/// 10's Alt+Tab showed a blank icon.
+unsafe fn set_icons(h: HWND, dpi: u32) {
+    let dpi = if dpi == 0 { 96 } else { dpi };
+    for (kind, cx, cy) in [(ICON_BIG, SM_CXICON, SM_CYICON), (ICON_SMALL, SM_CXSMICON, SM_CYSMICON)] {
+        let size = (GetSystemMetricsForDpi(cx, dpi), GetSystemMetricsForDpi(cy, dpi));
+        if let Some(icon) = app_icon(size) {
+            SendMessageW(h, WM_SETICON, Some(WPARAM(kind as usize)), Some(LPARAM(icon)));
+        }
+    }
+}
+
+/// The exe's own icon resource (tauri-build embeds `icons/icon.ico`) at one size, loaded once
+/// per size and kept for the life of the app (windows share it).
+fn app_icon(size: (i32, i32)) -> Option<isize> {
+    static ICONS: std::sync::Mutex<Vec<((i32, i32), isize)>> = std::sync::Mutex::new(Vec::new());
+    let mut icons = ICONS.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(&(_, icon)) = icons.iter().find(|(s, _)| *s == size) {
+        return Some(icon);
+    }
+    let icon = unsafe {
+        let module = GetModuleHandleW(None).ok()?;
+        let id = PCWSTR(APP_ICON_ID as *const u16);
+        LoadImageW(Some(HINSTANCE(module.0)), id, IMAGE_ICON, size.0, size.1, LR_DEFAULTCOLOR).ok()?
+    };
+    icons.push((size, icon.0 as isize));
+    Some(icon.0 as isize)
+}
+
+/// The resource id tauri-build gives the app icon (`tauri_utils::platform::WINDOWS_APP_ICON_RESOURCE_ID`).
+const APP_ICON_ID: usize = 32512;
 
 /// Place a window above everything (including a borderless game) and show it, without
 /// activating it, so the game keeps keyboard focus.
