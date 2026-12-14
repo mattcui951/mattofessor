@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2026-12-14
-Version: 1.0.40
+Version: 1.0.41
 
 ## In progress
 
@@ -140,7 +140,7 @@ Version: 1.0.40
 - TFT mode (planned 2026-12-12). Done: CN pipeline (1b), Comps screen (1c), stat pages (2), tools
   (2b), trends (2c), comp guides (3) and the pinned comp card (5), all 2026-12-13. Riot side
   (R0-R1c) live 2026-12-13.
-  Reference texts UI (built 2026-12-13, not released): hover cards for units, traits (active step marked), items
+  Reference texts UI (built 2026-12-13, included in 1.0.41): hover cards for units, traits (active step marked), items
   and augments on every TFT screen, "Ability and stats" on the unit detail, "What it does" on the item detail, trait
   descriptions and step texts on Traits, augment text in its row, search by description; all 8 languages, source note,
   `index.flags.ref === false` kill switch. The published 16.24 index lists all eight reference files
@@ -260,7 +260,7 @@ Version: 1.0.40
 
 ## Recently done
 
-- TFT quality pass (2026-12-14, local, unreleased). All champions with items come first in
+- TFT quality pass (2026-12-14, included in 1.0.41). All champions with items come first in
   comp rows, expanded builds and new pins. Keep assigned items, then use up to three common
   items per other champion, labeled on hover. Verified all 895 icons across 84 CN rows in
   the Windows debug app and up to ten item holders in regional previews.
@@ -268,7 +268,8 @@ Version: 1.0.40
   filtered pins, guide search, hover cards, offline tables and saved board/list navigation.
   The Riot build now checks complete lobbies, counts repeated items correctly and retains the
   last good data and flags. The collector retries failed fetches. Added `tools/check-tft-ui.cjs`.
-  Browser, frontend, fixture and Rust tests passed. Live ingest, a real game and macOS remain unchecked.
+  Browser, frontend, fixture and Rust tests passed. Live ingest and real-game behavior on
+  Windows and macOS still need checking. Public Riot regions remain gated.
 - TFT pinned comp card (5, 2026-12-13, released in 1.0.40): pin a comp, and a TFT game shows a
   card fixed at game start (Board, Items, Plan); details under Next. Also in 1.0.40: the cache stamp
   of each published file follows its own source.
