@@ -28,23 +28,34 @@
   const grid = $derived(recipeGrid(set?.data));
   const statOf = (id: string) => page.stats?.data?.items.find((i) => i.item === id);
   let view = $state<'grid' | 'list'>('grid');
-  let hover = $state<string | null>(null);
-  // svelte-ignore state_referenced_locally
-  let pinned = $state<string | null>(routeItem ?? null);
-  const shown = $derived(hover ?? pinned);
+  let hovered = $state<string | null>(null);
+  let focused = $state<string | null>(null);
+  const shown = $derived(hovered ?? focused ?? routeItem);
   const info = $derived.by(() => {
     if (!shown) return null;
     const it = set?.data?.items.find((i) => i.item === shown);
     return it ? { id: shown, kind: it.kind, recipe: it.recipe, stat: statOf(shown) } : null;
   });
   $effect(() => {
-    if (page.patch)
-      try {
-        if (app.route.name === 'tftRecipes') history.replaceState(null, '', pinned ? `#/tft/recipes/${encodeURIComponent(pinned)}` : '#/tft/recipes');
-      } catch {
-        /* no address to keep */
-      }
+    if (page.patch) page.sync({ name: 'tftRecipes', item: routeItem });
   });
+  function preview(id: string) {
+    return {
+      'aria-pressed': routeItem === id,
+      onmouseenter: () => { hovered = id; focused = null; },
+      onmouseleave: () => (hovered = null),
+      onfocus: (e: FocusEvent) => {
+        if ((e.currentTarget as HTMLElement).matches(':focus-visible')) {
+          focused = id;
+          hovered = null;
+        }
+      },
+      onblur: () => (focused = null),
+      onclick: () => {
+        if (app.route.name === 'tftRecipes') app.route.item = routeItem === id ? undefined : id;
+      },
+    };
+  }
   const list = $derived(
     grid.components.flatMap((a, r) => grid.components.slice(r).map((b, k) => ({ a, b, cell: grid.cells[r][r + k] as RecipeCell | null }))).filter((x): x is { a: string; b: string; cell: RecipeCell } => x.cell != null),
   );
@@ -78,7 +89,7 @@
 
 <TftToolFrame {page} title={t('tft.recipesTitle')} note={t('tft.recipesNote')} status={set?.status === 'ok' && set.data ? 'ok' : (set?.status ?? 'loading')} error={set?.error} {pickPatch}>
   {#snippet bar()}
-    <Segmented label={t('tft.rView')} value={view} options={[{ value: 'grid', label: t('tft.rGrid') }, { value: 'list', label: t('tft.rList') }]} onchange={(v) => (view = v)} />
+    <Segmented label={t('tft.rView')} value={view} options={[{ value: 'grid', label: t('tft.rGrid') }, { value: 'list', label: t('tft.rList') }]} onchange={(v) => { view = v; hovered = focused = null; }} />
   {/snippet}
   <div class="wrap">
     {@render card()}
@@ -102,13 +113,9 @@
                       <button
                         class="cell"
                         class:emblem={cell.kind === 'emblem'}
-                        class:pin={pinned === cell.item}
+                        class:pin={routeItem === cell.item}
                         aria-label={`${label('item', cell.item)} (${label('item', r)} + ${label('item', c)})`}
-                        onmouseenter={() => (hover = cell.item)}
-                       
-                        onfocus={() => (hover = cell.item)}
-                       
-                        onclick={() => (pinned = pinned === cell.item ? null : cell.item)}
+                        {...preview(cell.item)}
                       ><TftIcon kind="item" id={cell.item} size={32} title="" /></button>
                     {/if}
                   </td>
@@ -124,7 +131,7 @@
         {#each list as x (x.cell.item)}
           {@const s = statOf(x.cell.item)}
           <li>
-            <button class="row" class:pin={pinned === x.cell.item} onmouseenter={() => (hover = x.cell.item)} onfocus={() => (hover = x.cell.item)} onclick={() => (pinned = pinned === x.cell.item ? null : x.cell.item)}>
+            <button class="row" class:pin={routeItem === x.cell.item} {...preview(x.cell.item)}>
               <TftIcon kind="item" id={x.cell.item} size={30} title="" />
               <span class="nm"><b>{label('item', x.cell.item)}</b><small>{kindLabel(x.cell.kind)}</small></span>
               <span class="parts"><TftIcon kind="item" id={x.a} size={22} /><span>+</span><TftIcon kind="item" id={x.b} size={22} /></span>

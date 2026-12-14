@@ -22,13 +22,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { pathToFileURL } from 'node:url';
 import * as cn from './cn.mjs';
 import { dataDragon, patchOf } from './dd.mjs';
 import { buildRefs } from './ref.mjs';
 import { collectRankings, buildTierStats, buildSet, buildDays, fitPatchDays, mergeHistory, historyFile, pool, StatsError } from './stats.mjs';
 
 export const SCHEMA = 1;
+export const RIOT_TIER = 'master';
+export const RIOT_REGIONS = {
+  kr: { slug: 'kr', name: 'KR' },
+  euw1: { slug: 'euw', name: 'EUW' },
+  na1: { slug: 'na', name: 'NA' },
+};
+export const RIOT_COMBINED = { slug: 'riot', name: 'KR+EUW+NA' };
 
 /** Below these, a row is not shown: a comp or build needs 150 boards, an option (augment, item) 30. */
 export const FLOORS = { comp: 150, build: 150, option: 30 };
@@ -548,10 +554,66 @@ const KEEP_PATCHES = 2;
  *  quiet day from a stopped job. */
 const REFRESH_AFTER_MS = 20 * 3600 * 1000;
 
+function riotFiles(patch, slug) {
+  const base = `${patch}/${slug}/${RIOT_TIER}`;
+  return { file: `${base}.json`, statsFile: `${base}.stats.json` };
+}
+
+export function riotSource(slug, tier, stats, matches) {
+  const { file, statsFile } = riotFiles(tier.patch, slug);
+  return {
+    source: 'riot', statDate: tier.statDate, fetchedAt: tier.fetchedAt, matches, bracketBasis: tier.bracketBasis,
+    tiers: {
+      [RIOT_TIER]: {
+        file, boards: tier.boards, comps: tier.comps.length, ranked: tier.comps.filter((c) => c.ranked).length, rankFloor: tier.rankFloor,
+        stats: { file: statsFile, units: stats.units.length, items: stats.items.length, traits: stats.traits.length, augments: stats.augments.length },
+      },
+    },
+  };
+}
+
+function readRiotFile(root, file) {
+  const p = path.join(root, file);
+  try {
+    if (fs.realpathSync(p) !== p || !fs.lstatSync(p).isFile()) return null;
+    const bytes = fs.readFileSync(p);
+    return { bytes, data: JSON.parse(bytes) };
+  } catch {
+    return null;
+  }
+}
+
+/** Keep only complete published pairs under the paths generated for their region and patch. */
+function carryRiot(out, prev, target, old) {
+  if (!PATCH_DIR.test(target.patch) || !Number.isInteger(target.set) || old?.set !== target.set) return;
+  for (const { slug, name } of [...Object.values(RIOT_REGIONS), RIOT_COMBINED]) {
+    const source = old.sources?.[slug];
+    const entry = source?.tiers?.[RIOT_TIER];
+    const { file, statsFile } = riotFiles(target.patch, slug);
+    if (source?.source !== 'riot' || entry?.file !== file || entry.stats?.file !== statsFile
+      || !Number.isInteger(source.matches) || source.matches < 1 || typeof source.fetchedAt !== 'string'
+      || !Number.isFinite(Date.parse(source.fetchedAt)) || !/^\d{4}-\d{2}-\d{2}$/.test(source.statDate)) continue;
+    const tier = readRiotFile(prev, file);
+    const stats = readRiotFile(prev, statsFile);
+    const matchesIndex = (f) => f?.schema === SCHEMA && f.source === 'riot' && f.region === name
+      && f.patch === target.patch && f.set === target.set && f.tier === RIOT_TIER
+      && f.fetchedAt === source.fetchedAt && f.statDate === source.statDate && f.boards === entry.boards;
+    if (!matchesIndex(tier?.data) || !matchesIndex(stats?.data)
+      || !Number.isInteger(entry.boards) || entry.boards < 1
+      || !Array.isArray(tier.data.comps) || tier.data.comps.some((c) => !c || typeof c !== 'object')
+      || !['units', 'items', 'traits', 'augments'].every((key) => Array.isArray(stats.data[key]))) continue;
+
+    fs.mkdirSync(path.join(out, target.patch, slug), { recursive: true });
+    fs.writeFileSync(path.join(out, file), tier.bytes);
+    fs.writeFileSync(path.join(out, statsFile), stats.bytes);
+    target.sources[slug] = riotSource(slug, tier.data, stats.data, source.matches);
+  }
+}
+
 /**
  * Writes the branch tree to `out`: `index.json`, `<patch>/cn/<tier>.json` (one file per rank
  * tier, so the app reads only the one shown) with its `.stats.json`, `<patch>/set.json`,
- * `history/cn/<tier>.json`, the previous patch carried over from `prev`, a README. `extra` is
+ * `history/cn/<tier>.json`, previous Riot snapshots, the previous patch, and a README. `extra` is
  * { stats: {tier: file}, set: file, days: {tier: [day]}, ref: {lang: file} } (the first
  * three from buildCn, `ref` from ref.mjs; without `ref` the patch's reference files of `prev` stay). History carries over from
  * `prev` (the branch is replaced whole on each publish, so a file not written here is gone).
@@ -559,10 +621,17 @@ const REFRESH_AFTER_MS = 20 * 3600 * 1000;
  */
 export function writeBranch(out, prev, header, files, now = Date.now(), extra = {}) {
   fs.mkdirSync(out, { recursive: true });
-  const prevPatches = prev && fs.existsSync(prev) ? fs.readdirSync(prev).filter((d) => PATCH_DIR.test(d)) : [];
+  const prevDir = prev && fs.existsSync(prev) ? fs.realpathSync(prev) : null;
+  const prevIndex = prevDir ? readJson(path.join(prevDir, 'index.json')) : null;
+  const prevPatches = prevDir ? fs.readdirSync(prevDir).filter((d) => PATCH_DIR.test(d)) : [];
   const patches = [...new Set([header.patch, ...prevPatches])].sort(byPatch).slice(0, KEEP_PATCHES);
   for (const p of patches) {
-    if (p !== header.patch) fs.cpSync(path.join(prev, p), path.join(out, p), { recursive: true });
+    if (p === header.patch) continue;
+    const from = path.join(prevDir, p);
+    fs.cpSync(from, path.join(out, p), {
+      recursive: true,
+      filter: (file) => ['', 'cn', 'set.json', 'ref'].includes(path.relative(from, file).split(path.sep)[0]),
+    });
   }
   const dir = path.join(out, header.patch, 'cn');
   fs.mkdirSync(dir, { recursive: true });
@@ -620,11 +689,16 @@ export function writeBranch(out, prev, header, files, now = Date.now(), extra = 
       sources: { cn: { statDate: head?.statDate ?? null, fetchedAt: head?.fetchedAt ?? null, tiers } },
     };
   };
-  const index = { schema: SCHEMA, current: header.patch, updatedAt: header.fetchedAt, patches: patches.map(patchInfo), ...(Object.keys(history).length && { history: { cn: history } }) };
+  const entries = patches.map(patchInfo);
+  const legacy = prevIndex?.schema === SCHEMA ? prevIndex : null;
+  if (Array.isArray(legacy?.patches)) {
+    for (const entry of entries) carryRiot(out, prevDir, entry, legacy.patches.find((p) => p?.patch === entry.patch));
+  }
+  const flags = Object.fromEntries(Object.entries(legacy?.flags || {}).filter(([, enabled]) => typeof enabled === 'boolean'));
+  const index = { schema: SCHEMA, current: header.patch, updatedAt: header.fetchedAt, patches: entries, ...(Object.keys(flags).length && { flags }), ...(Object.keys(history).length && { history: { cn: history } }) };
   fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(index, null, 1) + '\n');
   fs.writeFileSync(path.join(out, 'README.md'), 'Written by .github/workflows/tft-data.yml on main. Do not edit by hand.\n');
 
-  const prevIndex = prev ? readJson(path.join(prev, 'index.json')) : null;
   const prevFiles = written.map(([rel]) => (prev ? readJson(path.join(prev, rel)) : null));
   const same = prevFiles.every((f, i) => f && content(f) === content(written[i][1])) && prevIndex?.patches?.length === index.patches.length;
   const fetched = prevFiles[0]?.fetchedAt ? Date.parse(prevFiles[0].fetchedAt) : 0;
@@ -671,7 +745,7 @@ async function main() {
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\npatch=${header.patch}\nstat_date=${header.statDate}\n`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(new URL(import.meta.url)) === fs.realpathSync(process.argv[1])) {
   main().catch((e) => {
     console.error(e instanceof BuildError ? `Not published: ${e.message}` : e);
     process.exit(1);

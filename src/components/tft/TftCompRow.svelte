@@ -6,9 +6,8 @@
   import TftUnit from './TftUnit.svelte';
   import { dec, num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
-  import { isRiotRegion, levelPlan, modalStar, ratePct, tierLetter, type TftComp } from '../../lib/tft';
+  import { compLineup, compName, isRiotRegion, levelPlan, modalStar, ratePct, tierLetter, type TftComp } from '../../lib/tft';
   import { costOf, currentRegion, marks, nameOf, toggleMark } from '../../lib/tft.svelte';
-  import { compName } from '../../lib/tft';
   import { content } from '../../lib/content.svelte';
   import { i18n } from '../../lib/i18n.svelte';
   import { pickText } from '../../lib/tft-guide';
@@ -17,7 +16,6 @@
 
   const letter = $derived(tierLetter(comp.avgPlace, comp.ci95, base, comp.ranked));
   const plan = $derived(levelPlan(comp, costOf));
-  const build = $derived(comp.builds[0]);
   const generated = $derived(compName(comp, nameOf));
   const guide = $derived(content.data.tftGuides?.[comp.id]);
   const custom = $derived(pickText(guide?.name, i18n.lang));
@@ -26,10 +24,8 @@
   const n = $derived(num(comp.boards));
   const planText = $derived(plan ? (plan.kind === 'reroll' ? t('tft.planReroll', plan.level) : plan.kind === 'fast8' ? t('tft.planFast8') : plan.kind === 'fast9' ? t('tft.planFast9') : t('tft.planLevel', plan.level)) : '');
 
-  /** The top build's units: the core first, flex units dimmed after. */
-  const units = $derived(build ? [...build.core.map((u) => ({ u, core: true })), ...build.flex.map((u) => ({ u, core: false }))] : comp.keyUnits.map((k) => ({ u: k.unit, core: true })));
+  const units = $derived(compLineup(comp));
   const starOf = (u: string) => modalStar(comp.keyUnits.find((k) => k.unit === u)?.stars);
-  const itemsOf = (u: string) => (u === comp.carry ? (build?.carryItems ?? []) : build?.assist?.unit === u ? build.assist.items : []).slice(0, 3);
   const tipUnit = (u: string) => {
     const k = comp.keyUnits.find((x) => x.unit === u);
     return k ? t('tft.unitTip', ratePct(k.share), num(comp.boards)) : '';
@@ -54,7 +50,7 @@
       <span class="traits">{#each comp.traits as tr (tr.id)}<TftTraitChip trait={tr} size={16} />{/each}</span>
       <span class="units">
         {#each units as x (x.u)}
-          <TftUnit id={x.u} size={26} core={x.core} stars={starOf(x.u)} items={itemsOf(x.u)} title={tipUnit(x.u)} />
+          <TftUnit id={x.u} size={26} core={x.core} stars={starOf(x.u)} items={x.items} suggested={x.suggested} title={tipUnit(x.u)} />
         {/each}
       </span>
     </span>
@@ -65,16 +61,18 @@
     <span class="st" title={t('tft.winTip', ratePct(comp.top1), n)}><b class="num">{ratePct(comp.top1)}%</b></span>
     <span class="st" title={t(isRiotRegion(currentRegion()) ? 'tft.playTipRiot' : 'tft.playTip', ratePct(comp.playRate), n)}><b class="num">{ratePct(comp.playRate)}%</b></span>
     <span class="st" title={t('tft.boardsTip', n)}><b class="num n">{n}</b></span>
+    <span class="chev" class:up={open} aria-hidden="true"><Icon name="chevron-down" size={15} /></span>
   </button>
   <span class="acts">
     <button class="icon-btn sm" class:on={fav} aria-pressed={fav} title={fav ? t('tft.unfav') : t('tft.fav')} onclick={() => toggleMark('fav', comp.id)}><Icon name={fav ? 'star-on' : 'star'} size={15} /></button>
     <button class="icon-btn sm" title={t('tft.hide')} aria-label={t('tft.hide')} onclick={() => toggleMark('hidden', comp.id)}><Icon name="close" size={14} /></button>
-    <span class="chev" class:up={open} aria-hidden="true"><Icon name="chevron-down" size={15} /></span>
   </span>
 </div>
 
 <style>
   .row {
+    position: relative;
+    container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 70px;
     align-items: center;
@@ -187,7 +185,8 @@
     gap: 3px;
   }
   .units {
-    gap: 3px 2px;
+    gap: 3px 6px;
+    padding-inline: 2px;
   }
   .st {
     display: grid;
@@ -215,19 +214,60 @@
     align-items: center;
     justify-content: flex-end;
     gap: 0;
-    padding-right: 6px;
+    padding-right: 26px;
   }
   .acts .icon-btn.on {
     color: var(--objective);
   }
   .chev {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    translate: 0 -50%;
     display: grid;
     place-items: center;
     width: 20px;
+    height: 26px;
     color: var(--text-3);
     transition: transform 160ms var(--ease-out);
   }
   .chev.up {
     transform: rotate(180deg);
+  }
+  @container (min-width: 1020px) {
+    .units {
+      --tft-portrait-size: 32px;
+      --tft-item-size: 14px;
+      --tft-item-gap: 2px;
+    }
+  }
+  @container (max-width: 930px) {
+    .main {
+      row-gap: 6px;
+    }
+    .mid {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+    .place {
+      grid-column: 4;
+    }
+  }
+  @container (790px <= width <= 930px) {
+    .tier, .who {
+      grid-row: 1 / 3;
+    }
+    .mid {
+      display: contents;
+    }
+    .units {
+      grid-column: 3 / -1;
+      grid-row: 2;
+    }
+  }
+  @container (width < 790px) {
+    .who {
+      grid-column: 2 / 4;
+    }
   }
 </style>

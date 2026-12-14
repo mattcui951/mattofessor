@@ -12,7 +12,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { pathToFileURL } from 'node:url';
 import * as cn from './cn.mjs';
 import { dataDragon, ddLocale, DD_LOCALES } from './dd.mjs';
 import { staticLookups, STYLE, AUGMENT_TIER } from './stats.mjs';
@@ -527,7 +526,7 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(new URL(import.meta.url)) === fs.realpathSync(process.argv[1])) {
   main().catch((e) => {
     console.error(e);
     process.exit(1);

@@ -1049,6 +1049,7 @@ export const es: Dict = {
   'tft.change': "Cambio",
   'tft.changeTip': "Cambio del puesto medio desde el periodo anterior (negativo es mejor)",
   'tft.unitItems': "Mejores objetos por unidad",
+  'tft.commonItems': "Objetos habituales de {0} en esta composición. Pueden proceder de partidas distintas.",
   'tft.optionFloor': "al menos {0} tableros cada uno",
   'tft.buildFloor': "al menos {0} tableros cada uno",
   'tft.optionTip': "{0}: puesto medio {1}, {2} tableros",

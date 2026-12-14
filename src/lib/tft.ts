@@ -287,6 +287,30 @@ export function compName(comp: Pick<TftComp, 'traits' | 'carry'>, nameOf: NameOf
   return trait ? `${trait} ${carry}` : carry;
 }
 
+function buildUnitItems(comp: TftComp, unit: string, build: TftBuild | undefined): string[] | undefined {
+  if (unit === comp.carry && build?.carryItems.length) return build.carryItems;
+  return build?.assist?.unit === unit ? build.assist.items : undefined;
+}
+
+/** The assigned loadout if available, otherwise the unit's most played individual items. */
+export function compUnitItems(comp: TftComp, unit: string, build: TftBuild | undefined = comp.builds[0]): string[] {
+  const assigned = buildUnitItems(comp, unit, build);
+  if (assigned?.length) return assigned.slice(0, 3);
+  const items = comp.unitItems.find((x) => x.unit === unit)?.items ?? [];
+  return items.toSorted((a, b) => b.boards - a.boards).slice(0, 3).map((item) => item.id);
+}
+
+/** The list preview keeps its source order within assigned, suggested and unequipped units. */
+export function compLineup(comp: TftComp, build: TftBuild | undefined = comp.builds[0]) {
+  const units = build
+    ? [...build.core.map((u) => ({ u, core: true })), ...build.flex.map((u) => ({ u, core: false }))]
+    : comp.keyUnits.map((k) => ({ u: k.unit, core: true }));
+  return units.map(({ u, core }) => {
+    const items = compUnitItems(comp, u, build);
+    return { u, core, items, suggested: items.length > 0 && !buildUnitItems(comp, u, build)?.length };
+  }).sort((a, b) => Number(!a.items.length) - Number(!b.items.length) || Number(a.suggested) - Number(b.suggested));
+}
+
 /** Every id of a comp that a search can match: units, traits, items and augments. */
 function compTerms(c: TftComp, nameOf: NameOf): string[] {
   const out: string[] = [];
@@ -305,12 +329,13 @@ function compTerms(c: TftComp, nameOf: NameOf): string[] {
   return out;
 }
 
-/** Comps with a unit, trait, item or augment name containing every word of `query`. */
-export function searchComps(comps: TftComp[], query: string, nameOf: NameOf): TftComp[] {
+/** Match every word against the displayed guide name, units, traits, items and augments. */
+export function searchComps(comps: TftComp[], query: string, nameOf: NameOf, guideName?: (id: string) => string): TftComp[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return comps;
   return comps.filter((c) => {
     const terms = compTerms(c, nameOf).map((s) => s.toLowerCase());
+    if (guideName) terms.push(guideName(c.id).toLowerCase());
     return words.every((w) => terms.some((s) => s.includes(w)));
   });
 }

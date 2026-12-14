@@ -3,7 +3,7 @@
  * a comp), the Comp Lists (tiers, share codes, storage migration) and the recipe grid. No state,
  * so all of it is unit tested (`__tests__/tft-tools.test.ts`); storage lives in `tft-tools.svelte.ts`.
  */
-import { modalStar, traitTone, type TftComp, type TftItemKind, type TftSet, type TftTrait } from './tft';
+import { compUnitItems, modalStar, traitTone, type TftComp, type TftItemKind, type TftSet, type TftTrait } from './tft';
 
 // ---- the board -------------------------------------------------------------------------
 
@@ -246,18 +246,12 @@ export function boardFromComp(comp: TftComp, set: number): Board {
     else rest.push(unit);
   }
   for (const unit of rest) board = placeUnit(board, unit) ?? board;
-  const build = comp.builds[0];
   return {
     ...board,
     units: board.units.map((u) => {
-      const items =
-        u.unit === comp.carry && build?.carryItems.length
-          ? build.carryItems
-          : build?.assist?.unit === u.unit
-            ? build.assist.items
-            : (comp.unitItems.find((x) => x.unit === u.unit)?.items ?? []).slice().sort((a, b) => b.boards - a.boards).map((i) => i.id);
+      const items = compUnitItems(comp, u.unit);
       const star = modalStar(comp.keyUnits.find((k) => k.unit === u.unit)?.stars);
-      return { ...u, items: [...new Set(items)].slice(0, MAX_ITEMS), star: (star === 2 || star === 3 ? star : 1) as Star };
+      return { ...u, items: [...new Set(items)], star: (star === 2 || star === 3 ? star : 1) as Star };
     }),
   };
 }

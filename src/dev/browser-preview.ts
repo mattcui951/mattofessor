@@ -7,7 +7,7 @@
 // augments, positions, transitions or history). ?noadmin is a player's copy: no picker, CN only. ?noadmin&tftriotflag is a
 // player's copy with the index's `flags.riotRegions` on: only the Riot regions with >= 2000 master boards and a comp
 // are offered (the sample NA has 1,999 boards, so it is left out). ?tftnoriot drops the Riot sources from the index.
-// ?tftnoref drops the reference texts from the index (names only, the old tooltips), ?tftrefoff sets the index's ref kill switch. ?tftrefreal reads the reference texts (`<patch>/ref/<lang>.json`) from the published `tft` branch. ?tftriotreal reads the Riot regions' tier and statistics files from the published `tft` branch instead of the sample.
+// ?tftnoref drops the reference texts from the index (names only, the old tooltips), ?tftrefoff sets the index's ref kill switch. ?tftrefreal reads the reference texts (`<patch>/ref/<lang>.json`) from the published `tft` branch. ?tftriotreal uses the published index and files together, including regional sample sizes.
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import sample from './tft-sample.json';
@@ -330,16 +330,13 @@ mockIPC(
       case 'tft_index':
       case 'tft_tier':
       case 'tft_file': {
-        if (/[?&]tftrefreal/.test(location.search) && cmd === 'tft_file' && /\/ref\/[a-z_]+\.json$/.test(String(a.path))) {
-          const r = await fetch(`https://raw.githubusercontent.com/mattcui951/mattofessor/tft/${a.path}`);
-          if (!r.ok) throw `not found (${r.status})`;
-          return { data: await r.json(), stale: false };
-        }
-        if (/[?&]tftriotreal/.test(location.search) && (cmd === 'tft_tier' ? a.region !== 'cn' : /^[\d.]+\/(kr|euw|na|riot)\//.test(String(a.path)))) {
-          const path = cmd === 'tft_tier' ? `${a.patch}/${a.region}/${a.tier}.json` : String(a.path);
+        const realRef = /[?&]tftrefreal/.test(location.search) && cmd === 'tft_file' && /\/ref\/[a-z_]+\.json$/.test(String(a.path));
+        if (/[?&]tftriotreal/.test(location.search) || realRef) {
+          const path = cmd === 'tft_index' ? 'index.json' : cmd === 'tft_tier' ? `${a.patch}/${a.region}/${a.tier}.json` : String(a.path);
           const r = await fetch(`https://raw.githubusercontent.com/mattcui951/mattofessor/tft/${path}`);
           if (!r.ok) throw `not found (${r.status})`;
-          return { data: await r.json(), stale: false };
+          const data = await r.json();
+          return cmd === 'tft_index' ? { index: data, stale: false } : { data, stale: false };
         }
         if (standalone || /[?&]tft(stale|offline|empty|noaug|riotflag|noriot|riotreal|refreal|noref|refoff)/.test(location.search)) return tftMock(cmd, a);
         if (cmd === 'tft_file') return call(cmd, { path: a.path });

@@ -1,6 +1,6 @@
 <script lang="ts" generics="D extends { fetchedAt: string }">
   /**
-   * The frame of the Units, Items, Traits, Augments and Trends pages, the same as TFT Comps: title,
+   * The frame of the TFT statistics pages: title,
    * freshness line, a bar of pickers and filters, and a scrolling body that shows the state the data
    * is in (loading, offline, error, too new, missing, empty, switched off) or the page.
    */
@@ -19,7 +19,9 @@
     page,
     title,
     fs,
+    beforeBar,
     bar,
+    errorTitle,
     notes = [],
     notesOpen = false,
     empty = false,
@@ -37,7 +39,9 @@
     page: Page;
     title: string;
     fs: FileState<D> | undefined;
+    beforeBar?: Snippet;
     bar?: Snippet;
+    errorTitle?: string;
     /** Lines under the freshness line (what the numbers mean). */
     notes?: string[];
     /** Show the notes at once (what the page must say plainly); else they fold under "How to read these numbers". */
@@ -66,8 +70,7 @@
 <div class="page">
   <header class="head">
     <div class="title">
-      {#if page.patch && page.on}<div class="label">{t('tft.kicker', set ?? tft.index?.patches.find((p) => p.patch === page.patch)?.set ?? '', page.patch)}</div>{/if}
-      <h2>{title}</h2>
+      <h2 class="tft-heading">{title} {#if page.patch && page.on}<small>{t('tft.kicker', set ?? tft.index?.patches.find((p) => p.patch === page.patch)?.set ?? '', page.patch)}</small>{/if}</h2>
       {#if data && page.on}
         <TftFreshness data={data as never} stale={Boolean(fs?.stale || tft.indexStale)} onrefresh={page.refresh} {through} />
         {#if notes.length && notesOpen}
@@ -79,13 +82,14 @@
     </div>
   </header>
 
+  {@render beforeBar?.()}
   {#if tft.index && !tft.tooNew && page.on}
     <div class="bar">
       {#if showPatch}
-        <div class="ctl w-patch"><Select label={t('tft.patch')} value={page.patch} options={page.patches.map((p) => ({ value: p, label: p === tft.index?.current ? t('tft.patchNow', p) : p }))} onchange={onpatch} /></div>
+        <div class="ctl"><Select label={t('tft.patch')} value={page.patch} options={page.patches.map((p) => ({ value: p, label: p === tft.index?.current ? t('tft.patchNow', p) : p }))} onchange={onpatch} /></div>
       {/if}
       <TftRegionPicker />
-      <div class="ctl w-bracket"><Select label={t('tft.bracket')} value={page.tier} options={bracketOptions} onchange={ontier} /></div>
+      <div class="ctl"><Select label={t('tft.bracket')} value={page.tier} options={bracketOptions} onchange={ontier} /></div>
       {#if basis}<span class="basis" title={basis}>{basis}</span>{/if}
       {@render bar?.()}
     </div>
@@ -105,7 +109,7 @@
     {:else if !tft.index || (!data && (!fs || fs.status === 'loading'))}
       <div class="wait" aria-busy="true" aria-label={t('common.loading')}>{#each Array(10) as _, i (i)}<span class="skel" style="height:52px"></span>{/each}</div>
     {:else if fs?.status === 'error' && !data}
-      <div class="empty"><Icon name="warn" size={30} /><h3>{t('tft.statsError')}</h3><p class="err">{fs.error}</p><button class="btn" onclick={page.refresh}><Icon name="refresh" size={15} />{t('common.retry')}</button></div>
+      <div class="empty"><Icon name="warn" size={30} /><h3>{errorTitle ?? t('tft.statsError')}</h3><p class="err">{fs.error}</p><button class="btn" onclick={page.refresh}><Icon name="refresh" size={15} />{t('common.retry')}</button></div>
     {:else if fs?.status === 'missing' || !data}
       <div class="empty"><Icon name="grid" size={30} /><h3>{missingTitle ?? t('tft.statsMissing')}</h3><p>{missingHint ?? t('tft.statsMissingHint')}</p></div>
     {:else if empty}
@@ -130,18 +134,6 @@
   .title {
     display: grid;
     gap: 3px;
-  }
-  .label {
-    font-family: var(--font-score);
-    font-size: 11.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--you);
-  }
-  h2 {
-    font-size: 20px;
-    margin-bottom: 2px;
   }
   .note {
     max-width: 96ch;
@@ -170,14 +162,11 @@
     padding: 8px 20px 10px;
     border-bottom: 1px solid var(--seam);
   }
-  .ctl {
+  .ctl, .bar :global(.w-sort) {
     flex: none;
-  }
-  .w-patch {
-    width: 150px;
-  }
-  .w-bracket {
-    width: 192px;
+    width: max-content;
+    min-width: 120px;
+    max-width: 250px;
   }
   .basis {
     max-width: 24ch;

@@ -1037,6 +1037,7 @@ export const zh: Dict = {
   'tft.change': '名次变化',
   'tft.changeTip': '平均名次较上期的变化（负数表示名次提升）',
   'tft.unitItems': '各弈子的最佳装备',
+  'tft.commonItems': '这是{0}在这套阵容中的常用装备，不一定在同一局里一起使用。',
   'tft.optionFloor': '每项至少 {0} 场',
   'tft.buildFloor': '每套至少 {0} 场',
   'tft.optionTip': '{0}：平均名次 {1}，共 {2} 场',

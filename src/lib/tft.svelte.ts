@@ -228,6 +228,7 @@ export const names = $state({
 });
 
 const asked = new Map<string, Promise<void>>();
+let requestedNames = '';
 
 async function fetchKind(v: string, loc: string, kind: Kind): Promise<Record<string, Entry>> {
   const get = async (l: string) => {
@@ -247,13 +248,16 @@ async function fetchKind(v: string, loc: string, kind: Kind): Promise<Record<str
 }
 
 /** Names and icons for a Data Dragon version, in the UI language. */
-export function loadNames(version: string) {
+export function loadNames(version: string, force = false) {
   const loc = locale(i18n.lang).tag.replace('-', '_');
   const k = `${version}|${loc}`;
-  if (names.key === k) return;
+  requestedNames = k;
+  if (!force && names.key === k) return;
   let p = asked.get(k);
   if (!p) {
-    p = Promise.all((Object.keys(FILES) as Kind[]).map((kind) => fetchKind(version, loc, kind).catch(() => ({}) as Record<string, Entry>))).then(([unit, trait, item, augment]) => {
+    const fetchOrKeep = (kind: Kind) => fetchKind(version, loc, kind).catch(() => names.key === k ? names.maps[kind] : {});
+    p = Promise.all((Object.keys(FILES) as Kind[]).map(fetchOrKeep)).then(([unit, trait, item, augment]) => {
+      if (requestedNames !== k) return;
       names.maps = { unit, trait, item, augment };
       names.version = version;
       names.key = k;
@@ -320,7 +324,11 @@ export function toggleMark(list: 'fav' | 'hidden', id: string) {
 /** The bracket and patch picked last (the page opens on them). */
 export function savedPick(): { patch?: string; tier?: TftBracket } {
   try {
-    return JSON.parse(localStorage.getItem('tft-pick') ?? '{}');
+    const pick = JSON.parse(localStorage.getItem('tft-pick') ?? '{}');
+    return {
+      patch: typeof pick?.patch === 'string' ? pick.patch : undefined,
+      tier: TFT_TIERS.find((b) => b === pick?.tier),
+    };
   } catch {
     return {};
   }

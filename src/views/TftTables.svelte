@@ -13,7 +13,7 @@
   import { COST_COLOR } from '../lib/tft';
   import { savedPick, savePick, tft } from '../lib/tft.svelte';
   import { tftPage } from '../lib/tft-page.svelte';
-  import { tftTablesFor, type TftTable } from '../lib/tft-tables';
+  import { tftTablesBySet, tftTablesFor, type TftTable } from '../lib/tft-tables';
   import { uncertaintyOf } from '../lib/tft-tables/display';
 
   let chosen = $state<string | undefined>();
@@ -26,7 +26,9 @@
     savePick({ ...savedPick(), patch: p });
   }
   const setNo = $derived(tft.index?.patches.find((p) => p.patch === page.patch)?.set);
-  const tables = $derived(setNo == null ? undefined : tftTablesFor(setNo));
+  // On a first launch without a connection, label the bundled tables with their own patch.
+  const bundled = $derived(!tft.index && tft.indexError ? Object.values(tftTablesBySet).at(-1) : undefined);
+  const tables = $derived(setNo == null ? bundled : tftTablesFor(setNo));
   const list = $derived(tables ? ([tables.shopOdds, tables.pool, tables.xp, tables.gold, tables.augments, tables.unlockables].filter(Boolean) as TftTable[]) : []);
 
   /** The best level for a cost: the level(s) with its highest chance (none when it never shows). */
@@ -35,22 +37,28 @@
     return max > 0 ? rows.filter((r) => (r.odds[cost] ?? 0) === max).map((r) => r.level) : [];
   }
   const TITLE: Record<string, string> = { shopOdds: 'tft.tbShop', pool: 'tft.tbPool', xp: 'tft.tbXp', gold: 'tft.tbGold', augments: 'tft.tbAugments', unlockables: 'tft.tbMechanic' };
+  function jump(event: MouseEvent, id: string) {
+    event.preventDefault();
+    const table = document.getElementById(`tbl-${id}`);
+    table?.focus({ preventScroll: true });
+    table?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+  }
 </script>
 
 {#snippet mark(on: boolean)}{#if on}<span class="unsure" title={t('tft.tbUnsure')} aria-label={t('tft.tbUnsure')}>?</span>{/if}{/snippet}
 
-<TftToolFrame {page} title={t('tft.tablesTitle')} note={t('tft.tablesNote')} {pickPatch}>
+<TftToolFrame {page} title={t('tft.tablesTitle')} note={t('tft.tablesNote')} {pickPatch} {bundled}>
   {#if !tables}
     <div class="empty"><Icon name="grid" size={30} /><h3>{t('tft.tbNone', setNo ?? '')}</h3><p>{t('tft.tbNoneHint')}</p></div>
   {:else}
     <nav class="jump" aria-label={t('tft.tablesTitle')}>
-      {#each list as tb (tb.id)}<a href={`#tbl-${tb.id}`} onclick={(e) => { e.preventDefault(); document.getElementById(`tbl-${tb.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{t(TITLE[tb.id])}</a>{/each}
+      {#each list as tb (tb.id)}<a href={`#tbl-${tb.id}`} onclick={(event) => jump(event, tb.id)}>{t(TITLE[tb.id])}</a>{/each}
     </nav>
     <div class="tables">
       {#each list as tb (tb.id)}
         {@const u = uncertaintyOf(tb)}
-        <section class="tb" id={`tbl-${tb.id}`}>
-          <h3>{t(TITLE[tb.id])}{#if u.table}<span class="tag" title={t('tft.tbUnsure')}>{t('tft.tbSingle')}</span>{/if}</h3>
+        <section class="tb" id={`tbl-${tb.id}`} aria-labelledby={`tbl-title-${tb.id}`} tabindex="-1">
+          <h3 id={`tbl-title-${tb.id}`}>{t(TITLE[tb.id])}{#if u.table}<span class="tag" title={t('tft.tbUnsure')}>{t('tft.tbSingle')}</span>{/if}</h3>
 
           {#if tb.id === 'shopOdds'}
             <div class="scrollx">
@@ -65,7 +73,7 @@
                       {#each tb.costs as c (c)}
                         {@const v = r.odds[c] ?? 0}
                         {@const best = bestLevels(tb.rows, c).includes(r.level)}
-                        <td class:best class:zero={v === 0} style="--p:{v}%" title={best ? t('tft.tbBest', c) : ''}>
+                        <td class:best class:zero={v === 0} style:--p={v / 100} title={best ? t('tft.tbBest', c) : ''}>
                           <span class="bar"></span><span class="v">{v === 0 ? '-' : `${v}%`}</span>{#if best}<span class="sr"> {t('tft.tbBest', c)}</span>{/if}
                         </td>
                       {/each}
@@ -128,6 +136,7 @@
               </tbody>
             </table>
           {:else if tb.id === 'augments'}
+            {@const scale = Math.ceil(Math.max(1, ...tb.tierPatterns.map((pattern) => pattern.chance)))}
             <dl class="facts"><div><dt>{t('tft.tbRounds')}{@render mark(u.fields.includes('rounds'))}</dt><dd class="num">{tb.rounds.join(', ')}</dd></div></dl>
             <table class="tt" aria-label={t('tft.tbAugments')}>
               <thead><tr><th>{t('tft.tbPicks')}</th><th>{t('tft.tbChance')}</th></tr></thead>
@@ -135,7 +144,7 @@
                 {#each tb.tierPatterns as p (p.picks.join())}
                   <tr>
                     <td class="who">{#each p.picks as x, i (i)}<span class="aug {x.toLowerCase()}">{t(`tft.augTier.${x.toLowerCase()}`)}</span>{/each}</td>
-                    <td class="pct" style="--p:{(p.chance / 21) * 100}%"><span class="bar"></span><span class="v">{dec(p.chance, 2)}%</span></td>
+                    <td class="pct" style:--p={p.chance / scale}><span class="bar"></span><span class="v">{dec(p.chance, 2)}%</span></td>
                   </tr>
                 {/each}
               </tbody>
@@ -185,7 +194,7 @@
   }
   .tables {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
     gap: 10px;
     padding-top: 10px;
     max-width: 1320px;
@@ -234,6 +243,9 @@
   .tb :global(.tt:not(.grid)) {
     max-width: 560px;
   }
+  .tb th {
+    white-space: normal;
+  }
   .grid th,
   .grid td {
     text-align: center;
@@ -266,7 +278,7 @@
   .pct .bar {
     position: absolute;
     inset: 3px auto 3px 3px;
-    width: calc((100% - 6px) * var(--p, 0) / 100);
+    width: calc((100% - 6px) * var(--p, 0));
     border-radius: var(--r-sm);
     background: color-mix(in oklab, var(--you) 20%, transparent);
   }
@@ -321,12 +333,15 @@
   }
   .two {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
     gap: 14px;
   }
   .pct {
     position: relative;
     min-width: 120px;
+  }
+  .who {
+    flex-wrap: wrap;
   }
   .pct .v {
     position: relative;

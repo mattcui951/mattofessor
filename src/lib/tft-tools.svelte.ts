@@ -5,6 +5,7 @@
  * never breaks a page. Nothing here needs a sign-in.
  */
 import { BOARDS_KEY, LISTS_KEY, migrateBoards, migrateLists, newId, type Board, type CompList, type SavedBoard } from './tft-tools';
+import type { Route } from './state.svelte';
 
 function read(key: string): unknown {
   try {
@@ -54,3 +55,5 @@ export function deleteList(id: string) {
 
 /** The board the builder was left on, kept while the app runs so Back returns to it. */
 export const draft = $state({ board: null as Board | null, id: null as string | null });
+/** An imported board's edits belong to its history entry, not the original code in that entry. */
+export const linkedDrafts = new WeakMap<Route, { patch: string; board: Board; id: string | null }>();

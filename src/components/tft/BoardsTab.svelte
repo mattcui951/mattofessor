@@ -117,7 +117,7 @@
   .units {
     display: flex;
     flex-wrap: wrap;
-    gap: 3px;
+    gap: 6px;
   }
   .board .tft-chips {
     grid-column: 1;

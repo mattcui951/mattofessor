@@ -28,7 +28,8 @@
   import { COST_COLOR, ratePct, ratesAreBoards, signed, type TftBracket, type TftStats } from '../lib/tft';
   import { label, nameOf } from '../lib/tft.svelte';
   import { tftPage } from '../lib/tft-page.svelte';
-  import { searchTextOf } from '../lib/tft-tip.svelte';
+  import { refTip, searchTextOf } from '../lib/tft-tip.svelte';
+  import { focusTip } from '../lib/hover.svelte';
   import { changeDir, costsOf, filterUnits, sortStats, STAT_SORTS } from '../lib/tft-stats';
   import { tick } from 'svelte';
 
@@ -99,7 +100,7 @@
           {@const dir = changeDir(u.change)}
           {@const n = u.boards == null ? '' : num(u.boards)}
           <div class="sitem" id={`tft-u-${u.unit}`}>
-            <button class="srow" class:open={openId === u.unit} class:small={!u.ranked} aria-expanded={openId === u.unit} aria-label={label('unit', u.unit)} onclick={() => toggle(u.unit)}>
+            <button class="srow" class:open={openId === u.unit} class:small={!u.ranked} aria-expanded={openId === u.unit} aria-label={label('unit', u.unit)} use:focusTip={() => refTip('unit', u.unit)} onclick={() => toggle(u.unit)}>
               <span class="who">
                 <TftUnit id={u.unit} size={32} title="" bare />
                 <span class="nm">
@@ -181,6 +182,14 @@
       --cols: minmax(150px, 1.2fr) 84px 74px 54px 50px 60px 68px;
     }
     .tcol {
+      display: none;
+    }
+  }
+  @container (max-width: 625px) {
+    .gt {
+      --cols: minmax(0, 1fr) 74px 54px 50px 60px 68px;
+    }
+    .icol {
       display: none;
     }
   }

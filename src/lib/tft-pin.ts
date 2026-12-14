@@ -10,7 +10,7 @@
  * Comps screen does, at `ddVersion`.
  */
 import type { NameOf, TftComp, TftSet, TftTrait } from './tft';
-import { compName, levelPlan, modalStar } from './tft';
+import { compLineup, compName, levelPlan, modalStar } from './tft';
 import { earlyFromMeasured, pickList, pickText, sortPlan, TEMPLATES, templateKind } from './tft-guide';
 import type { TftEarlyBoard, TftGuide, TftPlanAction } from './types';
 
@@ -75,20 +75,17 @@ const MAX_NOTE = 300;
 
 const clip = (s: string) => s.trim().slice(0, MAX_NOTE);
 
-/** The comp's top build as a board: core units, then flex units; carry and assist marked, stars and items filled. */
+/** Freeze the same equipped-first order the player saw in the list. */
 function boardOf(comp: TftComp): PinUnit[] {
   const build = comp.builds[0];
-  const units = build ? [...build.core.map((unit) => ({ unit, core: true })), ...build.flex.map((unit) => ({ unit, core: false }))] : comp.keyUnits.map((k) => ({ unit: k.unit, core: true }));
   const seen = new Set<string>();
   const out: PinUnit[] = [];
-  for (const { unit, core } of units) {
+  for (const { u: unit, core, items } of compLineup(comp)) {
     if (seen.has(unit)) continue;
     seen.add(unit);
     const carry = unit === comp.carry;
     const assist = !carry && build?.assist?.unit === unit;
-    const fallback = comp.unitItems.find((u) => u.unit === unit)?.items.map((i) => i.id) ?? [];
-    const items = carry && build?.carryItems.length ? build.carryItems : assist && build?.assist?.items.length ? build.assist.items : fallback;
-    out.push({ unit, core, carry, assist, stars: modalStar(comp.keyUnits.find((k) => k.unit === unit)?.stars), items: items.slice(0, MAX_ITEMS) });
+    out.push({ unit, core, carry, assist, stars: modalStar(comp.keyUnits.find((k) => k.unit === unit)?.stars), items });
     if (out.length >= MAX_UNITS) break;
   }
   return out;

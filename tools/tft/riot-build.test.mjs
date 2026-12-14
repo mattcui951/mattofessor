@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { buildRiot, makeBoard, setLookups, MIN_MATCHES } from './riot-build.mjs';
-import { FLOORS } from './build.mjs';
+import { buildCn, FLOORS, writeBranch } from './build.mjs';
 
 const dir = new URL('./fixtures/riot/', import.meta.url);
 const set = JSON.parse(fs.readFileSync(new URL('set.json', dir), 'utf8'));
@@ -42,6 +42,15 @@ function setup(lines, { patch = '16.24', since = 0, prevPatch = null } = {}) {
 }
 const readOut = (out, rel) => JSON.parse(fs.readFileSync(path.join(out, rel), 'utf8'));
 const run = (s, o = {}) => buildRiot({ store: s.store, out: s.out, floors: TINY, minMatches: 5, ...o });
+
+const cnDir = new URL('./fixtures/cn/', import.meta.url);
+function writeCn(out, prev, fetchedAt, patch = set.patch) {
+  const read = (name) => JSON.parse(fs.readFileSync(new URL(name, cnDir), 'utf8'));
+  const cn = buildCn(read('raw.json'), read('dd.json'));
+  const stamp = (file) => ({ ...file, patch, fetchedAt });
+  const stampFiles = (files) => Object.fromEntries(Object.entries(files).map(([tier, file]) => [tier, stamp(file)]));
+  return writeBranch(out, prev, stamp(cn.header), stampFiles(cn.files), Date.parse(fetchedAt), { set: stamp(cn.set), stats: stampFiles(cn.stats) });
+}
 
 // ---- made-up matches ---------------------------------------------------------------------
 
@@ -204,6 +213,57 @@ test('games: wrong queue, type, result, the first day after a patch, and duplica
   assert.equal(run(s0).report.regions.kr.matches, 6);
 });
 
+test('only complete, valid lobbies of the static set contribute to stats', (t) => {
+  const b = board([], [unit(GRAVES)]);
+  const badPlacement = match('KR_1', [b]);
+  delete badPlacement.match.info.participants[0].placement;
+  const badUnits = match('KR_2', [b]);
+  badUnits.match.info.participants[0].units = [null];
+  const badTime = match('KR_3', [b], { time: 'tomorrow' });
+  const otherSet = match('KR_4', [b], { extra: { tft_set_number: set.set + 1 } });
+  const otherSet2 = match('KR_5', [b], { extra: { tft_set_number: set.set + 1 } });
+  const repaired = match('KR_1', [b]);
+  const s = setup([badPlacement, badUnits, badTime, otherSet, otherSet2, repaired]);
+  t.after(() => fs.rmSync(s.root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(s.store, 'raw', '16.24', 'kr', '000.ndjson.gz'), zlib.gzipSync('null\n'));
+  const { report } = run(s, { minMatches: 1 });
+  assert.equal(report.skipped.malformed, 4);
+  assert.equal(report.skipped.otherSet, 2);
+  assert.equal(report.skipped.duplicate, 0);
+  assert.equal(report.regions.kr.boards, 8);
+  const stats = readOut(s.out, '16.24/kr/master.stats.json');
+  assert.equal(stats.set, set.set);
+  assert.equal(stats.units[0].avgPlace, 4.5);
+});
+
+test('duplicate items count once per holder board and stay in three-item builds', (t) => {
+  const item = 'DA_HandOfJustice';
+  const b = board([], [unit(GRAVES, [item, item, item])]);
+  const s = setup([match('KR_1', [b])]);
+  t.after(() => fs.rmSync(s.root, { recursive: true, force: true }));
+  run(s, { minMatches: 1 });
+  const stats = readOut(s.out, '16.24/kr/master.stats.json');
+  const tier = readOut(s.out, '16.24/kr/master.json');
+  assert.deepEqual(stats.units[0].items[0], { item, share: 1, avgPlace: 4.5, n: 8 });
+  assert.equal(stats.items[0].holders[0].n, 8);
+  assert.equal(tier.comps[0].itemHolders[0].holders[0].boards, 8);
+  assert.deepEqual(stats.units[0].builds[0].items, [item, item, item]);
+  assert.equal(stats.estimates.itemsPerBoard, 3);
+});
+
+test('each Riot source publishes its own latest game date', (t) => {
+  const b = board([], [unit(GRAVES)]);
+  const s = setup([match('KR_1', [b]), match('NA1_1', [b], { region: 'na1', time: Date.UTC(2026, 11, 11) })]);
+  t.after(() => fs.rmSync(s.root, { recursive: true, force: true }));
+  run(s, { minMatches: 1 });
+  const { sources } = readOut(s.out, 'index.json').patches[0];
+  for (const [slug, date] of [['kr', '2026-12-10'], ['na', '2026-12-11'], ['riot', '2026-12-11']]) {
+    assert.equal(sources[slug].statDate, date);
+    assert.equal(readOut(s.out, sources[slug].tiers.master.file).statDate, date);
+    assert.equal(readOut(s.out, sources[slug].tiers.master.stats.file).statDate, date);
+  }
+});
+
 test('regions: kr, euw, na and the combined riot; a small region is not published', () => {
   const lines = fixtureLines();
   const s = setup(lines);
@@ -260,35 +320,84 @@ test('index: Riot entries are added, sources.cn is untouched', () => {
   assert.deepEqual(after.patches[1].sources.cn, before.patches[1].sources.cn);
 });
 
-test('the previous patch keeps its Riot entries from the branch when its files are carried over', () => {
+test('a CN publish keeps validated Riot snapshots and visibility flags when aggregation is skipped or fails', (t) => {
+  const first = setup(fixtureLines());
+  t.after(() => fs.rmSync(first.root, { recursive: true, force: true }));
+  const riotAt = '2026-12-13T01:00:00.000Z';
+  writeCn(first.out, null, riotAt);
+  run(first, { now: riotAt });
+  const priorIndex = readOut(first.out, 'index.json');
+  const sources = priorIndex.patches[0].sources;
+  priorIndex.flags = { riotRegions: false, ref: false };
+  sources.euw.tiers.master.stats.file = '16.24/euw/private.json';
+  const na = path.join(first.out, '16.24', 'na');
+  fs.renameSync(na, path.join(first.root, 'linked-na'));
+  fs.symlinkSync(path.join(first.root, 'linked-na'), na, 'junction');
+  fs.copyFileSync(path.join(first.out, '16.24/euw/master.stats.json'), path.join(first.out, '16.24/euw/private.json'));
+  fs.writeFileSync(path.join(first.out, '16.24/kr/private.json'), '{}');
+  fs.writeFileSync(path.join(first.out, 'index.json'), JSON.stringify(priorIndex));
+
+  const cnAt = '2026-12-14T01:00:00.000Z';
+  const out = path.join(first.root, 'next');
+  const { changed, index } = writeCn(out, first.out, cnAt);
+  assert.equal(changed, true);
+  assert.equal(index.updatedAt, cnAt);
+  assert.equal(index.patches[0].sources.cn.fetchedAt, cnAt);
+  assert.deepEqual(index.flags, priorIndex.flags);
+  assert.deepEqual(Object.keys(index.patches[0].sources), ['cn', 'kr', 'riot']);
+  for (const region of ['kr', 'riot']) {
+    const source = index.patches[0].sources[region];
+    assert.deepEqual(source, sources[region]);
+    for (const file of [source.tiers.master.file, source.tiers.master.stats.file]) {
+      assert.deepEqual(fs.readFileSync(path.join(out, file)), fs.readFileSync(path.join(first.out, file)));
+    }
+  }
+  assert.equal(fs.existsSync(path.join(out, '16.24/kr/private.json')), false);
+  assert.equal(fs.existsSync(path.join(out, '16.24/euw')), false);
+  assert.equal(fs.existsSync(path.join(out, '16.24/na')), false);
+  assert.equal(run({ store: path.join(first.root, 'missing'), out }).changed, false);
+  fs.writeFileSync(path.join(first.store, 'raw', '16.24', 'kr', '000.ndjson.gz'), 'invalid gzip');
+  assert.throws(() => run({ store: first.store, out }), { code: 'Z_DATA_ERROR' });
+  assert.deepEqual(readOut(out, 'index.json'), index);
+});
+
+test('the previous patch keeps its Riot entries from the branch when its files are carried over', (t) => {
   const s1 = setup(fixtureLines());
+  t.after(() => fs.rmSync(s1.root, { recursive: true, force: true }));
+  writeCn(s1.out, null, '2026-12-13T01:00:00.000Z');
   run(s1);
   // A later run: current patch 16.25 (no raw data), the branch (prev) is the first run's output.
-  const root = tmp();
-  const out = path.join(root, 'out');
-  fs.mkdirSync(path.join(out, '16.25'), { recursive: true });
-  fs.cpSync(path.join(s1.out, '16.24'), path.join(out, '16.24'), { recursive: true });
-  fs.writeFileSync(path.join(out, '16.25', 'set.json'), JSON.stringify(set));
-  const cn = (p) => ({ patch: p, set: 19, ddVersion: `${p}.1`, sources: { cn: { statDate: 'x', fetchedAt: 'y', tiers: {} } } });
-  fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify({ schema: 1, current: '16.25', updatedAt: 'z', patches: [cn('16.25'), cn('16.24')] }));
-  const { changed } = buildRiot({ store: s1.store, out, prev: s1.out, floors: TINY, minMatches: 5 });
+  const out = path.join(s1.root, 'next');
+  writeCn(out, s1.out, '2026-12-14T01:00:00.000Z', '16.25');
+  const { changed } = run({ store: s1.store, out });
   assert.equal(changed, false);
   const idx = readOut(out, 'index.json');
   assert.deepEqual(Object.keys(idx.patches[0].sources), ['cn']);
   assert.deepEqual(Object.keys(idx.patches[1].sources), ['cn', 'kr', 'euw', 'na', 'riot']);
 });
 
-test('changed: false against an identical branch (fetchedAt aside), true when numbers move or files vanish', () => {
+test('unchanged or missing sources keep their previous timestamps while updated stats are replaced', (t) => {
   const s = setup(fixtureLines());
-  run(s, { now: '2026-12-13T01:00:00.000Z' });
-  // The branch as published.
-  const again = (prev, lines) => {
-    const t = setup(lines);
-    return buildRiot({ store: t.store, out: t.out, prev, floors: TINY, minMatches: 5, now: '2026-12-13T07:00:00.000Z' });
+  t.after(() => fs.rmSync(s.root, { recursive: true, force: true }));
+  const firstAt = '2026-12-13T01:00:00.000Z';
+  const nextAt = '2026-12-13T07:00:00.000Z';
+  writeCn(s.out, null, firstAt);
+  run(s, { now: firstAt });
+  const again = (lines) => {
+    const next = setup(lines);
+    t.after(() => fs.rmSync(next.root, { recursive: true, force: true }));
+    writeCn(next.out, s.out, nextAt);
+    const { changed } = run(next, { now: nextAt });
+    return { changed, sources: readOut(next.out, 'index.json').patches[0].sources };
   };
-  assert.equal(again(s.out, fixtureLines()).changed, false);
-  assert.equal(again(s.out, fixtureLines().filter((l) => l.region !== 'na1')).changed, true);
-  assert.equal(again(s.out, fixtureLines().slice(2)).changed, true);
+  const same = again(fixtureLines());
+  assert.equal(same.changed, false);
+  assert.equal(same.sources.riot.fetchedAt, firstAt);
+  const partial = again(fixtureLines().filter((l) => l.region !== 'na1'));
+  assert.equal(partial.changed, true);
+  assert.equal(partial.sources.na.fetchedAt, firstAt);
+  assert.equal(partial.sources.riot.fetchedAt, nextAt);
+  assert.equal(again(fixtureLines().slice(2)).changed, true);
 });
 
 test('nothing for the current patch: writes nothing, changed false', () => {

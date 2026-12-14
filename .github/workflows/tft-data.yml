@@ -2,9 +2,8 @@
 # built by tools/tft. Two sources, never merged: Tencent's statistics for the Chinese servers
 # (no key), and Riot's ranked matches for KR, EUW and NA, aggregated by tools/tft/riot-build.mjs
 # from the private raw store (mattofessor-tft-raw, read with the TFT_RAW_DEPLOY_KEY deploy key).
-# The Riot files are published next to the CN ones but hidden from the app (it reads only
-# `sources.cn`) until a Production key lets a region picker ship. The Riot steps never stop the CN
-# publish: they continue on error, and raw Riot data is never uploaded as an artifact.
+# Player access to Riot regions is gated in the app. The CN build keeps validated snapshots
+# if the optional Riot steps fail. Raw Riot data is never uploaded as an artifact.
 #
 # Started every 6 hours by tft-clock.yml (GitHub drops most of this repository's scheduled runs;
 # the cron below is a backup).
@@ -90,7 +89,7 @@ jobs:
         if: steps.build.outcome == 'success' && steps.store.outcome == 'success'
         continue-on-error: true
         working-directory: tools/tft
-        run: node riot-build.mjs --store "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/out" --prev "$RUNNER_TEMP/tft"
+        run: node riot-build.mjs --store "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/out"
 
       # What Tencent sent (statistics only, no player data), for checking a bad run later.
       - name: Keep the raw answers

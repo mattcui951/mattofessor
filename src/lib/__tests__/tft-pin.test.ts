@@ -97,14 +97,14 @@ describe('pinFromComp', () => {
     expect(isPin(null)).toBe(false);
   });
 
-  it('builds the board from the top build: core then flex, stars and items', () => {
+  it('keeps the list order, stars and items on the pinned board', () => {
     const { board } = pinFromComp(input());
-    expect(board.map((u) => [u.unit, u.core])).toEqual([['U_Carry', true], ['U_Tank', true], ['U_Assist', true], ['U_Flex', false]]);
+    expect(board.map((u) => [u.unit, u.core])).toEqual([['U_Carry', true], ['U_Assist', true], ['U_Tank', true], ['U_Flex', false]]);
     const carry = board[0];
     expect(carry).toMatchObject({ carry: true, assist: false, stars: 2, items: ['I_A', 'I_B', 'I_C'] });
-    expect(board[2]).toMatchObject({ assist: true, carry: false, items: ['I_E'], stars: 0 });
+    expect(board[1]).toMatchObject({ assist: true, carry: false, items: ['I_E'], stars: 0 });
     // Other units take their most used items, up to three.
-    expect(board[1].items).toEqual(['I_T1', 'I_T2', 'I_T3']);
+    expect(board[2].items).toEqual(['I_T1', 'I_T2', 'I_T3']);
     expect(board[3].items).toEqual([]);
   });
 

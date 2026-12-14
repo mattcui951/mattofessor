@@ -24,7 +24,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { pathToFileURL } from 'node:url';
 import { createClient, patchOfGameVersion, REGIONS, RiotError } from './riot.mjs';
 import { dataDragon, patchOf } from './dd.mjs';
 
@@ -145,6 +144,7 @@ async function runRegion({ client, region, store, startMs, deadlineMs, dailyCap,
       }
       c.ids += ids.length;
       let complete = true;
+      let retry = false;
       for (const id of ids) {
         if (seen.has(id)) continue;
         if ((stop = stopReason())) {
@@ -158,6 +158,7 @@ async function runRegion({ client, region, store, startMs, deadlineMs, dailyCap,
           if (e.fatal) throw e;
           c.errors++;
           log(`${region}: ${e.message}`);
+          retry = true;
           continue;
         }
         c.fetched++;
@@ -177,9 +178,11 @@ async function runRegion({ client, region, store, startMs, deadlineMs, dailyCap,
         c.stored++;
       }
       if (!complete) break;
-      state.checked[seed.puuid] = startedS;
       state.cursor = (state.cursor + 1) % n;
-      c.checked++;
+      if (!retry) {
+        state.checked[seed.puuid] = startedS;
+        c.checked++;
+      }
     }
     stop ||= 'all seeds checked';
   } catch (e) {
@@ -264,4 +267,4 @@ async function main() {
   if (out) fs.appendFileSync(out, `new=${result.total}\nsummary=${result.summary}\n`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(new URL(import.meta.url)) === fs.realpathSync(process.argv[1])) await main();

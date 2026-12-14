@@ -1,5 +1,5 @@
 /**
- * What the Units, Items, Traits, Augments and Trends pages share: the picked patch and bracket
+ * What the TFT pages share: the picked patch and bracket
  * (route, then the last pick, then the current patch), the loads they need, the address that keeps
  * the picks over a reload, and the one state a page is in. Called while a page is created.
  */
@@ -35,17 +35,20 @@ export function tftPage(name: TftPageRoute['name'], props: () => { patch?: strin
   });
   $effect(() => {
     i18n.lang;
-    if (ready) untrack(() => loadRef(patch));
+    const p = patch;
+    if (ready) untrack(() => loadRef(p));
   });
   $effect(() => {
     if (!ready) return;
-    // The region is read here, outside untrack, so a new one loads its files.
+    // Track the selection, but not the cache entries the loaders update.
+    const p = patch;
     const r = region;
+    const b = tier;
     untrack(() => {
-      if (need.stats) loadStats(patch, r, tier);
-      if (need.set) loadSet(patch);
-      if (need.history) loadHistory(r, tier);
-      if (need.tier) loadTier(patch, r, tier);
+      if (need.stats) loadStats(p, r, b);
+      if (need.set) loadSet(p);
+      if (need.history) loadHistory(r, b);
+      if (need.tier) loadTier(p, r, b);
     });
   });
 
@@ -99,6 +102,8 @@ export function tftPage(name: TftPageRoute['name'], props: () => { patch?: strin
     refresh() {
       loadTftIndex(true);
       if (!patch) return;
+      if (ddVersion) loadNames(ddVersion, true);
+      loadRef(patch, true);
       if (need.stats) loadStats(patch, region, tier, true);
       if (need.set) loadSet(patch, true);
       if (need.history) loadHistory(region, tier, true);

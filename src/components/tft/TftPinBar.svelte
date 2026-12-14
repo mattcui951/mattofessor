@@ -8,16 +8,17 @@
   import TftUnit from './TftUnit.svelte';
   import { api } from '../../lib/api';
   import { t } from '../../lib/i18n.svelte';
-  import { app, errorText, go, toast } from '../../lib/state.svelte';
+  import { app, errorText, toast } from '../../lib/state.svelte';
   import { loadNames } from '../../lib/tft.svelte';
   import { pinned, refreshCard, setPin } from '../../lib/tft-pin.svelte';
 
-  let { open = true }: { open?: boolean } = $props();
+  let { onopen }: { onopen?: () => void } = $props();
 
   const pin = $derived(pinned.pin);
   const inGame = $derived(app.live.mode === 'TFT' && ['InProgress', 'GameStart', 'Reconnect'].includes(app.live.phase));
   $effect(() => {
-    if (pin) loadNames(pin.ddVersion);
+    // The Comps page owns its selected patch's names. Only Live needs the pinned version.
+    if (pin && !onopen) loadNames(pin.ddVersion);
   });
   $effect(() => {
     app.live.phase;
@@ -42,7 +43,7 @@
     <b class="nm">{pin.name}</b>
     <span class="us">{#each pin.board as u (u.unit)}<TftUnit id={u.unit} size={24} core={u.core} stars={u.stars} />{/each}</span>
     <span class="acts">
-      {#if open}<button class="btn sm ghost" onclick={() => go({ name: 'tftComps', patch: pin.patch, tier: pin.tier as never, comp: pin.compId })}>{t('tft.pin.open')}</button>{/if}
+      {#if onopen}<button class="btn sm ghost" onclick={onopen}>{t('tft.pin.open')}</button>{/if}
       {#if inGame && pinned.hasCard}<button class="btn sm" onclick={() => api.toggleTftCard()}>{t('tft.pin.showCard')}</button>{/if}
       <button class="btn sm ghost" onclick={unpin}>{t('tft.pin.unpin')}</button>
     </span>
@@ -79,7 +80,7 @@
   }
   .us {
     display: flex;
-    gap: 3px;
+    gap: 6px;
     flex-wrap: wrap;
     flex: 1 1 200px;
     min-width: 0;

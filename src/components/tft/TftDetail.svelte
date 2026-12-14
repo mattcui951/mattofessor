@@ -41,7 +41,7 @@
     ].filter((x) => sectionOn(x.flag)),
   );
   loadPin();
-  const isPinned = $derived(pinned.pin?.compId === comp.id);
+  const isPinned = $derived(pinned.pin?.compId === comp.id && pinned.pin.patch === patch && pinned.pin.region === currentRegion() && pinned.pin.tier === tier);
   let pinning = $state(false);
   /** Freezes this comp as it shows now (a static reference for the next games); one comp at a time. */
   async function pin() {

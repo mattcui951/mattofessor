@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-13
+Updated: 2026-12-14
 Version: 1.0.40
 
 ## In progress
@@ -143,11 +143,10 @@ Version: 1.0.40
   Reference texts UI (built 2026-12-13, not released): hover cards for units, traits (active step marked), items
   and augments on every TFT screen, "Ability and stats" on the unit detail, "What it does" on the item detail, trait
   descriptions and step texts on Traits, augment text in its row, search by description; all 8 languages, source note,
-  `index.flags.ref === false` kill switch. Built and checked against a sample (`src/dev/tft-ref-sample.json`), not yet
-  against the real `<patch>/ref/*.json` files. No hover cards in the pinned card window or by keyboard focus.
-  Reference data built 2026-12-13 (`tools/tft/ref.mjs`, `ref-i18n/`, published as `<patch>/ref/<lang>.json` with `index.patches[].ref`;
-  all 7 translations complete, missing 0; zh_tw is my own Taiwan wording, worth a native read); not yet published
-  by a real tft-data run, and the app side still reads only the sample.
+  `index.flags.ref === false` kill switch. The published 16.24 index lists all eight reference files
+  with zero missing translations. Checked unit and item cards with published Chinese data in the
+  Windows debug app. Unit and item rows also show cards on keyboard focus. The pinned overlay
+  stays static. A native read of the Taiwan wording is still useful.
   Pinned comp card (5, built 2026-12-13, released in 1.0.40): "Pin for my games" in a comp's
   detail freezes a snapshot (`tft-pin.ts`, ~3 KB; backend `tft_pin_get/set`, store key `tft_pin`, event
   `tft-pin`); a TFT game copies it once when it starts (`Core.tft_card`, `tft_card_get`) and the
@@ -158,11 +157,9 @@ Version: 1.0.40
   mid-game left it unchanged, it hid and cleared at game end. Unverified: macOS, a real TFT game
   (the card shows when the game window is first found, or after 15 s), Full screen (held back like
   the panel).
-  Key: `RIOT_API_KEY` holds the user's 24-hour Development key (expires 2026-12-14 17:35 UTC);
-  their old Personal key is League-only (every TFT call 403). Product "Mattofessor TFT stats" (app
-  922755, TFT) registered 2026-12-13, Pending Review: when approved, its Personal key goes in the
-  same secret. Between the dev key expiring and that, the hourly job fails with 401 (pause it with
-  `gh workflow disable tft-riot.yml` or renew the dev key).
+  The last recorded Development key expiry was 2026-12-14 17:35 UTC. The user reports that
+  "Mattofessor TFT stats" (app 922755) is pending review. After approval, verify the collector
+  with a TFT-enabled `RIOT_API_KEY`. Keep public rollout separate from collection.
   Collect (R1): `tools/tft/riot.mjs`, `probe-riot.mjs`, `riot-ingest.mjs` +
   `.github/workflows/tft-riot.yml` (hourly, Master+ ladders of KR/EUW1/NA1, 1,500 new
   matches per region per day) into the private repo `mattcui951/mattofessor-tft-raw` over SSH
@@ -179,11 +176,14 @@ Version: 1.0.40
   on error), publishes `<patch>/{kr,euw,na,riot}/master.json` + `.stats.json` and
   `sources.kr|euw|na|riot` in index.json; the app shows them only behind the admin switch or the `riotRegions` flag.
   Comps = carry (most completed items) + top two active non-unique traits at their breakpoint.
-  First publish: with 957 matches every region is under the comp floor (150 boards; about 1,000
-  small groups per region, the biggest ~2.5% of boards); check comp count and coverage after a few
-  days of data and tune the grouping if too fragmented. No augments, positions, transitions or
-  history for Riot regions. If the Riot step fails, that publish drops the Riot files (hidden
-  anyway). Region picker (built 2026-12-13, uncommitted): CN (default) plus KR, EUW, NA, KR+EUW+NA on every bracket screen, hidden from players;
+  The Dec 14 published 16.24 snapshot has 5,316 matches and 42,506 boards, 22 short of eight
+  per match. The old build accepted partial lobbies. A local rebuild of the newer private archive
+  rejected 21 invalid lobbies and produced 43,448 boards from 5,431 matches. Each region now
+  has eight boards per match. Check the next published run and review NA coverage (two comps,
+  5.45% of boards locally) before rollout.
+  No augments, positions, transitions or history for Riot regions. The local CN build now retains
+  validated regional files and dates when aggregation is unavailable.
+  Region picker (built 2026-12-13): CN (default) plus KR, EUW, NA, KR+EUW+NA on every bracket screen, hidden from players;
   shown with Settings > Admin on, or when the index has `flags.riotRegions: true` and the region's master bracket has 2,000+ boards and a comp. Riot regions are Master+ only, no augments/positions/history, exact boards, Riot's legal line under the page. Checked in the browser preview (`?standalone`, see header of `src/dev/browser-preview.ts`) and with the real published `16.24/riot` files; not checked in the Tauri app. Next: Riot history files, ship the picker once the Production key is approved (flip the flag).
   R2 (Production key application) waits on the user. R3 (Production key) adds lobby views (counters, contested rate, placement 1-8, Data
   Explorer, leaderboard). Later, needs login: my match history, LP history, stream overlay, postgame
@@ -193,7 +193,7 @@ Version: 1.0.40
   hints); augments show average place and share only, never a win rate; each page has a kill switch
   in `index.json` `flags`. Survey and plan: `.lavish/tft-metatft-parity.html`,
   `.lavish/tft-mode-plan.html`.
-  Data (`tools/tft/`, 45 fixture tests): per bracket a comp file and a stats file, per patch a set
+  Data (`tools/tft/`, 96 fixture tests): per bracket a comp file and a stats file, per patch a set
   file, per bracket a daily history (comps from 2026-12-13, units backfilled 10 days from Tencent's
   day window). Tencent's listed comps cover about 38% of boards and place better than average; the
   app says so. Unit and item board counts are estimates (Tencent gives shares of unit appearances);
@@ -260,6 +260,15 @@ Version: 1.0.40
 
 ## Recently done
 
+- TFT quality pass (2026-12-14, local, unreleased). All champions with items come first in
+  comp rows, expanded builds and new pins. Keep assigned items, then use up to three common
+  items per other champion, labeled on hover. Verified all 895 icons across 84 CN rows in
+  the Windows debug app and up to ten item holders in regional previews.
+  Fixed rank and patch loading, late name responses,
+  filtered pins, guide search, hover cards, offline tables and saved board/list navigation.
+  The Riot build now checks complete lobbies, counts repeated items correctly and retains the
+  last good data and flags. The collector retries failed fetches. Added `tools/check-tft-ui.cjs`.
+  Browser, frontend, fixture and Rust tests passed. Live ingest, a real game and macOS remain unchecked.
 - TFT pinned comp card (5, 2026-12-13, released in 1.0.40): pin a comp, and a TFT game shows a
   card fixed at game start (Board, Items, Plan); details under Next. Also in 1.0.40: the cache stamp
   of each published file follows its own source.

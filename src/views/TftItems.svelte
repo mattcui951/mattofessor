@@ -29,7 +29,8 @@
   import { ratePct, ratesAreBoards, signed, type TftBracket, type TftStats } from '../lib/tft';
   import { kindLabel, label, nameOf } from '../lib/tft.svelte';
   import { tftPage } from '../lib/tft-page.svelte';
-  import { searchTextOf } from '../lib/tft-tip.svelte';
+  import { refTip, searchTextOf } from '../lib/tft-tip.svelte';
+  import { focusTip } from '../lib/hover.svelte';
   import { changeDir, filterItems, kindsOf, sortStats, STAT_SORTS } from '../lib/tft-stats';
   import { tick } from 'svelte';
 
@@ -99,7 +100,7 @@
           {@const dir = changeDir(it.change)}
           {@const n = it.boards == null ? '' : num(it.boards)}
           <div class="sitem" id={`tft-i-${it.item}`}>
-            <button class="srow" class:open={openId === it.item} class:small={!it.ranked} aria-expanded={openId === it.item} aria-label={label('item', it.item)} onclick={() => toggle(it.item)}>
+            <button class="srow" class:open={openId === it.item} class:small={!it.ranked} aria-expanded={openId === it.item} aria-label={label('item', it.item)} use:focusTip={() => refTip('item', it.item)} onclick={() => toggle(it.item)}>
               <span class="who">
                 <TftIcon kind="item" id={it.item} size={32} title="" />
                 <span class="nm">
@@ -137,6 +138,7 @@
     gap: 3px;
   }
   .hcol {
+    gap: 6px;
     padding-left: 12px;
   }
   .tg {

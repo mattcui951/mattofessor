@@ -15,6 +15,7 @@
   let {
     page,
     title,
+    bundled,
     status = 'ok',
     error,
     pickPatch,
@@ -24,6 +25,7 @@
   }: {
     page: Page;
     title: string;
+    bundled?: { set: number; patch: string };
     /** The state of the data the page reads (set file, comps). */
     status?: 'loading' | 'ok' | 'error' | 'missing' | 'tooNew';
     error?: string;
@@ -33,13 +35,13 @@
     bar?: Snippet;
     children: Snippet;
   } = $props();
-  const set = $derived(tft.index?.patches.find((p) => p.patch === page.patch)?.set);
+  const set = $derived(bundled?.set ?? tft.index?.patches.find((p) => p.patch === page.patch)?.set);
+  const patch = $derived(bundled?.patch ?? page.patch);
 </script>
 
 <div class="page">
   <header class="head">
-    {#if page.patch && page.on}<div class="label">{t('tft.kicker', set ?? '', page.patch)}</div>{/if}
-    <h2>{title}</h2>
+    <h2 class="tft-heading">{title} {#if patch && page.on}<small>{t('tft.kicker', set ?? '', patch)}</small>{/if}</h2>
     {#if note && page.on}<p class="note">{note}</p>{/if}
   </header>
 
@@ -57,6 +59,9 @@
       <div class="empty"><Icon name="lock" size={30} /><h3>{t('tft.sectionOff')}</h3><p>{t('tft.sectionOffHint')}</p></div>
     {:else if tft.tooNew || status === 'tooNew'}
       <div class="empty"><Icon name="download" size={30} /><h3>{t('tft.tooNew')}</h3><p>{t('tft.tooNewHint')}</p></div>
+    {:else if bundled}
+      <p class="note" role="status">{t('tft.staleSaved')} <button class="btn sm" onclick={page.refresh}><Icon name="refresh" size={14} />{t('common.retry')}</button></p>
+      {@render children()}
     {:else if tft.indexError && !tft.index}
       <div class="empty">
         <Icon name="warn" size={30} /><h3>{t('tft.offline')}</h3><p>{t('tft.offlineHint')}</p>
@@ -86,18 +91,6 @@
     display: grid;
     gap: 3px;
     padding: 14px 20px 10px;
-  }
-  .label {
-    font-family: var(--font-score);
-    font-size: 11.5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--you);
-  }
-  h2 {
-    font-size: 20px;
-    margin-bottom: 2px;
   }
   .note {
     max-width: 96ch;

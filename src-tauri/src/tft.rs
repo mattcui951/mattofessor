@@ -65,8 +65,6 @@ struct State {
     /// When the branch was last looked at (a failed look counts, retried after `RETRY_AFTER`).
     checked: Option<Instant>,
     online: bool,
-    /// The commit whose files were read.
-    seen: Option<String>,
     /// The commit (or the branch) tier files are read at.
     rev: Option<String>,
     index: Option<Value>,
@@ -214,14 +212,13 @@ impl Tft {
 
     /// Reads `index.json` when the branch has a new commit.
     async fn refresh<S: Source>(&self, src: &S, st: &mut State) -> Result<()> {
-        let Some(rev) = src.latest(&st.seen).await else { return Ok(()) };
+        let Some(rev) = src.latest(&st.rev).await else { return Ok(()) };
         let bytes = src.file(&rev, INDEX).await?;
         let index = parse(&bytes, INDEX)?;
         if let Err(e) = write_atomic(&self.dir.join(INDEX), &bytes) {
             log::warn!("tft: saving {INDEX}: {e:#}");
         }
         st.index = Some(index);
-        crate::branch::read_done(&mut st.seen, &rev);
         st.rev = Some(rev);
         Ok(())
     }
@@ -335,6 +332,7 @@ mod tests {
     struct Fake {
         commit: Mutex<String>,
         files: Mutex<HashMap<String, String>>,
+        fallback: AtomicBool,
         offline: AtomicBool,
         downloads: AtomicUsize,
     }
@@ -347,7 +345,7 @@ mod tests {
 
     impl Source for Fake {
         async fn latest(&self, seen: &Option<String>) -> Option<String> {
-            if self.offline.load(Ordering::Relaxed) {
+            if self.fallback.load(Ordering::Relaxed) || self.offline.load(Ordering::Relaxed) {
                 return Some("tft".into());
             }
             let c = self.commit.lock().unwrap().clone();
@@ -499,6 +497,23 @@ mod tests {
         assert_eq!(i.index["updatedAt"], "t1", "no new check yet");
         assert_eq!(fake.downloads.load(Ordering::Relaxed), 1);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[tokio::test]
+    async fn the_latest_commit_recovers_after_falling_back_to_an_older_branch_copy() {
+        let (fake, _, dir) = fixture();
+        let tft = Tft::new(dir.clone(), Duration::ZERO);
+        assert_eq!(tft.index(&fake).await.unwrap().index["updatedAt"], "t1");
+
+        fake.fallback.store(true, Ordering::Relaxed);
+        fake.set(INDEX, &index_text(1, "older", "16.24/cn/all.json"));
+        assert_eq!(tft.index(&fake).await.unwrap().index["updatedAt"], "older");
+
+        fake.fallback.store(false, Ordering::Relaxed);
+        fake.set(INDEX, &index_text(1, "t1", "16.24/cn/all.json"));
+        let recovered = tft.index(&fake).await.unwrap().index["updatedAt"].clone();
+        let _ = std::fs::remove_dir_all(dir);
+        assert_eq!(recovered, "t1");
     }
 
     #[tokio::test]

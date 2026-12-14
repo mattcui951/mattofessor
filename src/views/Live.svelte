@@ -51,7 +51,7 @@
       <h3>{t('live.tftTitle')}</h3>
       <p>{t('live.tftHint')}</p>
       <button class="btn" onclick={() => go({ name: 'tftComps' })}>{t('live.tftOpen')}</button>
-      <div class="tftpin"><TftPinBar open={false} /></div>
+      <div class="tftpin"><TftPinBar /></div>
     </div>
   </div>
 {:else}

@@ -1049,6 +1049,7 @@ export const ko: Dict = {
   'tft.change': "변화",
   'tft.changeTip': "지난 기간 대비 평균 등수 변화 (음수가 더 좋음)",
   'tft.unitItems': "챔피언별 추천 아이템",
+  'tft.commonItems': "이 조합에서 {0}에게 자주 주는 아이템입니다. 같은 게임에서 함께 장착한 아이템은 아닐 수 있습니다.",
   'tft.optionFloor': "각 {0}판 이상",
   'tft.buildFloor': "각 {0}판 이상",
   'tft.optionTip': "{0}: 평균 등수 {1}, {2}판",

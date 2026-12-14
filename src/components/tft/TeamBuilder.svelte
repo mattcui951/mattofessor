@@ -22,7 +22,7 @@
     addItem, asTrait, boardGold, BUILDER_KINDS, decodeBoard, emptyBoard, encodeBoard, freeHex, knownOf, MAX_AUGMENTS, MAX_ITEMS, moveUnit, pickItems, pickUnits, placeUnit, removeAt, removeItem,
     setStar, toggleAugment, toneOf, unitAt, countTraits, type Board, type Star,
   } from '../../lib/tft-tools';
-  import { deleteBoard, draft, saved, saveBoard, updateBoard } from '../../lib/tft-tools.svelte';
+  import { deleteBoard, draft, linkedDrafts, saved, saveBoard, updateBoard } from '../../lib/tft-tools.svelte';
   import { day } from '../../lib/format';
 
   let { set, code: routeCode }: { set: TftSet; code?: string } = $props();
@@ -30,28 +30,43 @@
   type Hex = { row: number; col: number };
   const known = $derived(knownOf(set));
   const costOfUnit = (u: string) => set.units.find((x) => x.unit === u)?.cost ?? 0;
+  const route = app.route;
 
   // ---- the board ---------------------------------------------------------------------
+  let loadedId = $state<string | null>(null);
+  let notice = $state<{ tone: 'info' | 'warn'; text: string } | null>(null);
   let board = $state<Board>(start());
   let sel = $state<Hex | null>(null);
   let level = $state(8);
-  let loadedId = $state<string | null>(draft.id);
-  let notice = $state<{ tone: 'info' | 'warn'; text: string } | null>(null);
+  let hexWidth = $state(66);
+  let resizeFrame = 0;
+  $effect(() => () => cancelAnimationFrame(resizeFrame));
+
+  function resizeStage(width: number) {
+    cancelAnimationFrame(resizeFrame);
+    const next = Math.min(66, Math.floor(width / 7.5));
+    if (next !== hexWidth) resizeFrame = requestAnimationFrame(() => (hexWidth = next));
+  }
   // svelte-ignore state_referenced_locally
   let lastRoute = routeCode;
 
   function start(): Board {
+    const previous = linkedDrafts.get(route);
     // svelte-ignore state_referenced_locally
-    if (routeCode) {
+    if (routeCode && previous?.board.set !== set.set) {
       const r = decodeBoard(routeCode, knownOf(set), set.set);
       if (r.ok) {
-        // The notice is set once the component exists (below), so the page says what was dropped.
-        queueMicrotask(() => report(r));
+        report(r);
         return r.board;
       }
-      queueMicrotask(() => (notice = { tone: 'warn', text: t(`tft.bCode.${r.error}`) }));
+      notice = { tone: 'warn', text: t(`tft.bCode.${r.error}`) };
     }
-    return draft.board && draft.board.set === set.set ? structuredClone($state.snapshot(draft.board)) : emptyBoard(set.set);
+    const resume = previous?.board.set === set.set ? previous : draft;
+    if (resume.board?.set === set.set) {
+      loadedId = saved.boards.some((b) => b.id === resume.id) ? resume.id : null;
+      return structuredClone($state.snapshot(resume.board));
+    }
+    return emptyBoard(set.set);
   }
   function report(r: Extract<ReturnType<typeof decodeBoard>, { ok: true }>) {
     const parts: string[] = [t('tft.bImported', r.board.units.length)];
@@ -75,8 +90,10 @@
   });
   // Keep the board for Back, and in the address so a reload comes back to it.
   $effect(() => {
-    draft.board = $state.snapshot(board);
+    const snapshot = $state.snapshot(board);
+    draft.board = snapshot;
     draft.id = loadedId;
+    if (route.name === 'tftBuilder' && route.code) linkedDrafts.set(route, { patch: set.patch, board: snapshot, id: loadedId });
     try {
       if (app.route.name === 'tftBuilder') history.replaceState(null, '', board.units.length || board.augments.length ? `#/tft/builder/${encodeURIComponent(code)}` : '#/tft/builder');
     } catch {
@@ -205,6 +222,7 @@
       toast(t('tft.bSaved'), 'good');
       return;
     }
+    if (!board.units.length) return;
     const b = saveBoard(name || t('tft.bDefaultName', saved.boards.length + 1), board);
     loadedId = b.id;
     name = '';
@@ -265,10 +283,10 @@
       <button class="btn sm ghost" onclick={clearBoard} disabled={!board.units.length && !board.augments.length}><Icon name="restore" size={14} />{t('tft.bClear')}</button>
     </div>
 
-    <div class="stage">
+    <div class="stage" bind:clientWidth={null, resizeStage}>
       <HexBoard
         {cells}
-        w={66}
+        w={hexWidth}
         interactive
         selected={sel}
         onpick={pickHex}
@@ -445,9 +463,27 @@
     padding-top: 12px;
     max-width: 1200px;
   }
+  @media (max-width: 980px) {
+    .builder {
+      grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr);
+    }
+    .stats,
+    .row {
+      flex-wrap: wrap;
+    }
+    .row .field {
+      flex-basis: 124px;
+    }
+  }
+  @media (max-width: 760px) {
+    .builder {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .left,
   .right {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     min-width: 0;
   }

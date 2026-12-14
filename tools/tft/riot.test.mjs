@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createClient, parseLimits, parseCounts, patchOfGameVersion, RiotError } from './riot.mjs';
 import { ingest, notePatch, patchAt, SEEN_KEEP_S } from './riot-ingest.mjs';
 
@@ -137,6 +139,26 @@ test('hosts follow the region: ladders on the platform, matches on the regional 
 
 // ---- ingest, driven by a fake client ----
 
+test('TFT CLI entry points run through a linked workspace without a Riot key', (t) => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const link = path.join(root, 'tft');
+  const store = path.join(root, 'store');
+  fs.symlinkSync(fileURLToPath(new URL('.', import.meta.url)), link, 'junction');
+  for (const [file, args, error] of [
+    ['riot-ingest.mjs', ['--store', store], /RIOT_API_KEY is not set/],
+    ['riot-build.mjs', [], /usage: node riot-build\.mjs/],
+    ['build.mjs', [], /usage: node build\.mjs/],
+    ['ref.mjs', [], /usage: node ref\.mjs/],
+    ['fixtures/riot/scrub.mjs', [], /usage: node fixtures\/riot\/scrub\.mjs/],
+  ]) {
+    const result = spawnSync(process.execPath, [path.join(link, file), ...args], { encoding: 'utf8', env: { RIOT_API_KEY: '' } });
+    assert.equal(result.status, 1, file);
+    assert.match(result.stderr, error);
+  }
+  assert.equal(fs.existsSync(store), false);
+});
+
 const payload = (id, { queue = 1100, version = VERSION, dt = T0 } = {}) => ({
   metadata: { match_id: id, participants: ['x'] },
   info: { game_datetime: dt, game_version: version, queue_id: queue, tft_set_number: 16, participants: [{ placement: 1, riotIdGameName: 'n' }] },
@@ -219,6 +241,21 @@ test('the daily cap stops a region and carries over to the next run of the day',
   // The next UTC day starts a fresh count.
   c.t += 24 * 3600_000;
   assert.ok((await run(fakeClient(krWorld()), store, c, { dailyCap: 1 })).total >= 1);
+});
+
+test('a failed match fetch leaves that player eligible to recover the match on the next run', async (t) => {
+  const store = tmp();
+  t.after(() => fs.rmSync(store, { recursive: true, force: true }));
+  const c = clock();
+  const dt = T0 - 60_000;
+  const client = fakeClient({ kr: { ladders: { challenger: ['P1'] }, ids: {}, matches: { KR_1: payload('KR_1', { dt }) } } }, {
+    onMatch: () => { if (c.t === T0) throw new RiotError('Riot match (kr): HTTP 500', { status: 500 }); },
+  });
+  client.matchIds = async (_region, _puuid, { startTime }) => startTime <= dt / 1000 ? ['KR_1'] : [];
+  assert.equal((await run(client, store, c)).total, 0);
+  c.t += 3600_000;
+  assert.equal((await run(client, store, c)).total, 1);
+  assert.deepEqual(client.calls.match, ['KR_1', 'KR_1']);
 });
 
 test('the time budget stops the run, and the cursor carries on in the next one', async () => {

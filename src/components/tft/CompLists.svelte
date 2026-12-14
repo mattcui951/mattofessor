@@ -50,16 +50,23 @@
   // ---- lists -----------------------------------------------------------------------
   let naming = $state<string | null>(null);
   let confirmDelete = $state(false);
+  function selectList(id: string | null) {
+    currentId = id;
+    if (app.route.name === 'tftLists') app.route.list = id ?? undefined;
+    naming = null;
+    confirmDelete = false;
+    picked = null;
+  }
   function create() {
     const l = newList(t('tft.lDefaultName', saved.lists.length + 1));
     putList(l);
-    currentId = l.id;
+    selectList(l.id);
     naming = l.name;
   }
   function removeList() {
     if (!list) return;
     deleteList(list.id);
-    confirmDelete = false;
+    selectList(saved.lists[0]?.id ?? null);
   }
 
   // ---- comps -----------------------------------------------------------------------
@@ -127,7 +134,7 @@
       return;
     }
     putList(r.list);
-    currentId = r.list.id;
+    selectList(r.list.id);
     paste = '';
     const n = r.list.tiers.reduce((s, x) => s + x.comps.length, 0);
     notice = { warn: false, text: t('tft.lImported', r.list.name, n) };
@@ -207,7 +214,7 @@
 <div class="lists">
   <div class="toolbar">
     {#if saved.lists.length}
-      <div class="w-list"><Select label={t('tft.lPick')} value={currentId ?? ''} options={saved.lists.map((l) => ({ value: l.id, label: l.name }))} onchange={(v) => { currentId = v; picked = null; confirmDelete = false; }} /></div>
+      <div class="w-list"><Select label={t('tft.lPick')} value={currentId ?? ''} options={saved.lists.map((l) => ({ value: l.id, label: l.name }))} onchange={selectList} /></div>
     {/if}
     <button class="btn sm primary" onclick={create}><Icon name="plus" size={14} />{t('tft.lNew')}</button>
     {#if list}

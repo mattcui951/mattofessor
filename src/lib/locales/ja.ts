@@ -1049,6 +1049,7 @@ export const ja: Dict = {
   'tft.change': "変化",
   'tft.changeTip': "前の期間からの平均順位の変化 (マイナスが良い)",
   'tft.unitItems': "ユニット別のおすすめアイテム",
+  'tft.commonItems': "この構成で{0}によく使われるアイテムです。同じ試合で一緒に装備されたとは限りません。",
   'tft.optionFloor': "各{0}ボード以上",
   'tft.buildFloor': "各{0}ボード以上",
   'tft.optionTip': "{0}: 平均順位 {1}、{2}ボード",

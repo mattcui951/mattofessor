@@ -67,7 +67,8 @@
     font-weight: 600;
   }
   .cav {
-    max-width: 96ch;
+    max-width: 114ch;
+    text-wrap: pretty;
     line-height: 1.45;
   }
 </style>

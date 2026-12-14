@@ -1049,6 +1049,7 @@ export const fr: Dict = {
   'tft.change': "Évol.",
   'tft.changeTip': "Évolution de la place moyenne depuis la période précédente (négatif = mieux)",
   'tft.unitItems': "Meilleurs objets par unité",
+  'tft.commonItems': "Objets souvent équipés par {0} dans cette compo. Ils peuvent provenir de parties différentes.",
   'tft.optionFloor': "au moins {0} plateaux chacun",
   'tft.buildFloor': "au moins {0} plateaux chacun",
   'tft.optionTip': "{0} : place moyenne {1}, {2} plateaux",

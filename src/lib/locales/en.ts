@@ -1050,6 +1050,7 @@ export const en = {
   'tft.change': "Change",
   'tft.changeTip': "Change of average place since the last period (negative is better)",
   'tft.unitItems': "Best items per unit",
+  'tft.commonItems': "Common items for {0} in this comp. They may come from different games.",
   'tft.optionFloor': "at least {0} boards each",
   'tft.buildFloor': "at least {0} boards each",
   'tft.optionTip': "{0}: average place {1}, {2} boards",

@@ -1040,6 +1040,7 @@ export const zhTW: Dict = {
   'tft.change': '名次變化',
   'tft.changeTip': '平均名次與前一期的差距（負數代表進步）',
   'tft.unitItems': '各棋子的最佳裝備',
+  'tft.commonItems': '這些是{0}在此陣容中的常用裝備，不一定在同一場對局中一起使用。',
   'tft.optionFloor': '每項至少 {0} 場',
   'tft.buildFloor': '每套至少 {0} 場',
   'tft.optionTip': '{0}：平均名次 {1}，共 {2} 場',

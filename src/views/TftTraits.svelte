@@ -154,7 +154,7 @@
   .us {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
+    gap: 6px;
     margin-left: auto;
     justify-content: flex-end;
   }

@@ -1,4 +1,16 @@
-/* Shared by the TFT comp detail tabs (imported once by the Comps page). */
+/* Shared by the TFT pages and comp details. */
+.tft-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+.tft-heading small {
+  font: 600 12px var(--font-score);
+  color: var(--you);
+}
 .tft-h {
   margin: 0 0 8px;
   font: 600 11.5px var(--font-score);
@@ -324,8 +336,5 @@
 .search .field {
   width: 100%;
   padding-left: 30px;
-}
-.w-sort {
-  width: 156px;
-  flex: none;
+  text-overflow: ellipsis;
 }

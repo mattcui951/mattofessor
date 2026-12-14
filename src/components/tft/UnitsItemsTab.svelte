@@ -5,7 +5,7 @@
   import TftUnit from './TftUnit.svelte';
   import { dec, num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
-  import { modalStar, ratePct, signed, type TftComp } from '../../lib/tft';
+  import { compLineup, modalStar, ratePct, signed, type TftComp } from '../../lib/tft';
   import { label } from '../../lib/tft.svelte';
 
   let { comp, floor }: { comp: TftComp; floor: { build: number; option: number } } = $props();
@@ -104,10 +104,9 @@
       <div class="build">
         <div class="bl">
           <div class="units">
-            {#each b.core as u (u)}
-              <TftUnit id={u} size={30} stars={starOf(u)} items={u === comp.carry ? b.carryItems.slice(0, 3) : b.assist?.unit === u ? b.assist.items.slice(0, 3) : []} />
+            {#each compLineup(comp, b) as x (x.u)}
+              <TftUnit id={x.u} size={30} stars={starOf(x.u)} core={x.core} items={x.items} suggested={x.suggested} />
             {/each}
-            {#each b.flex as u (u)}<TftUnit id={u} size={30} core={false} stars={starOf(u)} />{/each}
           </div>
           <div class="tft-chips">{#each b.minorTraits as tr (tr.id)}<TftTraitChip trait={tr} size={14} />{/each}</div>
           <div class="tft-chips" title={t('tft.coreComponentNote')}>
@@ -247,7 +246,7 @@
   .units {
     display: flex;
     flex-wrap: wrap;
-    gap: 3px;
+    gap: 3px 6px;
   }
   .cmp {
     display: inline-flex;

@@ -1,12 +1,11 @@
 // Turns the raw Riot matches (collected by riot-ingest.mjs into the private store) into published
 // files of the same shape as the CN ones, one set per Riot region, listed in index.json.
 //
-//   node riot-build.mjs --store <privateStoreDir> --out <branchTreeDir> [--prev <tftBranchDir>] [--now <iso>]
+//   node riot-build.mjs --store <privateStoreDir> --out <branchTreeDir> [--now <iso>]
 //
 // Runs after build.mjs has written the CN tree into --out (same run): it reads index.json, the
-// patch's set.json and the carried-over previous patch from there, adds the Riot files and index
-// entries and leaves `sources.cn` alone. The app reads only `sources.cn`, so these stay hidden
-// from it until a region picker ships.
+// patch's set.json and previously published Riot data from there. Replaces only snapshots with
+// new aggregates. The index's Riot visibility flag controls public access in the app.
 //
 // Published per region (`kr`, `euw`, `na`, and `riot` = all three): `<patch>/<region>/master.json`
 // (a TftTierData, the same fields as CN's) and `<patch>/<region>/master.stats.json`. Every match was
@@ -14,9 +13,9 @@
 // field `bracketBasis`. Boards are exact (one per participant), not estimates. A region with fewer
 // than MIN_MATCHES matches is not published.
 //
-// Which games count: queue 1100, game type "standard", end of game "GameComplete", of the current
-// patch's files, not started within 24 h after the patch reached Data Dragon (a patch reaches the
-// regions over about a day, so those games may be on the old one), once per match id.
+// Which games count: complete eight-player games in queue 1100, game type "standard", of the
+// static set and current patch. Skip the first 24 h after Data Dragon sees the patch since
+// regions update at different times. Count each match id once.
 //
 // COMP GROUPING (our own definition; Tencent's is not public). Each board (one participant's final
 // board) belongs to one comp:
@@ -37,19 +36,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { pathToFileURL } from 'node:url';
-import { SCHEMA, FLOORS, RANK_SHARE, KEY_UNIT_MIN_SHARE, ci95, components } from './build.mjs';
+import { SCHEMA, FLOORS, RANK_SHARE, KEY_UNIT_MIN_SHARE, ci95, components, riotSource, RIOT_TIER as TIER, RIOT_REGIONS as REGIONS, RIOT_COMBINED as COMBINED } from './build.mjs';
 
 export const MIN_MATCHES = 50;
 export const BRACKET_BASIS = 'found through Master+ ladder players at collection time';
-export const TIER = 'master';
-/** Raw store region -> published slug and header name. `riot` is all of them together. */
-export const REGIONS = {
-  kr: { slug: 'kr', name: 'KR' },
-  euw1: { slug: 'euw', name: 'EUW' },
-  na1: { slug: 'na', name: 'NA' },
-};
-export const COMBINED = { slug: 'riot', name: 'KR+EUW+NA' };
 const PATCH_SETTLE_S = 24 * 3600;
 const BUILDS_PER_COMP = 8;
 const MAIN_TRAITS = 2;
@@ -113,13 +103,20 @@ export function setLookups(set) {
 /**
  * One participant's board, reduced to what the numbers need. Units are distinct (a second copy of
  * a unit keeps only the better one); `items` are the known completed items on it. `unk` lists ids
- * set.json does not have. Returns null for a board with no units.
+ * set.json does not have. Returns null for a malformed or empty board.
  */
 export function makeBoard(p, L) {
+  if (!Number.isInteger(p?.placement) || p.placement < 1 || p.placement > 8 || !Number.isInteger(p.level) || p.level < 1 || !Array.isArray(p.units)) return null;
+  const boardTraits = p.traits ?? [];
+  if (!Array.isArray(boardTraits) || boardTraits.some((t) => !t || typeof t.name !== 'string'
+    || ![t.tier_current, t.tier_total, t.num_units, t.style].every(Number.isInteger))) return null;
   const unk = new Set();
   const best = new Map();
-  for (const u of p.units || []) {
-    const completed = (u.itemNames || []).filter((i) => !isComponent(i));
+  for (const u of p.units) {
+    if (typeof u?.character_id !== 'string' || !u.character_id || (u.tier != null && !Number.isInteger(u.tier))) return null;
+    const items = u.itemNames ?? [];
+    if (!Array.isArray(items) || items.some((i) => typeof i !== 'string' || !i)) return null;
+    const completed = items.filter((i) => !isComponent(i));
     const known = completed.filter((i) => L.items.has(i)).sort();
     for (const i of completed) if (!L.items.has(i)) unk.add(i);
     const isKnown = L.cost.has(u.character_id);
@@ -140,7 +137,7 @@ export function makeBoard(p, L) {
   // Carry: most completed items, then cost, stars, unit id.
   const rank = (a, b) => b.n - a.n || b.cost - a.cost || b.stars - a.stars || byStr(a.u, b.u);
   const carry = [...units].sort(rank)[0];
-  const active = (p.traits || []).filter((t) => t.tier_current > 0 && !isUnique(t));
+  const active = boardTraits.filter((t) => t.tier_current > 0 && !isUnique(t));
   const main = [...active]
     .sort((a, b) => b.style - a.style || b.num_units - a.num_units || byStr(a.name, b.name))
     .slice(0, MAIN_TRAITS)
@@ -171,7 +168,7 @@ function* rawLines(file) {
     try {
       yield JSON.parse(l);
     } catch {
-      /* a torn line: skipped */
+      yield null;
     }
   }
 }
@@ -181,52 +178,44 @@ function* rawLines(file) {
  * that count per store region, with the reasons games were left out. A raw line is dropped as soon
  * as its boards are made.
  */
-export function collectBoards(store, patch, L, { since = 0, log = () => {} } = {}) {
+export function collectBoards(store, patch, L, { set, since = 0, log = () => {} }) {
   const skipped = { queue: 0, gameType: 0, result: 0, patchStart: 0, duplicate: 0, malformed: 0, otherSet: 0 };
   const seen = new Set();
-  const games = []; // [region, boards, game time, set number]
-  const setCount = new Map();
+  const byRegion = {};
+  const matches = {};
+  const newest = {};
   for (const region of Object.keys(REGIONS)) {
     const dir = path.join(store, 'raw', patch, region);
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.ndjson.gz')).sort()) {
       for (const line of rawLines(path.join(dir, f))) {
-        const info = line.match?.info;
-        const id = line.match?.metadata?.match_id;
-        if (!info || !id || !Array.isArray(info.participants) || !info.participants.length) skipped.malformed++;
+        const info = line?.match?.info;
+        const id = line?.match?.metadata?.match_id;
+        const time = info?.game_datetime;
+        if (typeof id !== 'string' || !id || !Number.isInteger(time) || time <= 0 || time > 8.64e15
+          || !Array.isArray(info.participants) || info.participants.length !== 8) skipped.malformed++;
         else if (info.queue_id !== 1100) skipped.queue++;
         else if (info.tft_game_type !== 'standard') skipped.gameType++;
         else if (info.endOfGameResult != null && info.endOfGameResult !== 'GameComplete') skipped.result++;
-        else if (since > 0 && info.game_datetime < (since + PATCH_SETTLE_S) * 1000) skipped.patchStart++;
+        else if (since > 0 && time < (since + PATCH_SETTLE_S) * 1000) skipped.patchStart++;
+        else if (info.tft_set_number !== set) skipped.otherSet++;
         else if (seen.has(id)) skipped.duplicate++;
         else {
-          seen.add(id);
-          const boards = info.participants.map((p) => makeBoard(p, L)).filter(Boolean);
-          if (!boards.length) skipped.malformed++;
-          else {
-            games.push([region, boards, info.game_datetime, info.tft_set_number]);
-            setCount.set(info.tft_set_number, (setCount.get(info.tft_set_number) || 0) + 1);
+          const boards = info.participants.map((p) => makeBoard(p, L));
+          if (boards.some((b) => !b) || new Set(boards.map((b) => b.pl)).size !== 8) {
+            skipped.malformed++;
+            continue;
           }
+          seen.add(id);
+          (byRegion[region] ??= []).push(...boards);
+          matches[region] = (matches[region] || 0) + 1;
+          newest[region] = Math.max(newest[region] || 0, time);
         }
       }
     }
   }
-  const set = [...setCount].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  const byRegion = {};
-  const matches = {};
-  let newest = 0;
-  for (const [region, boards, time, setNo] of games) {
-    if (setNo !== set) {
-      skipped.otherSet++;
-      continue;
-    }
-    const list = (byRegion[region] ??= []);
-    for (const b of boards) list.push(b);
-    matches[region] = (matches[region] || 0) + 1;
-    newest = Math.max(newest, time || 0);
-  }
   log(`games left out: ${Object.entries(skipped).map(([k, v]) => `${k} ${v}`).join(', ')}`);
-  return { byRegion, matches, skipped, set, statDate: newest ? new Date(newest).toISOString().slice(0, 10) : null };
+  return { byRegion, matches, skipped, newest };
 }
 
 // ---- one comp --------------------------------------------------------------------------
@@ -250,7 +239,7 @@ function buildComp(id, bs, total, L, floors, rankFloor) {
       k.stars[Math.min(3, Math.max(1, u.stars)) - 1]++;
       k.items += u.items.length;
       add(k.acc, b.pl);
-      for (const i of u.items) {
+      for (const i of new Set(u.items)) {
         add(getOr(k.itemAcc, i, acc), b.pl);
         add(getOr(getOr(holders, i, () => new Map()), u.u, acc), b.pl);
       }
@@ -433,7 +422,7 @@ export function buildStatsFile(boards, tierFile, L, floors) {
       if (!u.known) continue;
       const e = getOr(units, u.u, () => ({ acc: acc(), items: new Map(), builds: new Map(), carried: 0 }));
       add(e.acc, b.pl);
-      for (const i of u.items) {
+      for (const i of new Set(u.items)) {
         add(getOr(e.items, i, acc), b.pl);
         const it = getOr(items, i, () => ({ acc: acc(), holders: new Map() }));
         if (!held.has(i)) {
@@ -551,13 +540,12 @@ export function buildStatsFile(boards, tierFile, L, floors) {
 
 const readJson = (p) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null);
 const content = (file) => JSON.stringify({ ...file, fetchedAt: null });
-const SLUGS = [...Object.values(REGIONS).map((r) => r.slug), COMBINED.slug];
 
 /**
  * Builds the Riot files into `out` (which already holds the CN tree) and updates its index.json.
  * `floors` and `minMatches` are for tests. Returns { changed, report }.
  */
-export function buildRiot({ store, out, prev = null, now = new Date().toISOString(), floors = FLOORS, minMatches = MIN_MATCHES, log = () => {} }) {
+export function buildRiot({ store, out, now = new Date().toISOString(), floors = FLOORS, minMatches = MIN_MATCHES, log = () => {} }) {
   const indexPath = path.join(out, 'index.json');
   const index = readJson(indexPath);
   if (!index?.current) {
@@ -566,35 +554,9 @@ export function buildRiot({ store, out, prev = null, now = new Date().toISOStrin
   }
   const patch = index.current;
   const entry = index.patches.find((p) => p.patch === patch);
-  const prevIndex = prev ? readJson(path.join(prev, 'index.json')) : null;
-
-  // Riot entries the branch already has stay when their files are in the output (build.mjs carries
-  // the previous patch's folder over, but writes its index entry with `cn` only).
-  const carried = [];
-  const carry = (patchName, slug) => {
-    const from = prevIndex?.patches?.find((p) => p.patch === patchName)?.sources?.[slug];
-    const target = index.patches.find((p) => p.patch === patchName);
-    if (!from || !target || target.sources[slug]) return;
-    const files = Object.values(from.tiers || {}).flatMap((t) => [t.file, t.stats?.file]).filter(Boolean);
-    if (files.length && files.every((f) => fs.existsSync(path.join(out, f)))) {
-      target.sources[slug] = from;
-      carried.push(`${patchName}/${slug}`);
-    }
-  };
-  const carryOld = () => {
-    for (const p of index.patches) if (p.patch !== patch) for (const slug of SLUGS) carry(p.patch, slug);
-  };
   const fail = (why) => {
     log(why);
-    // Nothing new: the current patch's earlier Riot files (if any) stay as they were.
-    for (const slug of SLUGS) {
-      const old = prev && path.join(prev, patch, slug);
-      if (old && fs.existsSync(old) && !fs.existsSync(path.join(out, patch, slug))) fs.cpSync(old, path.join(out, patch, slug), { recursive: true });
-      carry(patch, slug);
-    }
-    carryOld();
-    fs.writeFileSync(indexPath, JSON.stringify(index, null, 1) + '\n');
-    return { changed: false, report: { skipped: why, regions: {}, carried } };
+    return { changed: false, report: { skipped: why, regions: {} } };
   };
 
   const set = readJson(path.join(out, patch, 'set.json'));
@@ -604,82 +566,53 @@ export function buildRiot({ store, out, prev = null, now = new Date().toISOStrin
   const patches = readJson(path.join(store, 'state', 'patches.json')) || [];
   const since = patches.find((p) => p.patch === patch)?.since ?? 0;
   const L = setLookups(set);
-  const got = collectBoards(store, patch, L, { since, log });
+  const got = collectBoards(store, patch, L, { set: set.set, since, log });
   const report = { patch, skipped: got.skipped, regions: {} };
   if (!Object.keys(got.byRegion).length) return fail(`no usable games for patch ${patch}`);
 
-  const header = (name) => ({
+  const header = (name, time) => ({
     schema: SCHEMA,
     source: 'riot',
     region: name,
     queue: 1100,
-    set: got.set,
+    set: set.set,
     patch,
     ddVersion: entry.ddVersion ?? set.ddVersion,
     window: 'patch',
-    statDate: got.statDate,
+    statDate: new Date(time).toISOString().slice(0, 10),
     fetchedAt: now,
     floors,
   });
 
   const written = []; // [relative path, file]
-  const put = (rel, file) => {
-    fs.mkdirSync(path.dirname(path.join(out, rel)), { recursive: true });
-    fs.writeFileSync(path.join(out, rel), JSON.stringify(file) + '\n');
-    written.push([rel, file]);
-  };
-  const sources = {};
-  const jobs = Object.entries(REGIONS).filter(([k]) => got.matches[k] >= minMatches).map(([k, r]) => ({ ...r, boards: got.byRegion[k], matches: got.matches[k] }));
+  const jobs = Object.entries(REGIONS).filter(([k]) => got.matches[k] >= minMatches).map(([k, r]) => ({ ...r, boards: got.byRegion[k], matches: got.matches[k], newest: got.newest[k] }));
   for (const [k, n] of Object.entries(got.matches)) if (n < minMatches) log(`${REGIONS[k].slug}: only ${n} matches, not published`);
   if (!jobs.length) return fail(`no region has ${minMatches} matches yet`);
-  jobs.push({ ...COMBINED, boards: jobs.flatMap((j) => j.boards), matches: jobs.reduce((s, j) => s + j.matches, 0) });
+  jobs.push({ ...COMBINED, boards: jobs.flatMap((j) => j.boards), matches: jobs.reduce((s, j) => s + j.matches, 0), newest: Math.max(...jobs.map((j) => j.newest)) });
 
   for (const j of jobs) {
-    const h = header(j.name);
+    const h = header(j.name, j.newest);
     const tier = buildTierFile(j.boards, h, L, floors);
     const stats = buildStatsFile(j.boards, tier, L, floors);
-    const rel = `${patch}/${j.slug}/${TIER}.json`;
-    const srel = `${patch}/${j.slug}/${TIER}.stats.json`;
-    put(rel, tier);
-    put(srel, stats);
-    const ranked = tier.comps.filter((c) => c.ranked).length;
-    sources[j.slug] = {
-      source: 'riot',
-      statDate: got.statDate,
-      fetchedAt: now,
-      matches: j.matches,
-      bracketBasis: BRACKET_BASIS,
-      tiers: {
-        [TIER]: {
-          file: rel,
-          boards: tier.boards,
-          comps: tier.comps.length,
-          ranked,
-          rankFloor: tier.rankFloor,
-          stats: { file: srel, units: stats.units.length, items: stats.items.length, traits: stats.traits.length, augments: stats.augments.length },
-        },
-      },
-    };
+    const source = riotSource(j.slug, tier, stats, j.matches);
+    const { file, stats: { file: statsFile }, ranked } = source.tiers[TIER];
+    const unchanged = entry.sources[j.slug] && content(readJson(path.join(out, file))) === content(tier)
+      && content(readJson(path.join(out, statsFile))) === content(stats);
+    if (!unchanged) {
+      written.push([file, tier], [statsFile, stats]);
+      entry.sources[j.slug] = source;
+    }
     report.regions[j.slug] = { matches: j.matches, boards: tier.boards, comps: tier.comps.length, ranked, small: tier.hidden.small, unknownIds: tier.hidden.unknownIds };
     log(`${j.slug}: ${j.matches} matches, ${tier.boards} boards, ${tier.comps.length} comps (${ranked} ranked, ${tier.hidden.small} under the floor)`);
   }
 
-  Object.assign(entry.sources, sources);
-  carryOld();
-  fs.writeFileSync(indexPath, JSON.stringify(index, null, 1) + '\n');
-
-  // Changed: a file differs from the branch's copy (fetchedAt aside), or one the branch had is gone.
-  const had = SLUGS.flatMap((s) => {
-    const d = prev && path.join(prev, patch, s);
-    return d && fs.existsSync(d) ? fs.readdirSync(d).map((n) => `${patch}/${s}/${n}`) : [];
-  });
-  const rels = new Set(written.map(([r]) => r));
-  const same = written.every(([rel, f]) => {
-    const old = prev ? readJson(path.join(prev, rel)) : null;
-    return old && content(old) === content(f);
-  }) && had.every((r) => rels.has(r));
-  report.carried = carried;
-  return { changed: !same, report };
+  for (const [file, data] of written) {
+    const target = path.join(out, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, JSON.stringify(data) + '\n');
+  }
+  if (written.length) fs.writeFileSync(indexPath, JSON.stringify(index, null, 1) + '\n');
+  return { changed: written.length > 0, report };
 }
 
 function arg(name) {
@@ -690,9 +623,9 @@ function arg(name) {
 function main() {
   const store = arg('--store');
   const out = arg('--out');
-  if (!store || !out) throw new Error('usage: node riot-build.mjs --store <dir> --out <dir> [--prev <dir>] [--now <iso>]');
+  if (!store || !out) throw new Error('usage: node riot-build.mjs --store <dir> --out <dir> [--now <iso>]');
   const now = arg('--now') ? new Date(arg('--now')).toISOString() : new Date().toISOString();
-  const { changed, report } = buildRiot({ store, out, prev: arg('--prev'), now, log: console.log });
+  const { changed, report } = buildRiot({ store, out, now, log: console.log });
   for (const slug of Object.keys(report.regions)) {
     const size = (n) => fs.statSync(path.join(out, report.patch, slug, n)).size;
     console.log(`${slug}: ${size(`${TIER}.json`)} bytes, stats ${size(`${TIER}.stats.json`)}`);
@@ -701,7 +634,7 @@ function main() {
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `riot_changed=${changed}\n`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(new URL(import.meta.url)) === fs.realpathSync(process.argv[1])) {
   try {
     main();
   } catch (e) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseline, compName, comparePatch, heat, isStale, levelPlan, searchComps, sortComps, STALE_MS, tierLetter, type NameOf, type TftComp } from '../tft';
+import { baseline, compLineup, compName, compUnitItems, comparePatch, heat, isStale, levelPlan, searchComps, sortComps, STALE_MS, tierLetter, type NameOf, type TftComp } from '../tft';
 
 const NAMES: Record<string, string> = {
   DA_Kobuko19: 'Kobuko',
@@ -39,6 +39,63 @@ function comp(over: Partial<TftComp> = {}): TftComp {
     ...over,
   };
 }
+
+describe('compLineup', () => {
+  it('moves assigned and suggested holders forward, preserving order and core/flex within each group', () => {
+    const build = {
+      core: ['Front', 'Support', 'Middle', 'Carry'],
+      flex: ['Reserve', 'FlexSupport', 'Assist'],
+      carryItems: ['ItemA', 'ItemA', 'ItemB', 'ItemC'],
+      assist: { unit: 'Assist', items: ['ItemD'] },
+      minorTraits: [],
+      boards: 100, avgPlace: 3, ci95: 0.1, top1: 0.2, top4: 0.6,
+      components: { list: [], notCrafted: [] },
+    };
+    const lineup = comp({
+      carry: 'Carry',
+      unitItems: [
+        { unit: 'Carry', items: [{ id: 'Ignored', boards: 500, avgPlace: 2 }] },
+        { unit: 'Support', items: [
+          { id: 'Fourth', boards: 10, avgPlace: 2 },
+          { id: 'First', boards: 90, avgPlace: 4 },
+          { id: 'Third', boards: 30, avgPlace: 3 },
+          { id: 'Second', boards: 60, avgPlace: 3 },
+        ] },
+        { unit: 'FlexSupport', items: [{ id: 'ItemE', boards: 20, avgPlace: 3 }] },
+        { unit: 'OutsideLineup', items: [{ id: 'Unused', boards: 30, avgPlace: 3 }] },
+      ],
+    });
+    expect(compLineup(lineup, build)).toEqual([
+      { u: 'Carry', core: true, items: ['ItemA', 'ItemA', 'ItemB'], suggested: false },
+      { u: 'Assist', core: false, items: ['ItemD'], suggested: false },
+      { u: 'Support', core: true, items: ['First', 'Second', 'Third'], suggested: true },
+      { u: 'FlexSupport', core: false, items: ['ItemE'], suggested: true },
+      { u: 'Front', core: true, items: [], suggested: false },
+      { u: 'Middle', core: true, items: [], suggested: false },
+      { u: 'Reserve', core: false, items: [], suggested: false },
+    ]);
+    expect(build.core).toEqual(['Front', 'Support', 'Middle', 'Carry']);
+  });
+
+  it('falls back to suggestions for an empty assignment and when only key units are available', () => {
+    const baseline = comp();
+    const carry = baseline.carry;
+    const lineup = comp({
+      keyUnits: [{ ...baseline.keyUnits[0], unit: 'Other' }, ...baseline.keyUnits],
+      unitItems: [{ unit: carry, items: [{ id: 'ItemA', boards: 80, avgPlace: 3 }] }],
+    });
+    expect(compLineup(lineup)).toEqual([
+      { u: carry, core: true, items: ['ItemA'], suggested: true },
+      { u: 'Other', core: true, items: [], suggested: false },
+    ]);
+    const builds = [{
+      core: [carry], flex: [], carryItems: [], minorTraits: [],
+      boards: 100, avgPlace: 3, ci95: 0, top1: 0.2, top4: 0.6,
+      components: { list: [], notCrafted: [] },
+    }];
+    expect(compUnitItems({ ...lineup, builds }, carry)).toEqual(['ItemA']);
+  });
+});
 
 describe('tierLetter', () => {
   it('grades by the pessimistic place against the baseline', () => {
@@ -120,6 +177,9 @@ describe('searchComps', () => {
     expect(searchComps([a, b], 'teemo uplink', nameOf).map((c) => c.id)).toEqual(['b']);
     expect(searchComps([a, b], 'teemo kobuko', nameOf)).toEqual([]);
     expect(searchComps([a, b], '  ', nameOf)).toHaveLength(2);
+  });
+  it('matches the displayed guide name alongside the build', () => {
+    expect(searchComps([a, b], 'rainbow teemo', nameOf, (id) => id === 'b' ? 'Rainbow' : '')).toEqual([b]);
   });
 });
 

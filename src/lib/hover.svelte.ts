@@ -28,9 +28,11 @@ export type HoverInfo = {
 export const hover = $state({ info: null as HoverInfo | null, rect: null as DOMRect | null });
 
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
+let anchor: Element | null = null;
 
 export function showHover(el: Element, info: HoverInfo) {
   clearTimeout(hideTimer);
+  anchor = el;
   hover.info = info;
   hover.rect = el.getBoundingClientRect();
 }
@@ -39,16 +41,18 @@ export function hideHover() {
   clearTimeout(hideTimer);
   // A short grace keeps the card from flickering between neighbours.
   hideTimer = setTimeout(() => {
+    anchor = null;
     hover.info = null;
     hover.rect = null;
   }, 60);
 }
 
 /** `use:tip={() => info}`: shows the card on hover and focus. */
-export function tip(node: HTMLElement | SVGElement, get: () => HoverInfo | null) {
+export function tip(node: HTMLElement | SVGElement, get: () => HoverInfo | null, focusOnly = false) {
   let current = get;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const on = () => {
+    if (focusOnly && !node.matches(':focus-visible')) return;
     const info = current();
     if (!info) return;
     clearTimeout(timer);
@@ -57,11 +61,13 @@ export function tip(node: HTMLElement | SVGElement, get: () => HoverInfo | null)
   };
   const off = () => {
     clearTimeout(timer);
-    hideHover();
+    // Removing icons inside the previous card must not close its replacement.
+    if (anchor === node) hideHover();
   };
-  node.addEventListener('mouseenter', on);
+  if (!focusOnly) node.addEventListener('mouseenter', on);
   node.addEventListener('focus', on);
-  node.addEventListener('mouseleave', off);
+  if (!focusOnly) node.addEventListener('mouseleave', off);
+  if (focusOnly) node.addEventListener('click', off);
   node.addEventListener('blur', off);
   return {
     update(next: () => HoverInfo | null) {
@@ -71,8 +77,14 @@ export function tip(node: HTMLElement | SVGElement, get: () => HoverInfo | null)
       node.removeEventListener('mouseenter', on);
       node.removeEventListener('focus', on);
       node.removeEventListener('mouseleave', off);
+      node.removeEventListener('click', off);
       node.removeEventListener('blur', off);
       off();
     },
   };
+}
+
+/** Let a keyboard user inspect a row without adding a tab stop for every icon in it. */
+export function focusTip(node: HTMLElement, get: () => HoverInfo | null) {
+  return tip(node, get, true);
 }

@@ -3,7 +3,7 @@
   import Img from './Img.svelte';
   import RichText from './RichText.svelte';
   import TftRefCard from './tft/TftRefCard.svelte';
-  import { hover } from '../lib/hover.svelte';
+  import { hideHover, hover } from '../lib/hover.svelte';
 
   let w = $state(0);
   let h = $state(0);
@@ -20,6 +20,8 @@
     return { left, top: Math.max(8, Math.min(top, vh - h - 8)) };
   });
 </script>
+
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && hover.info) hideHover(); }} />
 
 {#if hover.info && pos}
   {@const i = hover.info}

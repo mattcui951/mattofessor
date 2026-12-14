@@ -12,7 +12,7 @@
   });
 </script>
 
-<span class="img" class:round class:plate style="width:{size}px;height:{size}px" {title}>
+<span class="img" class:round class:plate style="width:var(--game-icon-size,{size}px);height:var(--game-icon-size,{size}px)" {title}>
   {#if src && !failed}
     <img {src} {alt} width={size} height={size} loading="lazy" draggable="false" onerror={() => (failed = true)} />
   {/if}

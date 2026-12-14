@@ -52,6 +52,14 @@ uses `src/dev/tft-sample.json` and the `tft-stats`, `tft-set` and `tft-history` 
 `?tftgame` show the other states. Standalone is an admin's copy, so the TFT region picker offers the sample Riot regions
 (KR, EUW, NA, KR+EUW+NA); `?noadmin` is a player's copy (no picker), `?noadmin&tftriotflag` a player's copy with the
 index's `riotRegions` flag on (only regions with 2,000+ master boards and a comp), `?tftnoriot` an index without Riot regions.
+Use `?standalone&tftriotreal` for the published index and matching data files, including the
+actual regional match counts. This preview needs a connection to the data feed.
+
+With `npm run dev` running on port 1431, run `node tools/check-tft-ui.cjs` with Playwright and its
+Chromium browser installed. For a global Playwright install, first set `$env:NODE_PATH = npm root -g`
+in PowerShell or `export NODE_PATH="$(npm root -g)"` in a POSIX shell. The check uses local samples,
+blocks external requests and exercises item spacing, rank and patch changes, offline recovery,
+search and pins. No League client or API token is needed.
 
 TFT reference texts (hover cards, "Ability and stats", "What it does", trait steps; format in `docs/tft-ref-format.md`):
 `loadRef` in `src/lib/tft.svelte.ts` reads `<patch>/ref/<lang>.json` for the UI language (English when that file is missing),
@@ -238,8 +246,7 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   ids are Data Dragon's (checked 2026-12-13). The job uses the `RIOT_API_KEY` secret, a Personal key
   from a product registered for TFT (a League-only product's key answers 403 to every TFT call); it
   takes 60% of the rate limit and backs off on 429. The raw payloads
-  hold player ids and are never published, and the logs hold counts only; nothing is aggregated or
-  shown in the app yet. To see what the API returns (field names, ids against Data Dragon, limits):
+  hold player ids and stay private. Logs contain counts only. To inspect the API's field names, ids and limits,
   run the workflow with mode `probe`, or `cd tools/tft && RIOT_API_KEY=... node probe-riot.mjs`.
   `tools/tft/riot-build.mjs` (run by `tft-data.yml` after the CN build, reading the private store with the
   same deploy key) turns the current patch's raw matches into the CN file shape for `kr`, `euw`, `na`
@@ -248,8 +255,12 @@ Meta and builds come from two public sources, cached locally so the app keeps wo
   matches). A board's comp is its carry (the unit with the most completed items) plus its top two
   non-unique active traits at the breakpoint they reach, so boards one unit apart share a comp. Every
   match was found through Master+ ladder players, so there is one `master` bracket (`bracketBasis`
-  says so); games in the first 24 h after a patch are left out. The app reads only `sources.cn`, so
-  these stay hidden until a region picker ships (needs a Production key).
+  says so). Games in the first 24 h after a patch are left out. Each counted match must have
+  eight valid boards, one per placement, for the selected set. A repeated item counts once in
+  holder statistics and keeps all its slots in builds. The CN build carries forward validated
+  regional file pairs with their original dates and the index flags. The optional Riot step
+  replaces changed aggregates. Player visibility still depends on `flags.riotRegions` and the
+  sample thresholds above.
 - **TFT reference tables** (shop odds, pool, XP, gold, augment odds, the set mechanic): kept by
   hand per set in `src/lib/tft-tables/` (one file per set), each with its sources and the date
   they were checked; numbers with a single source are marked less certain in the app.

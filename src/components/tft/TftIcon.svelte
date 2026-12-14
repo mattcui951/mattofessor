@@ -12,7 +12,7 @@
   const card = $derived(tip && hasTip(kind, id));
 </script>
 
-<span class="ti" style="width:{size}px;height:{size}px" title={card ? undefined : (title ?? label(kind, id))} use:hoverTip={() => (tip ? refTip(kind, id, { note: title && title !== label(kind, id) ? title : undefined }) : null)}>
+<span class="ti" style="width:var(--game-icon-size,{size}px);height:var(--game-icon-size,{size}px)" title={card ? undefined : (title ?? label(kind, id))} use:hoverTip={() => (tip ? refTip(kind, id, { note: title && title !== label(kind, id) ? title : undefined }) : null)}>
   <Img {src} {size} {round} {plate} alt={label(kind, id)} />
   {#if !src && names.key}<span class="fb">{id.replace(/^DA_/, '')}</span>{/if}
 </span>
