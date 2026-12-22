@@ -2255,7 +2255,7 @@ dependencies = [
 
 [[package]]
 name = "mattofessor"
-version = "1.0.42"
+version = "1.0.43"
 dependencies = [
  "anyhow",
  "base64 0.22.1",

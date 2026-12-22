@@ -1,11 +1,11 @@
 # Status
 
 Updated: 2026-12-21
-Version: 1.0.42
+Version: 1.0.43
 
 ## In progress
 
-- Live page layout (2026-12-21, not released): on a wide window the teams grid opened a third, empty
+- Live page layout (2026-12-21, released in 1.0.43): on a wide window the teams grid opened a third, empty
   column, and team rows 661-741 px wide spilled the rank over the next team. Now two columns at
   most, fewer recent games when a row is tight, and a long rank wraps. The line under each recent
   game (the top of a hidden game, in that game's win colour) is gone. Verified in the browser
