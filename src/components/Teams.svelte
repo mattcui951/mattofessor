@@ -29,10 +29,11 @@
 </div>
 
 <style>
-  /* auto-fill: a team alone (the others not known yet) keeps its share instead of stretching. */
+  /* auto-fill: a team alone (the others not known yet) keeps its share instead of stretching.
+     50%: two columns at most, however wide the window. */
   .teams {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 700px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(700px, 50%)), 1fr));
     container-type: inline-size;
   }
   .teams.many {

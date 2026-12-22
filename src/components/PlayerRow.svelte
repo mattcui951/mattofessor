@@ -200,6 +200,12 @@
   .main:disabled {
     cursor: default;
   }
+  /* The full columns need 742px: below that, fewer recent games instead of spilling out. */
+  @container (max-width: 741px) {
+    .main {
+      grid-template-columns: 70px 150px 104px minmax(142px, 1fr) 124px;
+    }
+  }
   @container (max-width: 660px) {
     .main {
       grid-template-columns: 70px minmax(0, 1fr) 96px 116px;
@@ -298,6 +304,11 @@
     word-break: keep-all;
   }
   .tier {
+    /* A long rank (Flex, Grandmaster, 4-digit LP) wraps instead of spilling out. */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
     font-size: 13.5px;
     white-space: nowrap;
   }
@@ -329,7 +340,7 @@
   .recent {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 2px;
+    gap: 6px 2px;
     justify-content: flex-start;
     /* One line of games: the ones that do not fit wrap out of sight. */
     height: 44px;

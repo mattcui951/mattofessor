@@ -1,9 +1,16 @@
 # Status
 
-Updated: 2026-12-14
+Updated: 2026-12-21
 Version: 1.0.42
 
 ## In progress
+
+- Live page layout (2026-12-21, not released): on a wide window the teams grid opened a third, empty
+  column, and team rows 661-741 px wide spilled the rank over the next team. Now two columns at
+  most, fewer recent games when a row is tight, and a long rank wraps. The line under each recent
+  game (the top of a hidden game, in that game's win colour) is gone. Verified in the browser
+  preview with `tools/check-live-ui.cjs` (760-3440 px, eight languages). Not verified: the
+  installed app in a real champ select.
 
 - Windows 10 Alt+Tab icon (2026-12-12, released in 1.0.39): Alt+Tab on Windows 10 showed a blank icon.
   Tauri (tao) sets only a window's small icon (ICON_SMALL); Windows 10's Alt+Tab draws the big
