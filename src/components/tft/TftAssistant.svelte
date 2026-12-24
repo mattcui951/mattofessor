@@ -17,7 +17,7 @@
   let { set, fallback = [] }: { set: TftSet | undefined; fallback?: string[] } = $props();
 
   const comps = $derived(componentsOf(set));
-  const completed = $derived(set ? completedOf(set, nameOf) : [...fallback].sort((a, b) => label('item', a).localeCompare(label('item', b))));
+  const completed = $derived(set ? completedOf(set, nameOf) : [...new Set(fallback)].sort((a, b) => label('item', a).localeCompare(label('item', b))));
   const count = (id: string) => assistant.held.filter((x) => x === id).length;
   const full = $derived(assistant.held.length >= MAX_HELD);
 </script>

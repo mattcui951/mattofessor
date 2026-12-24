@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-21
+Updated: 2026-12-24
 Version: 1.0.43
 
 ## In progress
@@ -272,6 +272,10 @@ Version: 1.0.43
 
 ## Recently done
 
+- TFT unit page crash (2026-12-24, not released): opening a unit before `set.json` had loaded failed with
+  `each_key_duplicate` when its best items repeat in its builds (seen on Ahri). The Item Assistant now
+  offers each item once until the set file arrives. Regression check in `tools/check-tft-ui.cjs`,
+  verified in the browser preview. Not verified: the desktop app.
 - TFT quality pass (2026-12-14, included in 1.0.42). All champions with items come first in
   comp rows, expanded builds and new pins. Keep assigned items, then use up to three common
   items per other champion, labeled on hover. Verified all 895 icons across 84 CN rows in

@@ -1,6 +1,7 @@
 // Run with Vite on localhost:1431 and Playwright on NODE_PATH. No League client or API key needed.
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const setSample = require('../src/dev/tft-set-sample.json');
 
 async function check() {
   const browser = await chromium.launch();
@@ -87,6 +88,32 @@ async function check() {
     await page.goto(`${base}&tftoffline#/tft/tables`);
     await page.locator('.tb').first().waitFor();
     assert.equal(await page.locator('.tb').count(), 6);
+    // Open a unit whose best items repeat in its builds before the set file has arrived.
+    // Augments does not read that file, so the preview's calls can be held back from there.
+    await open('augments');
+    await page.evaluate(() => {
+      const tauri = window.__TAURI_INTERNALS__;
+      const invoke = tauri.invoke;
+      const pending = new Promise((resolve) => { window.releaseSet = resolve; });
+      tauri.invoke = async (cmd, args, options) => {
+        if (cmd === 'tft_file' && args.path.endsWith('/set.json')) await pending;
+        return invoke(cmd, args, options);
+      };
+    });
+    await page.getByTitle('TFT units', { exact: true }).click();
+    await page.getByRole('button', { name: 'DA_19_Ahri', exact: true }).click();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    // The app shows a page that fails while drawing as an error, not as a page error event.
+    assert.deepEqual(await page.locator('.view .err').allInnerTexts(), []);
+    assert.deepEqual(errors, []);
+    const assistant = page.getByRole('region', { name: 'Item Assistant' });
+    const offered = () => assistant.locator('option:not([value=""])').evaluateAll((options) => options.map((option) => option.value));
+    assert.deepEqual(await offered(), ['DA_ArchangelsStaff', 'DA_BlueBuff', 'DA_JeweledGauntlet', 'DA_RabadonsDeathcap', 'DA_SpearOfShojin', 'DA_StrikersFlail']);
+    await page.evaluate(() => window.releaseSet());
+    await assistant.locator('.comp').first().waitFor();
+    const completed = setSample.items.filter((item) => item.kind !== 'component').map((item) => item.item);
+    assert.deepEqual((await offered()).sort(), completed.sort());
+    console.log('unit before set data passed');
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
