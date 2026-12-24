@@ -43,6 +43,9 @@ test('a unit name only spelled differently gets its Data Dragon id, an ambiguous
   assert.deepEqual(repair(['DA_Ahri19'], ['DA_19_Ahri', 'DA_19Ahri']).repairs, [], 'two champions have the key');
   assert.deepEqual(repair(['DA_Ahri19', 'DA_19_Ahri'], ['DA_19_Ahri']).repairs, [], 'another unit is that champion');
   assert.deepEqual(repair(['DA_Ahri19'], ['DA_18_Ahri']).repairs, [], 'another set');
+  assert.deepEqual(repair(['DA_SeraphineIndie19'], ['DA_19_Seraphine', 'DA_Seraphine19_Indie']).names, ['DA_Seraphine19_Indie'], 'set number in the middle');
+  assert.deepEqual(repair(['DA_Ahri191'], ['DA_Ahri1']).repairs, [], 'part of a longer number is not the set number');
+  assert.deepEqual(repair(['DA_Ahri19', 'DA_19Ahri'], ['DA_19_Ahri']).repairs, [], 'two units would be the same champion');
   assert.deepEqual(repair(['DA_Rakan19_Clone', undefined], ['DA_Rakan19']).repairs, []);
 });
 

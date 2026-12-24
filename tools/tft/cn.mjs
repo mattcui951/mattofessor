@@ -123,21 +123,21 @@ export async function staticData() {
 /**
  * Static data with each unit name that is only spelled differently from Data Dragon's put right
  * (`DA_Ahri19` is `DA_19_Ahri`), and the list of those repairs. A name is repaired only when exactly
- * one champion fits and no other Tencent unit is that champion; any other unknown name stays.
+ * one champion fits and no other Tencent unit is or would become it; any other unknown name stays.
  */
 export function repairUnits(st, dd) {
   const set = String(st.season).split('.S')[1];
-  const key = (name) => name.replace(/^DA/, '').replaceAll('_', '').replace(new RegExp(`^${set}|${set}$`), '').toLowerCase();
+  const key = (name) => name.replace(/^DA/, '').replaceAll('_', '').replace(new RegExp(`(?<!\\d)${set}(?!\\d)`), '').toLowerCase();
   const names = new Set(st.chess.data.map((c) => c.hero_EN_name));
-  const repairs = [];
-  const data = st.chess.data.map((c) => {
-    const from = c.hero_EN_name;
-    if (!from || dd.champs.includes(from)) return c;
-    const fits = dd.champs.filter((id) => key(id) === key(from));
-    if (fits.length !== 1 || names.has(fits[0])) return c;
-    repairs.push({ id: c.chessId, from, to: fits[0] });
-    return { ...c, hero_EN_name: fits[0] };
-  });
+  const found = [];
+  for (const { chessId: id, hero_EN_name: from } of st.chess.data) {
+    if (!from || dd.champs.includes(from)) continue;
+    const fits = dd.champs.filter((c) => key(c) === key(from));
+    if (fits.length === 1 && !names.has(fits[0])) found.push({ id, from, to: fits[0] });
+  }
+  const repairs = found.filter((r) => found.every((o) => o === r || o.to !== r.to));
+  const to = new Map(repairs.map((r) => [r.id, r.to]));
+  const data = st.chess.data.map((c) => (to.has(c.chessId) ? { ...c, hero_EN_name: to.get(c.chessId) } : c));
   return { st: { ...st, chess: { ...st.chess, data } }, repairs };
 }
 
