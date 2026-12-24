@@ -120,7 +120,28 @@ export async function staticData() {
   return { version: chess.version, season: chess.season, time: chess.time, chess, race, job, equip, hex };
 }
 
-/** Numeric id to Data Dragon id, for units and traits. */
+/**
+ * Static data with each unit name that is only spelled differently from Data Dragon's put right
+ * (`DA_Ahri19` is `DA_19_Ahri`), and the list of those repairs. A name is repaired only when exactly
+ * one champion fits and no other Tencent unit is that champion; any other unknown name stays.
+ */
+export function repairUnits(st, dd) {
+  const set = String(st.season).split('.S')[1];
+  const key = (name) => name.replace(/^DA/, '').replaceAll('_', '').replace(new RegExp(`^${set}|${set}$`), '').toLowerCase();
+  const names = new Set(st.chess.data.map((c) => c.hero_EN_name));
+  const repairs = [];
+  const data = st.chess.data.map((c) => {
+    const from = c.hero_EN_name;
+    if (!from || dd.champs.includes(from)) return c;
+    const fits = dd.champs.filter((id) => key(id) === key(from));
+    if (fits.length !== 1 || names.has(fits[0])) return c;
+    repairs.push({ id: c.chessId, from, to: fits[0] });
+    return { ...c, hero_EN_name: fits[0] };
+  });
+  return { st: { ...st, chess: { ...st.chess, data } }, repairs };
+}
+
+/** Numeric id to Data Dragon id, for units and traits. Give it repaired static data (`repairUnits`). */
 export function idMaps(st) {
   const units = new Map(st.chess.data.filter((c) => c.hero_EN_name).map((c) => [c.chessId, c.hero_EN_name]));
   const traits = new Map([...st.race.data, ...st.job.data].map((t) => [t.traitId, t.characterid]));

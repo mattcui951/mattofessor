@@ -233,6 +233,11 @@ test('buildFiles: eight files, names from Data Dragon, translated through the me
   assert.deepEqual(Object.keys(done.files.en.units.DA_Graves19).sort(), ['ability', 'cost', 'name', 'role', 'stats', 'traits']);
 });
 
+test('zhModel: a unit Tencent spells differently is under its Data Dragon id', () => {
+  const renamed = { ...st, season: '2026.S19', chess: { ...st.chess, data: st.chess.data.map((c) => (c.hero_EN_name === 'DA_Graves19' ? { ...c, hero_EN_name: 'DA_19_Graves' } : c)) } };
+  assert.deepEqual(zhModel(renamed, dd).units, zhModel(st, dd).units);
+});
+
 test('buildRefs with replaceable fetchers', async () => {
   const { files, report } = await buildRefs(st, dd, header, {
     fetchLocale: async (v, loc) => locales[Object.entries({ en: 'en_US', es: 'es_ES', fr: 'fr_FR', ja: 'ja_JP', ko: 'ko_KR', ru: 'ru_RU', zh: 'zh_CN', zh_tw: 'zh_TW' }).find(([, x]) => x === loc)[0]],

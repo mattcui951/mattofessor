@@ -104,13 +104,63 @@ test('old patch: details from another patch are left out, and too many stop the 
   assert.equal(files.all.comps.length, raw.tiers.all.list.main_traits_data.length - 1);
 });
 
-test('missing ids: a comp whose carry is unknown is dropped and counted; too many stop the run', () => {
+test('missing ids: a comp whose carry is unknown is dropped and counted; one id past 25% stops the run', () => {
   const raw = fixture();
-  raw.tiers.all.list.main_traits_data[1].info.main_c_chess_id = '999999';
-  assert.throws(() => buildCn(raw, dd), (e) => e instanceof BuildError && /unit 999999/.test(e.message));
+  const groups = raw.tiers.all.list.main_traits_data;
+  groups[1].info.main_c_chess_id = '999999';
   const { files, report } = buildCn(raw, dd, { maxDropped: 0.5 });
   assert.equal(files.all.hidden.unknownIds, 1);
   assert.deepEqual(report.tiers.all.unknown, ['unit 999999']);
+  groups[2].info.main_c_chess_id = '999999';
+  assert.throws(() => buildCn(raw, dd), (e) => e instanceof BuildError && /unit 999999/.test(e.message));
+});
+
+/** The fixture with 20 comps for all ranks (its own ones repeated), the first of them with these carries. */
+const twenty = (carries) => {
+  const raw = fixture();
+  const t = raw.tiers.all;
+  const repeat = (list) => Array.from({ length: 20 }, (_, i) => structuredClone(list[i % list.length]));
+  t.list.main_traits_data = repeat(t.list.main_traits_data);
+  t.details = repeat(t.details);
+  carries.forEach((id, i) => { t.list.main_traits_data[i].info.main_c_chess_id = id; });
+  return raw;
+};
+
+test('missing ids: one unknown id over up to 25% of the comps does not stop the run', () => {
+  const lines = [];
+  const { files } = buildCn(twenty(Array(5).fill('999999')), dd, { log: (l) => lines.push(l) });
+  assert.equal(files.all.comps.length, 15);
+  assert.equal(files.all.hidden.unknownIds, 5);
+  assert.deepEqual(lines, ['::warning::all: 5 of 20 comps left out for one unknown id: unit 999999']);
+  assert.throws(() => buildCn(twenty(Array(6).fill('999999')), dd), (e) => e instanceof BuildError && /6 of 20 comps lost/.test(e.message));
+});
+
+test('missing ids: beside the most common unknown id, more than 10% lost stops the run', () => {
+  // 4 of 20 lost, under 25%: 3 are not the most common id's.
+  assert.throws(() => buildCn(twenty(['999991', '999992', '999993', '999994']), dd), (e) => e instanceof BuildError && /4 of 20 comps lost/.test(e.message));
+  const { files } = buildCn(twenty(['999991', '999991', '999992', '999993']), dd);
+  assert.equal(files.all.hidden.unknownIds, 4);
+});
+
+test('missing ids: failed and other-patch comps are not excused by the most common unknown id', () => {
+  const raw = twenty(['999991']);
+  for (const i of [1, 2, 3]) raw.tiers.all.details[i] = { error: 'HTTP 502' };
+  assert.throws(() => buildCn(raw, dd), (e) => e instanceof BuildError && /failed 3/.test(e.message));
+});
+
+test('renamed unit: Tencent spelling a unit differently changes nothing published', () => {
+  const raw = fixture();
+  const before = buildCn(raw, dd);
+  // Everywhere Tencent names the unit: its static data and its rankings.
+  const renamed = JSON.parse(JSON.stringify(raw).replaceAll('"DA_19_Ahri"', '"DA_Ahri19"'));
+  const lines = [];
+  const after = buildCn(renamed, dd, { log: (l) => lines.push(l) });
+  for (const k of ['files', 'stats', 'set', 'days']) assert.deepEqual(after[k], before[k], k);
+  assert.ok(after.files.master.comps.some((c) => c.carry === 'DA_19_Ahri'));
+  assert.ok(after.stats.all.units.some((u) => u.unit === 'DA_19_Ahri'));
+  assert.equal(after.files.master.hidden.unknownIds, 0);
+  assert.deepEqual(after.report.repairs, [{ id: '100572', from: 'DA_Ahri19', to: 'DA_19_Ahri' }]);
+  assert.deepEqual(lines, ['::warning::Tencent unit 100572 is named DA_Ahri19; using DA_19_Ahri']);
 });
 
 test('missing ids: an unknown augment drops only that row', () => {

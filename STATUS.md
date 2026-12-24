@@ -200,7 +200,7 @@ Version: 1.0.43
   hints); augments show average place and share only, never a win rate; each page has a kill switch
   in `index.json` `flags`. Survey and plan: `.lavish/tft-metatft-parity.html`,
   `.lavish/tft-mode-plan.html`.
-  Data (`tools/tft/`, 96 fixture tests): per bracket a comp file and a stats file, per patch a set
+  Data (`tools/tft/`, 102 fixture tests): per bracket a comp file and a stats file, per patch a set
   file, per bracket a daily history (comps from 2026-12-13, units backfilled 10 days from Tencent's
   day window). Tencent's listed comps cover about 38% of boards and place better than average; the
   app says so. Unit and item board counts are estimates (Tencent gives shares of unit appearances);
@@ -214,6 +214,11 @@ Version: 1.0.43
   "Copy image" inside the Tauri window; builder keyboard placement by Tab; standard levelling plans
   rest on two community guides (sources in `src/lib/tft-guide.ts`). Trends for comps need a few
   days of history.
+  The Chinese data stopped after 2026-12-16 because Tencent's static file named Ahri `DA_Ahri19` where
+  Data Dragon has `DA_19_Ahri`, so more than 10% of the comps had an unknown unit and no run published.
+  A unit name that is only spelled differently now gets its Data Dragon id, and comps lost to a tier's most
+  common unknown id no longer count towards the 10% limit, but a run still fails when more than 25% are lost in all.
+  The Riot ingest (`tft-riot.yml`) stays off until a TFT key is approved.
 
 - Code signing, so antivirus stops flagging the installer: apply to SignPath Foundation (free for OSI-licensed projects; the user applies with their own account). It also needs a "Code signing policy" section in README with their credit line, team roles and a privacy statement (the app contacts Riot, op.gg, Community Dragon, Tencent and GitHub; update checks can be turned off), and every release approved by hand in SignPath. Check first that nothing bundled is non-OSI (the CC BY-SA wiki lines in mayhem.json). Then sign in release.yml. Meanwhile: report the false positive to Huorong and Microsoft per version.
 

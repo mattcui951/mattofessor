@@ -247,7 +247,8 @@ const lifeStats = (c) => {
  * Everything the files say, in Chinese: units, traits, items and augments of Tencent's static data
  * that Data Dragon knows, with the numbers. `cd` maps CommunityDragon apiName to `effects`.
  */
-export function zhModel(st, dd, cd = new Map()) {
+export function zhModel(tencent, dd, cd = new Map()) {
+  const { st } = cn.repairUnits(tencent, dd);
   const S = staticLookups(st, dd);
   const recipes = cn.recipes(st);
   const skipped = { units: [], traits: [], items: [], augments: [] };

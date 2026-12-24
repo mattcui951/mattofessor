@@ -17,7 +17,8 @@
 // and the rest is still published.
 //
 // The run fails, and the branch keeps its last good copy, when Tencent's patch is not Data
-// Dragon's, when no comps come back, or when too many comps fail or have unknown ids.
+// Dragon's, when no comps come back, or when too many comps fail or have unknown ids (one unknown
+// id alone may cost more comps than the rest: MAX_DROPPED, MAX_LOST).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,8 +46,12 @@ export const FLOORS = { comp: 150, build: 150, option: 30 };
  */
 export const RANK_SHARE = 0.0005;
 
-/** Share of a tier's comps that may fail or have unknown ids before the run fails. */
+/** Share of a tier's comps that may fail or have unknown ids before the run fails, not counting
+ *  those lost to the tier's most common unknown id: one new or renamed unit must not stop the data. */
 export const MAX_DROPPED = 0.1;
+
+/** Share of a tier's comps that may be lost in all, that id's included. */
+export const MAX_LOST = 0.25;
 
 /** Placements 1-8 spread evenly have this standard deviation; real comps spread less, so the
  *  interval this gives is a little wider than the true one. */
@@ -432,12 +437,13 @@ export function tierBoards(groups) {
 const dateOf = (yyyymmdd) => (/^\d{8}$/.test(yyyymmdd || '') ? `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6)}` : null);
 
 /** The published CN file from one run's raw data. Throws BuildError when it must not publish. */
-export function buildCn(raw, dd, { floors = FLOORS, maxDropped = MAX_DROPPED } = {}) {
-  const st = raw.static;
+export function buildCn(raw, dd, { floors = FLOORS, maxDropped = MAX_DROPPED, log = () => {} } = {}) {
+  const { st, repairs } = cn.repairUnits(raw.static, dd);
   const patch = st.version;
   if (patchOf(dd.version) !== patch) throw new BuildError(`Tencent's static data is patch ${patch}, Data Dragon ${dd.version}: not publishing mixed patches`);
   const L = lookups(st, dd);
-  const report = { patch, tiers: {} };
+  const report = { patch, repairs, tiers: {} };
+  for (const r of repairs) log(`::warning::Tencent unit ${r.id} is named ${r.from}; using ${r.to}`);
   const tiers = {};
   let statDate = null;
 
@@ -464,9 +470,13 @@ export function buildCn(raw, dd, { floors = FLOORS, maxDropped = MAX_DROPPED } =
       }
     });
     const lost = dropped.failed.length + dropped.unknown.length + dropped.otherPatch;
-    if (groups.length && lost / groups.length > maxDropped) {
+    const perId = new Map();
+    for (const u of dropped.unknown) perId.set(u, (perId.get(u) || 0) + 1);
+    const [topId, topLost] = [...perId].sort((a, b) => b[1] - a[1])[0] || [null, 0];
+    if (groups.length && ((lost - topLost) / groups.length > maxDropped || lost / groups.length > MAX_LOST)) {
       throw new BuildError(`${name}: ${lost} of ${groups.length} comps lost (failed ${dropped.failed.length}, unknown ids ${dropped.unknown.length}, other patch ${dropped.otherPatch}): ${[...new Set([...dropped.failed, ...dropped.unknown])].slice(0, 5).join('; ')}`);
     }
+    if (topLost) log(`::warning::${name}: ${topLost} of ${groups.length} comps left out for one unknown id: ${topId}`);
     const rankFloor = Math.max(floors.comp, Math.round(RANK_SHARE * (total || 0)));
     for (const c of comps) c.ranked = c.boards >= rankFloor;
     comps.sort((a, b) => b.ranked - a.ranked || a.avgPlace - b.avgPlace || b.boards - a.boards);
@@ -505,7 +515,13 @@ export function buildCn(raw, dd, { floors = FLOORS, maxDropped = MAX_DROPPED } =
   const days = {};
   report.stats = {};
   report.history = {};
-  const allRk = raw.tiers.all?.rankings;
+  // The rankings name units themselves: the same names are put right in them.
+  const names = new Map(repairs.map((r) => [r.from, r.to]));
+  const rankings = Object.fromEntries(Object.entries(raw.tiers).map(([tier, { rankings: rk }]) => [
+    tier,
+    rk && names.size ? JSON.parse(JSON.stringify(rk), (k, v) => (['hero_id', 'hero_id2'].includes(k) && names.get(v)) || v) : rk,
+  ]));
+  const allRk = rankings.all;
   if (allRk) {
     const compId = (g) => {
       const carry = must(L.unit(g.info.main_c_chess_id), `unit ${g.info.main_c_chess_id}`);
@@ -518,7 +534,7 @@ export function buildCn(raw, dd, { floors = FLOORS, maxDropped = MAX_DROPPED } =
     const prevPatch = Object.values(allRk.units).flatMap((a) => (a.details || []).flatMap((d) => d.list.map((l) => l.cycle))).filter((c) => /^\d+\.\d+$/.test(c) && c !== patch).sort(byPatch).at(0) ?? null;
     report.history.patchDays = k;
     for (const [tier, file] of Object.entries(files)) {
-      const rk = raw.tiers[tier].rankings;
+      const rk = rankings[tier];
       if (!rk) continue;
       try {
         const s = buildTierStats(rk, file, st, dd, header, { floors, maxDropped });
@@ -722,7 +738,7 @@ async function main() {
     fs.mkdirSync(rawDir, { recursive: true });
     fs.writeFileSync(path.join(rawDir, `cn-${raw.fetchedAt.replace(/[:.]/g, '-')}.json.gz`), zlib.gzipSync(JSON.stringify(raw)));
   }
-  const { header, files, report, stats, set, days } = buildCn(raw, dd);
+  const { header, files, report, stats, set, days } = buildCn(raw, dd, { log: console.log });
   // The reference files must never stop the statistics: a failure is logged and the previous ones stay.
   let ref = null;
   try {

@@ -33,6 +33,19 @@ test('saved details are per comp: id is queue#traits$carry', () => {
   });
 });
 
+test('a unit name only spelled differently gets its Data Dragon id, an ambiguous or taken one does not', () => {
+  const repair = (names, champs) => {
+    const st = { season: '2026.S19', chess: { data: names.map((hero_EN_name, i) => ({ chessId: String(i), hero_EN_name })) } };
+    const r = cn.repairUnits(st, { champs });
+    return { names: r.st.chess.data.map((c) => c.hero_EN_name), repairs: r.repairs };
+  };
+  assert.deepEqual(repair(['DA_Ahri19', 'DA_Jhin19'], ['DA_19_Ahri', 'DA_Jhin19']), { names: ['DA_19_Ahri', 'DA_Jhin19'], repairs: [{ id: '0', from: 'DA_Ahri19', to: 'DA_19_Ahri' }] });
+  assert.deepEqual(repair(['DA_Ahri19'], ['DA_19_Ahri', 'DA_19Ahri']).repairs, [], 'two champions have the key');
+  assert.deepEqual(repair(['DA_Ahri19', 'DA_19_Ahri'], ['DA_19_Ahri']).repairs, [], 'another unit is that champion');
+  assert.deepEqual(repair(['DA_Ahri19'], ['DA_18_Ahri']).repairs, [], 'another set');
+  assert.deepEqual(repair(['DA_Rakan19_Clone', undefined], ['DA_Rakan19']).repairs, []);
+});
+
 test('recipes resolve to two components', () => {
   const r = cn.recipes(raw.static);
   assert.ok(r.size > 40);

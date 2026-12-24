@@ -21,8 +21,10 @@ async function dd() {
 }
 
 const st = await cn.staticData();
-const maps = cn.idMaps(st);
 const dragon = await dd();
+const repaired = cn.repairUnits(st, { champs: [...dragon.champs] });
+const maps = cn.idMaps(repaired.st);
+for (const r of repaired.repairs) say(`unit ${r.id} is named ${r.from}; using ${r.to}`);
 say(`Tencent static data: ${st.season} patch ${st.version} (${st.time}); Data Dragon ${dragon.version}`);
 if (!dragon.version.startsWith(st.version + '.')) problems.push(`CN static patch ${st.version} is not Data Dragon's ${dragon.version}`);
 
