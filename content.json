@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T02:32:52Z",
+  "updated": "2026-12-25T17:27:48Z",
   "builds": {
     "5": {
       "starters": [
@@ -2495,5 +2495,716 @@
         "note": ""
       }
     }
-  ]
+  ],
+  "tftGuides": {
+    "DA_19_Ahri~DA_Choreographer19.3+DA_Jazz19.3+DA_KDA19.3": {
+      "patch": "16.24",
+      "updated": "2026-12-25T17:27:48Z",
+      "difficulty": "hard",
+      "plan": [
+        {
+          "stage": "2-1",
+          "action": "level",
+          "level": 4,
+          "note": {}
+        },
+        {
+          "stage": "2-5",
+          "action": "level",
+          "level": 5,
+          "note": {}
+        },
+        {
+          "stage": "3-2",
+          "action": "level",
+          "level": 6,
+          "note": {}
+        },
+        {
+          "stage": "3-5",
+          "action": "level",
+          "level": 7,
+          "note": {
+            "en": "Wait for 30+ gold",
+            "es": "Espera a tener 30+ de oro",
+            "fr": "Attendez 30+ or",
+            "ja": "30ゴールド以上になるまで待つ",
+            "ko": "30골드 이상이 될 때까지 기다리기",
+            "ru": "Дождитесь 30+ золота",
+            "zh": "至少存够 30 金币再升级",
+            "zh-TW": "至少存到 30 金幣再升等"
+          }
+        },
+        {
+          "stage": "4-2",
+          "action": "level",
+          "level": 8,
+          "note": {
+            "en": "Stabilise first, then level",
+            "es": "Estabiliza primero y luego sube",
+            "fr": "Stabilisez d'abord, puis montez",
+            "ja": "まず安定させてからレベルアップ",
+            "ko": "먼저 안정화한 뒤 레벨 업",
+            "ru": "Сначала стабилизируйтесь, потом повышайте уровень",
+            "zh": "先稳住场面，再升级",
+            "zh-TW": "先穩住場面，再升等"
+          }
+        },
+        {
+          "stage": "5-2",
+          "action": "level",
+          "level": 9,
+          "note": {}
+        },
+        {
+          "stage": "5-2",
+          "action": "roll",
+          "level": null,
+          "note": {
+            "en": "Roll down to find the carry and stabilise",
+            "es": "Tira todo para encontrar al carry y estabilizar",
+            "fr": "Roulez pour trouver le carry et stabiliser",
+            "ja": "ロールダウンしてキャリーを探し、安定させる",
+            "ko": "리롤로 캐리를 찾고 안정화",
+            "ru": "Ролльте, чтобы найти керри и стабилизироваться",
+            "zh": "大D找主C，稳住场面",
+            "zh-TW": "大刷找主力輸出，穩住場面"
+          }
+        }
+      ],
+      "early": [],
+      "tips": {
+        "en": [
+          "In the best-placing builds, Ahri holds Jeweled Gauntlet, Spear of Shojin and Striker's Flail.",
+          "Give the next items to Garen: Crownguard, Gargoyle Stoneplate and Sterak's Gage.",
+          "The comp most often finishes at level 10. Nidalee is the most common tenth unit.",
+          "Rakan is the other common choice for the tenth unit."
+        ],
+        "zh": [
+          "名次最好的构筑里，阿狸带珠光护手、朔极之矛和强袭者的链枷。",
+          "其次把装备给盖伦：冕卫、石像鬼石板甲和斯特拉克的挑战护手。",
+          "这套阵容最常停在10级，第10个单位最常见的是奈德丽。",
+          "第10个单位也常用洛。"
+        ]
+      },
+      "name": {}
+    },
+    "DA_Jax19~DA_Bodyguard19.6+DA_KDA19.5": {
+      "patch": "16.24",
+      "updated": "2026-12-25T17:27:48Z",
+      "difficulty": "easy",
+      "plan": [
+        {
+          "stage": "2-1",
+          "action": "level",
+          "level": 4,
+          "note": {
+            "en": "Only if you have a copy of the carry and a slammable item",
+            "es": "Solo con una copia del carry y un objeto listo para montar",
+            "fr": "Seulement avec un exemplaire du carry et un objet à assembler",
+            "ja": "キャリーが1体あり、すぐ完成できるアイテムがある場合のみ",
+            "ko": "캐리 한 장과 바로 만들 수 있는 아이템이 있을 때만",
+            "ru": "Только если есть копия керри и предмет, который можно сразу собрать",
+            "zh": "有一张主C，且能合出一件马上能用的装备时才升级",
+            "zh-TW": "手上有一張主力輸出，且能直接合出一件用得上的裝備時才升等"
+          }
+        },
+        {
+          "stage": "2-5",
+          "action": "level",
+          "level": 5,
+          "note": {
+            "en": "Only if you have a copy of the carry and a slammable item",
+            "es": "Solo con una copia del carry y un objeto listo para montar",
+            "fr": "Seulement avec un exemplaire du carry et un objet à assembler",
+            "ja": "キャリーが1体あり、すぐ完成できるアイテムがある場合のみ",
+            "ko": "캐리 한 장과 바로 만들 수 있는 아이템이 있을 때만",
+            "ru": "Только если есть копия керри и предмет, который можно сразу собрать",
+            "zh": "有一张主C，且能合出一件马上能用的装备时才升级",
+            "zh-TW": "手上有一張主力輸出，且能直接合出一件用得上的裝備時才升等"
+          }
+        },
+        {
+          "stage": "3-2",
+          "action": "level",
+          "level": 6,
+          "note": {}
+        },
+        {
+          "stage": "3-2",
+          "action": "slowroll",
+          "level": null,
+          "note": {
+            "en": "Slow roll: keep 50+ gold until the carry is 3-star",
+            "es": "Reroll lento: mantén 50+ de oro hasta tener el carry a 3 estrellas",
+            "fr": "Roll lent : gardez 50+ or jusqu'au carry 3 étoiles",
+            "ja": "スローロール: キャリーが★3になるまで50ゴールド以上を保つ",
+            "ko": "슬로우 롤: 캐리가 3성이 될 때까지 50골드 이상 유지",
+            "ru": "Медленный ролл: держите 50+ золота, пока керри не станет 3-звёздочным",
+            "zh": "卡 50 金币慢D，直到主C三星",
+            "zh-TW": "留 50 金幣吃利息，慢刷到主力輸出三星"
+          }
+        },
+        {
+          "stage": "4-5",
+          "action": "level",
+          "level": 7,
+          "note": {
+            "en": "Only if your board and health are stable",
+            "es": "Solo si tu tablero y tu vida están estables",
+            "fr": "Seulement si votre plateau et vos PV sont stables",
+            "ja": "ボードと体力が安定している場合のみ",
+            "ko": "보드와 체력이 안정적일 때만",
+            "ru": "Только если расстановка и здоровье стабильны",
+            "zh": "场面和血量都稳了再升级",
+            "zh-TW": "場面和血量都穩了再升等"
+          }
+        },
+        {
+          "stage": "5-2",
+          "action": "level",
+          "level": 8,
+          "note": {
+            "en": "Only if your board and health are stable",
+            "es": "Solo si tu tablero y tu vida están estables",
+            "fr": "Seulement si votre plateau et vos PV sont stables",
+            "ja": "ボードと体力が安定している場合のみ",
+            "ko": "보드와 체력이 안정적일 때만",
+            "ru": "Только если расстановка и здоровье стабильны",
+            "zh": "场面和血量都稳了再升级",
+            "zh-TW": "場面和血量都穩了再升等"
+          }
+        }
+      ],
+      "early": [
+        {
+          "stage": "2-1",
+          "units": [
+            "DA_Jax19",
+            "DA_Kennen19",
+            "DA_Lillia19",
+            "DA_Seraphine19_Indie"
+          ],
+          "items": {
+            "DA_Jax19": [
+              "DA_Bloodthirster",
+              "DA_SpearOfShojin",
+              "DA_TitansResolve"
+            ],
+            "DA_Seraphine19_Indie": [
+              "DA_Morellonomicon",
+              "DA_SpearOfShojin",
+              "DA_VoidStaff"
+            ]
+          }
+        },
+        {
+          "stage": "2-5",
+          "units": [
+            "DA_Jax19",
+            "DA_Kennen19",
+            "DA_Lillia19",
+            "DA_Nasus19",
+            "DA_Seraphine19_Indie"
+          ],
+          "items": {
+            "DA_Jax19": [
+              "DA_Bloodthirster",
+              "DA_SpearOfShojin",
+              "DA_TitansResolve"
+            ],
+            "DA_Seraphine19_Indie": [
+              "DA_Morellonomicon",
+              "DA_SpearOfShojin",
+              "DA_VoidStaff"
+            ]
+          }
+        },
+        {
+          "stage": "3-2",
+          "units": [
+            "DA_Jax19",
+            "DA_Kennen19",
+            "DA_KSante19",
+            "DA_Lillia19",
+            "DA_Nasus19",
+            "DA_Seraphine19_Indie"
+          ],
+          "items": {
+            "DA_Jax19": [
+              "DA_Bloodthirster",
+              "DA_SpearOfShojin",
+              "DA_TitansResolve"
+            ],
+            "DA_Seraphine19_Indie": [
+              "DA_Morellonomicon",
+              "DA_SpearOfShojin",
+              "DA_VoidStaff"
+            ]
+          }
+        },
+        {
+          "stage": "4-5",
+          "units": [
+            "DA_Jax19",
+            "DA_Kennen19",
+            "DA_KSante19",
+            "DA_Leona19",
+            "DA_Lillia19",
+            "DA_Nasus19",
+            "DA_Seraphine19_Indie"
+          ],
+          "items": {
+            "DA_Jax19": [
+              "DA_Bloodthirster",
+              "DA_SpearOfShojin",
+              "DA_TitansResolve"
+            ],
+            "DA_Seraphine19_Indie": [
+              "DA_Morellonomicon",
+              "DA_SpearOfShojin",
+              "DA_VoidStaff"
+            ]
+          }
+        }
+      ],
+      "tips": {
+        "en": [
+          "In the best-placing builds, Jax holds Bloodthirster, Spear of Shojin and Titan's Resolve.",
+          "Give the next items to Seraphine: Morellonomicon, Spear of Shojin and Void Staff.",
+          "The comp most often finishes at level 9, where Zeri joins the level 8 board."
+        ],
+        "zh": [
+          "名次最好的构筑里，贾克斯带饮血剑、朔极之矛和泰坦的坚决。",
+          "其次把装备给萨勒芬妮：莫雷洛秘典、朔极之矛和虚空之杖。",
+          "这套阵容最常停在9级，比8级阵容多一个泽丽。"
+        ]
+      },
+      "name": {}
+    },
+    "DA_Kobuko19~DA_GlitterBomb19.5+DA_Choreographer19.3": {
+      "patch": "16.24",
+      "updated": "2026-12-25T17:27:48Z",
+      "difficulty": "easy",
+      "plan": [
+        {
+          "stage": "2-1",
+          "action": "hold",
+          "level": null,
+          "note": {
+            "en": "Do not level yet: save gold",
+            "es": "No subas aún: guarda oro",
+            "fr": "Ne montez pas encore : gardez l'or",
+            "ja": "まだレベルを上げず、ゴールドを温存",
+            "ko": "아직 레벨을 올리지 말고 골드를 모으세요",
+            "ru": "Пока не повышайте уровень: копите золото",
+            "zh": "先别升级，存钱",
+            "zh-TW": "先別升等，存錢"
+          }
+        },
+        {
+          "stage": "2-5",
+          "action": "level",
+          "level": 5,
+          "note": {}
+        },
+        {
+          "stage": "3-1",
+          "action": "slowroll",
+          "level": null,
+          "note": {
+            "en": "Slow roll to about 32 gold, keeping interest",
+            "es": "Reroll lento hasta unos 32 de oro, conservando el interés",
+            "fr": "Roll lent jusqu'à environ 32 or en gardant les intérêts",
+            "ja": "利子を保ちつつ約32ゴールドまでスローロール",
+            "ko": "이자를 유지하며 약 32골드까지 슬로우 롤",
+            "ru": "Медленный ролл до примерно 32 золота с сохранением процентов",
+            "zh": "慢D到剩 32 金币左右，留钱吃利息",
+            "zh-TW": "慢刷到剩 32 金幣左右，留錢吃利息"
+          }
+        },
+        {
+          "stage": "3-5",
+          "action": "roll",
+          "level": null,
+          "note": {
+            "en": "Roll down hard",
+            "es": "Tira todo con fuerza",
+            "fr": "Roulez à fond",
+            "ja": "一気にロールダウン",
+            "ko": "끝까지 리롤",
+            "ru": "Ролльте на всё",
+            "zh": "这回合大D一波",
+            "zh-TW": "這回合大刷一波"
+          }
+        },
+        {
+          "stage": "4-1",
+          "action": "level",
+          "level": 6,
+          "note": {
+            "en": "Level now if the carry has not hit yet",
+            "es": "Sube ahora si el carry aún no ha salido",
+            "fr": "Montez maintenant si le carry n'est pas encore là",
+            "ja": "キャリーがまだ揃っていなければ今レベルアップ",
+            "ko": "캐리가 아직 안 나왔다면 지금 레벨 업",
+            "ru": "Повышайте уровень сейчас, если керри ещё не пришёл",
+            "zh": "主C还没三星的话，现在就升级",
+            "zh-TW": "主力輸出還沒三星的話，現在就升等"
+          }
+        }
+      ],
+      "early": [
+        {
+          "stage": "2-1",
+          "units": [
+            "DA_Kobuko19",
+            "DA_Lulu19",
+            "DA_Seraphine19_Indie",
+            "DA_Ziggs19"
+          ],
+          "items": {
+            "DA_Kobuko19": [
+              "DA_GargoyleStoneplate",
+              "DA_SpiritVisage",
+              "DA_WarmogsArmor"
+            ]
+          }
+        },
+        {
+          "stage": "2-5",
+          "units": [
+            "DA_Kobuko19",
+            "DA_Lulu19",
+            "DA_Seraphine19_Indie",
+            "DA_Tristana19",
+            "DA_Ziggs19"
+          ],
+          "items": {
+            "DA_Kobuko19": [
+              "DA_GargoyleStoneplate",
+              "DA_SpiritVisage",
+              "DA_WarmogsArmor"
+            ]
+          }
+        },
+        {
+          "stage": "4-1",
+          "units": [
+            "DA_Kobuko19",
+            "DA_Lulu19",
+            "DA_Seraphine19_Indie",
+            "DA_Swain19",
+            "DA_Tristana19",
+            "DA_Ziggs19"
+          ],
+          "items": {
+            "DA_Kobuko19": [
+              "DA_GargoyleStoneplate",
+              "DA_SpiritVisage",
+              "DA_WarmogsArmor"
+            ]
+          }
+        }
+      ],
+      "tips": {
+        "en": [
+          "In the best-placing builds, Kobuko holds Gargoyle Stoneplate, Spirit Visage and Warmog's Armor.",
+          "Give the next items to Teemo: Jeweled Gauntlet, Spear of Shojin and Striker's Flail.",
+          "The comp most often finishes at level 9, where Nidalee joins the level 8 board.",
+          "Rell is the most common flex unit: an extra tenth unit, or the ninth unit in Nidalee's place."
+        ],
+        "zh": [
+          "名次最好的构筑里，可酷伯带石像鬼石板甲、振奋盔甲和狂徒铠甲。",
+          "其次把装备给提莫：珠光护手、朔极之矛和强袭者的链枷。",
+          "这套阵容最常停在9级，比8级阵容多一个奈德丽。",
+          "最常见的灵活位是芮尔：可以作为第10个单位加入，也可以在9级顶替奈德丽。"
+        ]
+      },
+      "name": {}
+    },
+    "DA_Qiyana19~DA_KDA19.7+DA_Renegade19.5+DA_TrueDamage19.3": {
+      "patch": "16.24",
+      "updated": "2026-12-25T17:27:48Z",
+      "difficulty": "easy",
+      "plan": [
+        {
+          "stage": "2-1",
+          "action": "level",
+          "level": 4,
+          "note": {
+            "en": "Only if you have a copy of the carry and a slammable item",
+            "es": "Solo con una copia del carry y un objeto listo para montar",
+            "fr": "Seulement avec un exemplaire du carry et un objet à assembler",
+            "ja": "キャリーが1体あり、すぐ完成できるアイテムがある場合のみ",
+            "ko": "캐리 한 장과 바로 만들 수 있는 아이템이 있을 때만",
+            "ru": "Только если есть копия керри и предмет, который можно сразу собрать",
+            "zh": "有一张主C，且能合出一件马上能用的装备时才升级",
+            "zh-TW": "手上有一張主力輸出，且能直接合出一件用得上的裝備時才升等"
+          }
+        },
+        {
+          "stage": "2-5",
+          "action": "level",
+          "level": 5,
+          "note": {
+            "en": "Only if you have a copy of the carry and a slammable item",
+            "es": "Solo con una copia del carry y un objeto listo para montar",
+            "fr": "Seulement avec un exemplaire du carry et un objet à assembler",
+            "ja": "キャリーが1体あり、すぐ完成できるアイテムがある場合のみ",
+            "ko": "캐리 한 장과 바로 만들 수 있는 아이템이 있을 때만",
+            "ru": "Только если есть копия керри и предмет, который можно сразу собрать",
+            "zh": "有一张主C，且能合出一件马上能用的装备时才升级",
+            "zh-TW": "手上有一張主力輸出，且能直接合出一件用得上的裝備時才升等"
+          }
+        },
+        {
+          "stage": "3-2",
+          "action": "level",
+          "level": 6,
+          "note": {}
+        },
+        {
+          "stage": "3-2",
+          "action": "slowroll",
+          "level": null,
+          "note": {
+            "en": "Slow roll: keep 50+ gold until the carry is 3-star",
+            "es": "Reroll lento: mantén 50+ de oro hasta tener el carry a 3 estrellas",
+            "fr": "Roll lent : gardez 50+ or jusqu'au carry 3 étoiles",
+            "ja": "スローロール: キャリーが★3になるまで50ゴールド以上を保つ",
+            "ko": "슬로우 롤: 캐리가 3성이 될 때까지 50골드 이상 유지",
+            "ru": "Медленный ролл: держите 50+ золота, пока керри не станет 3-звёздочным",
+            "zh": "卡 50 金币慢D，直到主C三星",
+            "zh-TW": "留 50 金幣吃利息，慢刷到主力輸出三星"
+          }
+        },
+        {
+          "stage": "4-5",
+          "action": "level",
+          "level": 7,
+          "note": {
+            "en": "Only if your board and health are stable",
+            "es": "Solo si tu tablero y tu vida están estables",
+            "fr": "Seulement si votre plateau et vos PV sont stables",
+            "ja": "ボードと体力が安定している場合のみ",
+            "ko": "보드와 체력이 안정적일 때만",
+            "ru": "Только если расстановка и здоровье стабильны",
+            "zh": "场面和血量都稳了再升级",
+            "zh-TW": "場面和血量都穩了再升等"
+          }
+        },
+        {
+          "stage": "5-2",
+          "action": "level",
+          "level": 8,
+          "note": {
+            "en": "Only if your board and health are stable",
+            "es": "Solo si tu tablero y tu vida están estables",
+            "fr": "Seulement si votre plateau et vos PV sont stables",
+            "ja": "ボードと体力が安定している場合のみ",
+            "ko": "보드와 체력이 안정적일 때만",
+            "ru": "Только если расстановка и здоровье стабильны",
+            "zh": "场面和血量都稳了再升级",
+            "zh-TW": "場面和血量都穩了再升等"
+          }
+        }
+      ],
+      "early": [
+        {
+          "stage": "2-1",
+          "units": [
+            "DA_Evelynn19",
+            "DA_Kennen19",
+            "DA_Lillia19",
+            "DA_Qiyana19"
+          ],
+          "items": {
+            "DA_Evelynn19": [
+              "DA_NashorsTooth",
+              "DA_RabadonsDeathcap",
+              "DA_StrikersFlail"
+            ],
+            "DA_Qiyana19": [
+              "DA_EdgeOfNight",
+              "DA_HandOfJustice",
+              "DA_HandOfJustice"
+            ]
+          }
+        },
+        {
+          "stage": "2-5",
+          "units": [
+            "DA_Ekko19",
+            "DA_Evelynn19",
+            "DA_Gragas19",
+            "DA_Kennen19",
+            "DA_Qiyana19"
+          ],
+          "items": {
+            "DA_Evelynn19": [
+              "DA_NashorsTooth",
+              "DA_RabadonsDeathcap",
+              "DA_StrikersFlail"
+            ],
+            "DA_Qiyana19": [
+              "DA_EdgeOfNight",
+              "DA_HandOfJustice",
+              "DA_HandOfJustice"
+            ]
+          }
+        },
+        {
+          "stage": "3-2",
+          "units": [
+            "DA_Ekko19",
+            "DA_Evelynn19",
+            "DA_Gragas19",
+            "DA_Kennen19",
+            "DA_Qiyana19",
+            "DA_Samira19"
+          ],
+          "items": {
+            "DA_Evelynn19": [
+              "DA_NashorsTooth",
+              "DA_RabadonsDeathcap",
+              "DA_StrikersFlail"
+            ],
+            "DA_Qiyana19": [
+              "DA_EdgeOfNight",
+              "DA_HandOfJustice",
+              "DA_HandOfJustice"
+            ]
+          }
+        },
+        {
+          "stage": "4-5",
+          "units": [
+            "DA_Ekko19",
+            "DA_Evelynn19",
+            "DA_Gragas19",
+            "DA_Graves19",
+            "DA_Kennen19",
+            "DA_Leona19",
+            "DA_Qiyana19"
+          ],
+          "items": {
+            "DA_Evelynn19": [
+              "DA_NashorsTooth",
+              "DA_RabadonsDeathcap",
+              "DA_StrikersFlail"
+            ],
+            "DA_Qiyana19": [
+              "DA_EdgeOfNight",
+              "DA_HandOfJustice",
+              "DA_HandOfJustice"
+            ]
+          }
+        }
+      ],
+      "tips": {
+        "en": [
+          "In the best-placing builds, Qiyana holds Edge of Night and two Hand Of Justice.",
+          "Give the next items to Evelynn: Nashor's Tooth, Rabadon's Deathcap and Striker's Flail.",
+          "The comp most often finishes at level 9, where Pyke joins the level 8 board."
+        ],
+        "zh": [
+          "名次最好的构筑里，奇亚娜带一件夜之锋刃和两件正义之手。",
+          "其次把装备给伊芙琳：纳什之牙、灭世者的死亡之帽和强袭者的链枷。",
+          "这套阵容最常停在9级，比8级阵容多一个派克。"
+        ]
+      },
+      "name": {}
+    },
+    "DA_Vayne19~DA_Juggernaut19.4+DA_Trickshot19.4+DA_DemonVision19.3+DA_OceanSong19.3+DA_Pentakill19.3+DA_Renegade19.3": {
+      "patch": "16.24",
+      "updated": "2026-12-25T17:27:48Z",
+      "difficulty": "hard",
+      "plan": [
+        {
+          "stage": "2-1",
+          "action": "level",
+          "level": 4,
+          "note": {}
+        },
+        {
+          "stage": "2-5",
+          "action": "level",
+          "level": 5,
+          "note": {}
+        },
+        {
+          "stage": "3-2",
+          "action": "level",
+          "level": 6,
+          "note": {}
+        },
+        {
+          "stage": "3-5",
+          "action": "level",
+          "level": 7,
+          "note": {
+            "en": "Wait for 30+ gold",
+            "es": "Espera a tener 30+ de oro",
+            "fr": "Attendez 30+ or",
+            "ja": "30ゴールド以上になるまで待つ",
+            "ko": "30골드 이상이 될 때까지 기다리기",
+            "ru": "Дождитесь 30+ золота",
+            "zh": "至少存够 30 金币再升级",
+            "zh-TW": "至少存到 30 金幣再升等"
+          }
+        },
+        {
+          "stage": "4-2",
+          "action": "level",
+          "level": 8,
+          "note": {
+            "en": "Stabilise first, then level",
+            "es": "Estabiliza primero y luego sube",
+            "fr": "Stabilisez d'abord, puis montez",
+            "ja": "まず安定させてからレベルアップ",
+            "ko": "먼저 안정화한 뒤 레벨 업",
+            "ru": "Сначала стабилизируйтесь, потом повышайте уровень",
+            "zh": "先稳住场面，再升级",
+            "zh-TW": "先穩住場面，再升等"
+          }
+        },
+        {
+          "stage": "5-2",
+          "action": "level",
+          "level": 9,
+          "note": {}
+        },
+        {
+          "stage": "5-2",
+          "action": "roll",
+          "level": null,
+          "note": {
+            "en": "Roll down to find the carry and stabilise",
+            "es": "Tira todo para encontrar al carry y estabilizar",
+            "fr": "Roulez pour trouver le carry et stabiliser",
+            "ja": "ロールダウンしてキャリーを探し、安定させる",
+            "ko": "리롤로 캐리를 찾고 안정화",
+            "ru": "Ролльте, чтобы найти керри и стабилизироваться",
+            "zh": "大D找主C，稳住场面",
+            "zh-TW": "大刷找主力輸出，穩住場面"
+          }
+        }
+      ],
+      "early": [],
+      "tips": {
+        "en": [
+          "In the best-placing builds, Vayne holds Guinsoo's Rageblade, Kraken's Fury and Last Whisper.",
+          "Give the next items to Zac: Crownguard, Gargoyle Stoneplate and Spirit Visage.",
+          "The comp most often finishes at level 10, where Samira joins the level 9 board."
+        ],
+        "zh": [
+          "名次最好的构筑里，薇恩带鬼索的狂暴之刃、海妖之怒和最后的轻语。",
+          "其次把装备给扎克：冕卫、石像鬼石板甲和振奋盔甲。",
+          "这套阵容最常停在10级，比9级阵容多一个莎弥拉。"
+        ]
+      },
+      "name": {}
+    }
+  }
 }
