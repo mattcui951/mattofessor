@@ -6,7 +6,6 @@
 import type { LangId } from './locales';
 import { LOCALES } from './locales';
 import type { LevelPlan, TftComp, TftSet } from './tft';
-import { modalStar } from './tft';
 import { addItem, emptyBoard, MAX_ITEMS, placeUnit, type Board, type Star } from './tft-tools';
 import type { TftDifficulty, TftEarlyBoard, TftGuide, TftPlanAction, TftPlanStep } from './types';
 
@@ -211,9 +210,6 @@ export function boardFromEarly(b: TftEarlyBoard, set: number, starOf: (unit: str
   for (const u of board.units) for (const it of b.items[u.unit] ?? []) board = addItem(board, u.row, u.col, it) ?? board;
   return board;
 }
-
-/** Star level of a unit in the comp's measured boards, for `boardFromEarly`. */
-export const starFromComp = (comp: Pick<TftComp, 'keyUnits'>) => (unit: string) => modalStar(comp.keyUnits.find((k) => k.unit === unit)?.stars);
 
 // ---- the editor's draft ------------------------------------------------------------------
 

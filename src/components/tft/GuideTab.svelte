@@ -14,7 +14,7 @@
   import { levelPlan, type TftComp, type TftTierData } from '../../lib/tft';
   import { costOf, label, nameOf } from '../../lib/tft.svelte';
   import { compName } from '../../lib/tft';
-  import { boardFromEarly, guideIsOld, movableGuide, pickedLang, pickList, pickText, sortPlan, starFromComp, TEMPLATES, templateKind, type TemplateStep } from '../../lib/tft-guide';
+  import { boardFromEarly, guideIsOld, movableGuide, pickedLang, pickList, pickText, sortPlan, TEMPLATES, templateKind, type TemplateStep } from '../../lib/tft-guide';
   import { go, errorText, toast } from '../../lib/state.svelte';
   import { encodeBoard } from '../../lib/tft-tools';
   import type { TftPlanAction } from '../../lib/types';
@@ -51,7 +51,7 @@
   const nameNote = $derived(langNote(guide?.name));
 
   const early = $derived(sortPlan(guide?.early ?? []));
-  const open = (b: (typeof early)[number]) => go({ name: 'tftBuilder', code: encodeBoard(boardFromEarly(b, data.set, starFromComp(comp))) });
+  const open = (b: (typeof early)[number]) => go({ name: 'tftBuilder', code: encodeBoard(boardFromEarly(b, data.set)) });
 
   async function move() {
     if (!moveFrom) return;

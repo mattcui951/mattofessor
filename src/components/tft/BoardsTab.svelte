@@ -30,7 +30,7 @@
       {#each tcur.boards as b, i (i)}
         <div class="board">
           <div class="units">
-            {#each b.units as u (u)}<span class="chg" class:add={b.added.includes(u)} title={b.added.includes(u) ? t('tft.added', label('unit', u)) : ''}><TftUnit id={u} size={32} stars={starOf(u)} /></span>{/each}
+            {#each b.units as u (u)}<span class="chg" class:add={b.added.includes(u)} title={b.added.includes(u) ? t('tft.added', label('unit', u)) : ''}><TftUnit id={u} size={32} /></span>{/each}
             {#each b.dropped as u (u)}<span class="chg drop" title={t('tft.dropped', label('unit', u))}><TftUnit id={u} size={32} bare core={false} /></span>{/each}
           </div>
           <dl class="stats">

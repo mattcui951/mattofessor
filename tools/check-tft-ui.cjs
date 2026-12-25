@@ -68,6 +68,15 @@ async function check() {
     assert.equal(await page.locator('.row .main').count(), 1);
     await search.clear();
     await page.locator('.row .chev').first().click();
+    // The star shares are those of the final boards, so the early boards draw none.
+    const stars = async (title) => {
+      const drawn = page.locator('.detail .tft-sect').filter({ has: page.getByRole('heading', { name: title }) }).locator('.boards .stars');
+      await drawn.first().waitFor({ state: 'attached' });
+      return (await drawn.allTextContents()).join('');
+    };
+    assert.match(await stars('Final boards'), /★★★/);
+    assert.equal(await stars('Early and mid game'), '');
+    console.log('early boards without stars passed');
     await page.getByRole('button', { name: 'Pin for my games' }).click();
     await search.fill('no matches');
     await page.getByRole('button', { name: 'Open comp' }).click();
