@@ -5,7 +5,7 @@
   import TftUnit from './TftUnit.svelte';
   import { dec, num } from '../../lib/format';
   import { t } from '../../lib/i18n.svelte';
-  import { compLineup, modalStar, ratePct, signed, type TftComp } from '../../lib/tft';
+  import { compLineup, modalStar, ratePct, signed, threeStarShare, type TftComp } from '../../lib/tft';
   import { label } from '../../lib/tft.svelte';
 
   let { comp, floor }: { comp: TftComp; floor: { build: number; option: number } } = $props();
@@ -37,9 +37,14 @@
           <td class="who"><TftUnit id={k.unit} size={28} title="" bare />{label('unit', k.unit)}</td>
           <td title={t('tft.unitTip', ratePct(k.share), num(comp.boards))}>{ratePct(k.share)}%<small class="dim"> · {num(Math.round(k.share * comp.boards))}</small></td>
           <td class="stars-c">
-            <span class="bar" title={t('tft.starsTip', starPct(k.stars[0] ?? 0), starPct(k.stars[1] ?? 0), starPct(k.stars[2] ?? 0))}>
-              {#each k.stars as s, i (i)}<span class="s{i + 1}" style="flex:{s}">{s >= 0.2 ? starPct(s) : ''}</span>{/each}
-            </span>
+            {#if k.stars.length === 1}
+              {@const s = threeStarShare(k.stars)}
+              <span class="bar" title={t('tft.star3Tip', starPct(s))}><span class="s3" style="width:{s * 100}%">{s >= 0.2 ? starPct(s) : ''}</span></span>
+            {:else}
+              <span class="bar" title={t('tft.starsTip', starPct(k.stars[0] ?? 0), starPct(k.stars[1] ?? 0), starPct(k.stars[2] ?? 0))}>
+                {#each k.stars as s, i (i)}<span class="s{i + 1}" style="flex:{s}">{s >= 0.2 ? starPct(s) : ''}</span>{/each}
+              </span>
+            {/if}
           </td>
           <td>{dec(k.items, 1)}</td>
           <td title={t('tft.placeTip', dec(k.avgPlace, 2), '-', num(Math.round(k.share * comp.boards)))}>{dec(k.avgPlace, 2)}</td>

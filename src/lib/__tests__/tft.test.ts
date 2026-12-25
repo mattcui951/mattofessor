@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { baseline, compLineup, compName, compUnitItems, comparePatch, heat, isStale, levelPlan, searchComps, sortComps, STALE_MS, tierLetter, type NameOf, type TftComp } from '../tft';
+import { baseline, compLineup, compName, compUnitItems, comparePatch, heat, isStale, levelPlan, modalStar, searchComps, sortComps, STALE_MS, tierLetter, type NameOf, type TftComp } from '../tft';
+import { templateKind } from '../tft-guide';
 
 const NAMES: Record<string, string> = {
   DA_Kobuko19: 'Kobuko',
@@ -144,6 +145,33 @@ describe('levelPlan', () => {
   });
   it('is null without levels', () => {
     expect(levelPlan(comp({ levels: [] }))).toBeNull();
+  });
+  it('reads a one-number star array as the 3-star share', () => {
+    const only3 = (share: number) => comp({ keyUnits: [{ ...threeStar[0], stars: [share] }] });
+    expect(levelPlan(only3(0.987), () => 2)).toEqual({ kind: 'reroll', level: 6 });
+    expect(levelPlan(only3(0.4), () => 2)).toEqual({ kind: 'fast9', level: 9 });
+  });
+  it('gives a comp with only the 3-star share its reroll template', () => {
+    const template = (share: number) => templateKind(levelPlan(comp({ keyUnits: [{ ...threeStar[0], stars: [share] }] }), () => 2));
+    expect(template(0.987)).toBe('reroll6');
+    expect(template(0.4)).toBe('fast9');
+  });
+});
+
+describe('modalStar', () => {
+  it('is the level most boards run the unit at', () => {
+    expect(modalStar([0.5, 0.4, 0.1])).toBe(1);
+    expect(modalStar([0.1, 0.8, 0.1])).toBe(2);
+    expect(modalStar([0, 0.2, 0.8])).toBe(3);
+    expect(modalStar([0, 0, 0])).toBe(0);
+    expect(modalStar(undefined)).toBe(0);
+  });
+  it('is 3 when only the 3-star share is known and it is at least half', () => {
+    expect(modalStar([0.987])).toBe(3);
+    expect(modalStar([0.5])).toBe(3);
+  });
+  it('is unknown when only the 3-star share is known and it is under half', () => {
+    expect(modalStar([0.4])).toBe(0);
   });
 });
 

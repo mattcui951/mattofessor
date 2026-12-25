@@ -1045,6 +1045,7 @@ export const ja: Dict = {
   'tft.inComp': "構成内",
   'tft.stars': "★1 / ★2 / ★3",
   'tft.starsTip': "★1 {0}%、★2 {1}%、★3 {2}%",
+  'tft.star3Tip': "★3 {0}%",
   'tft.itemsHeld': "アイテム",
   'tft.change': "変化",
   'tft.changeTip': "前の期間からの平均順位の変化 (マイナスが良い)",

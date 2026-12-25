@@ -1045,6 +1045,7 @@ export const ko: Dict = {
   'tft.inComp': "조합 내",
   'tft.stars': "1 / 2 / 3성",
   'tft.starsTip': "1성 {0}%, 2성 {1}%, 3성 {2}%",
+  'tft.star3Tip': "3성 {0}%",
   'tft.itemsHeld': "아이템",
   'tft.change': "변화",
   'tft.changeTip': "지난 기간 대비 평균 등수 변화 (음수가 더 좋음)",

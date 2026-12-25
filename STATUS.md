@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 Version: 1.0.44
 
 ## In progress
@@ -272,6 +272,12 @@ Version: 1.0.44
 
 ## Recently done
 
+- TFT star levels from the CN statistics (2026-12-25, not released): the CN files give only the 3-star share per
+  key unit (`stars: [0.987]`), which the app read as the 1-star share. No CN comp was called a reroll
+  (23 of 102 in 16.24 Diamond had the wrong standard plan) and 3-star units showed no stars. Fixed in
+  the app (`threeStarShare`, `modalStar` in `src/lib/tft.ts`); the units tab shows only the 3-star
+  part. Verified with unit tests and the browser preview on the live file. Not verified: the desktop
+  app and the in-game card. A comp pinned before the fix keeps its old stars and plan until it is pinned again.
 - TFT unit page crash (2026-12-24, released in 1.0.44): opening a unit before `set.json` had loaded failed with
   `each_key_duplicate` when its best items repeat in its builds (seen on Ahri). The Item Assistant now
   offers each item once until the set file arrives. Regression check in `tools/check-tft-ui.cjs`,

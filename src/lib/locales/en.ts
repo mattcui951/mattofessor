@@ -1046,6 +1046,7 @@ export const en = {
   'tft.inComp': "In comp",
   'tft.stars': "1 / 2 / 3 stars",
   'tft.starsTip': "1 star {0}%, 2 stars {1}%, 3 stars {2}%",
+  'tft.star3Tip': "3 stars {0}%",
   'tft.itemsHeld': "Items",
   'tft.change': "Change",
   'tft.changeTip': "Change of average place since the last period (negative is better)",

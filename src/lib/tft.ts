@@ -48,7 +48,7 @@ export type TftIndex = {
 };
 
 export type TftTrait = { id: string; count: number; breakpoint: number; step: number; steps: number };
-export type TftKeyUnit = { unit: string; share: number; stars: number[]; items: number; avgPlace: number; top1?: number; top4: number; change?: number };
+export type TftKeyUnit = { unit: string; share: number; /** Shares at 1, 2 and 3 stars, or the 3-star share alone (CN data). */ stars: number[]; items: number; avgPlace: number; top1?: number; top4: number; change?: number };
 export type TftBuild = {
   core: string[];
   flex: string[];
@@ -259,6 +259,11 @@ export function tierLetter(avgPlace: number, ci95: number, base: number, ranked 
   return 'D';
 }
 
+/** Share of a unit's boards that run it at 3 stars, 0 without data. */
+export function threeStarShare(stars: number[] | undefined): number {
+  return (stars?.length === 1 ? stars[0] : stars?.[2]) ?? 0;
+}
+
 export type LevelPlan = { kind: 'reroll' | 'fast8' | 'fast9' | 'level'; level: number };
 
 /**
@@ -273,7 +278,7 @@ export function levelPlan(comp: Pick<TftComp, 'levels' | 'carry' | 'keyUnits'>, 
   // A carry that ends 3-star most of the time is rolled for at the level that fits its cost (the
   // usual 1-cost at 5, 2-cost at 6, 3-cost at 7), whatever level the game ends on.
   const cost = costOf(comp.carry);
-  if (carry && (carry.stars[2] ?? 0) >= 0.5 && cost >= 1 && cost <= 3) return { kind: 'reroll', level: cost + 4 };
+  if (carry && threeStarShare(carry.stars) >= 0.5 && cost >= 1 && cost <= 3) return { kind: 'reroll', level: cost + 4 };
   if (top.level >= 9) return { kind: 'fast9', level: top.level };
   if (top.level === 8) return { kind: 'fast8', level: top.level };
   return { kind: 'level', level: top.level };
@@ -396,9 +401,10 @@ export function traitTone(step: number, steps: number): TraitTone {
   return 'silver';
 }
 
-/** The star level most boards run a unit at (1 to 3); 0 without data. */
+/** The star level most boards run a unit at (1 to 3); 0 without data, or when only a 3-star share under half is known. */
 export function modalStar(stars: number[] | undefined): number {
   if (!stars?.length) return 0;
+  if (stars.length === 1) return threeStarShare(stars) >= 0.5 ? 3 : 0;
   let best = 0;
   stars.forEach((s, i) => {
     if (s > stars[best]) best = i;

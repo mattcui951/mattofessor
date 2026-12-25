@@ -1045,6 +1045,7 @@ export const fr: Dict = {
   'tft.inComp': "Dans la compo",
   'tft.stars': "1 / 2 / 3 étoiles",
   'tft.starsTip': "1 étoile {0} %, 2 étoiles {1} %, 3 étoiles {2} %",
+  'tft.star3Tip': "3 étoiles {0} %",
   'tft.itemsHeld': "Objets",
   'tft.change': "Évol.",
   'tft.changeTip': "Évolution de la place moyenne depuis la période précédente (négatif = mieux)",
