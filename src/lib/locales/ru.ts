@@ -1044,6 +1044,7 @@ export const ru: Dict = {
   'tft.unit': "Персонаж",
   'tft.inComp': "В составе",
   'tft.stars': "1 / 2 / 3 звезды",
+  'tft.stars3': "3 звезды",
   'tft.starsTip': "1 звезда {0}%, 2 звезды {1}%, 3 звезды {2}%",
   'tft.star3Tip': "3 звезды {0}%",
   'tft.itemsHeld': "Предметы",

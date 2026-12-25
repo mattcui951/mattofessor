@@ -1032,6 +1032,7 @@ export const zh: Dict = {
   'tft.unit': '弈子',
   'tft.inComp': '阵容内出场率',
   'tft.stars': '1星／2星／3星',
+  'tft.stars3': '3星',
   'tft.starsTip': '1星 {0}%，2星 {1}%，3星 {2}%',
   'tft.star3Tip': '3星 {0}%',
   'tft.itemsHeld': '场均装备数',

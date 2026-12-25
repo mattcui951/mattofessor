@@ -1044,6 +1044,7 @@ export const ja: Dict = {
   'tft.unit': "ユニット",
   'tft.inComp': "構成内",
   'tft.stars': "★1 / ★2 / ★3",
+  'tft.stars3': "★3",
   'tft.starsTip': "★1 {0}%、★2 {1}%、★3 {2}%",
   'tft.star3Tip': "★3 {0}%",
   'tft.itemsHeld': "アイテム",

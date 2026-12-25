@@ -1035,6 +1035,7 @@ export const zhTW: Dict = {
   'tft.unit': '棋子',
   'tft.inComp': '陣容內出場率',
   'tft.stars': '一星／二星／三星',
+  'tft.stars3': '三星',
   'tft.starsTip': '一星 {0}%，二星 {1}%，三星 {2}%',
   'tft.star3Tip': '三星 {0}%',
   'tft.itemsHeld': '場均裝備數',

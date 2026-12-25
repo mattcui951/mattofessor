@@ -1044,6 +1044,7 @@ export const es: Dict = {
   'tft.unit': "Unidad",
   'tft.inComp': "En la comp.",
   'tft.stars': "1 / 2 / 3 estrellas",
+  'tft.stars3': "3 estrellas",
   'tft.starsTip': "1 estrella {0}%, 2 estrellas {1}%, 3 estrellas {2}%",
   'tft.star3Tip': "3 estrellas {0}%",
   'tft.itemsHeld': "Objetos",

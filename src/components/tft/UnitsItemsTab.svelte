@@ -14,6 +14,7 @@
   const holders = $derived([...comp.itemHolders].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)));
   const kindText = (k: string) => (KINDS.includes(k) ? t(`tft.kind.${k}`) : k);
   const starPct = (s: number) => Math.round(s * 100);
+  const only3 = $derived(comp.keyUnits.length > 0 && comp.keyUnits.every((k) => k.stars.length === 1));
   const starOf = (u: string) => modalStar(comp.keyUnits.find((k) => k.unit === u)?.stars);
 </script>
 
@@ -24,7 +25,7 @@
       <tr>
         <th>{t('tft.unit')}</th>
         <th>{t('tft.inComp')}</th>
-        <th class="stars-h">{t('tft.stars')}</th>
+        <th class="stars-h">{t(only3 ? 'tft.stars3' : 'tft.stars')}</th>
         <th>{t('tft.itemsHeld')}</th>
         <th>{t('tft.avgPlace')}</th>
         <th>{t('tft.top4')}</th>

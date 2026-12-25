@@ -1045,6 +1045,7 @@ export const en = {
   'tft.unit': "Unit",
   'tft.inComp': "In comp",
   'tft.stars': "1 / 2 / 3 stars",
+  'tft.stars3': "3 stars",
   'tft.starsTip': "1 star {0}%, 2 stars {1}%, 3 stars {2}%",
   'tft.star3Tip': "3 stars {0}%",
   'tft.itemsHeld': "Items",
