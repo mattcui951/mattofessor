@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2026-12-25
-Version: 1.0.44
+Version: 1.0.45
 
 ## In progress
 
@@ -272,7 +272,12 @@ Version: 1.0.44
 
 ## Recently done
 
-- TFT star levels from the CN statistics (2026-12-25, not released): the CN files give only the 3-star share per
+- First five TFT comp guides (2026-12-25, published to `content` and shipped in 1.0.45): Jax, Qiyana, Ahri,
+  Vayne and Kobuko, tips in English and Chinese, for 16.24 (CN Diamond). Published by the app's own
+  edit command from a separate test copy; only `tftGuides` and the time changed. All five read back
+  from the live content in the browser preview, both languages. Not verified: the guides in an
+  installed app, the guide editor's own Save button against the real branch.
+- TFT star levels from the CN statistics (2026-12-25, released in 1.0.45): the CN files give only the 3-star share per
   key unit (`stars: [0.987]`), which the app read as the 1-star share. No CN comp was called a reroll
   (23 of 102 in 16.24 Diamond had the wrong standard plan) and 3-star units showed no stars. Fixed in
   the app (`threeStarShare`, `modalStar` in `src/lib/tft.ts`); the units tab shows only the 3-star
