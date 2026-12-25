@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2026-12-24
-Version: 1.0.43
+Version: 1.0.44
 
 ## In progress
 
@@ -272,7 +272,7 @@ Version: 1.0.43
 
 ## Recently done
 
-- TFT unit page crash (2026-12-24, not released): opening a unit before `set.json` had loaded failed with
+- TFT unit page crash (2026-12-24, released in 1.0.44): opening a unit before `set.json` had loaded failed with
   `each_key_duplicate` when its best items repeat in its builds (seen on Ahri). The Item Assistant now
   offers each item once until the set file arrives. Regression check in `tools/check-tft-ui.cjs`,
   verified in the browser preview. Not verified: the desktop app.
