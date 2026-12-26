@@ -1,0 +1,247 @@
+{
+ "schema": 1,
+ "current": "16.24",
+ "updatedAt": "2026-12-26T20:18:04.936Z",
+ "patches": [
+  {
+   "patch": "16.24",
+   "set": 19,
+   "setData": {
+    "file": "16.24/set.json"
+   },
+   "ref": {
+    "en": {
+     "file": "16.24/ref/en.json",
+     "missing": 63
+    },
+    "es": {
+     "file": "16.24/ref/es.json",
+     "missing": 63
+    },
+    "fr": {
+     "file": "16.24/ref/fr.json",
+     "missing": 63
+    },
+    "ja": {
+     "file": "16.24/ref/ja.json",
+     "missing": 63
+    },
+    "ko": {
+     "file": "16.24/ref/ko.json",
+     "missing": 63
+    },
+    "ru": {
+     "file": "16.24/ref/ru.json",
+     "missing": 63
+    },
+    "zh": {
+     "file": "16.24/ref/zh.json",
+     "missing": 0
+    },
+    "zh_tw": {
+     "file": "16.24/ref/zh_tw.json",
+     "missing": 63
+    }
+   },
+   "ddVersion": "16.24.1",
+   "sources": {
+    "cn": {
+     "statDate": "2026-12-24",
+     "fetchedAt": "2026-12-26T20:18:04.936Z",
+     "tiers": {
+      "all": {
+       "file": "16.24/cn/all.json",
+       "boards": 56198000,
+       "comps": 115,
+       "ranked": 90,
+       "rankFloor": 28099,
+       "stats": {
+        "file": "16.24/cn/all.stats.json",
+        "units": 94,
+        "items": 144,
+        "traits": 23,
+        "augments": 114
+       }
+      },
+      "below_gold": {
+       "file": "16.24/cn/below_gold.json",
+       "boards": 9500118,
+       "comps": 96,
+       "ranked": 77,
+       "rankFloor": 4750,
+       "stats": {
+        "file": "16.24/cn/below_gold.stats.json",
+        "units": 0,
+        "items": 0,
+        "traits": 22,
+        "augments": 138
+       }
+      },
+      "diamond": {
+       "file": "16.24/cn/diamond.json",
+       "boards": 5496176,
+       "comps": 102,
+       "ranked": 93,
+       "rankFloor": 2748,
+       "stats": {
+        "file": "16.24/cn/diamond.stats.json",
+        "units": 94,
+        "items": 144,
+        "traits": 22,
+        "augments": 134
+       }
+      },
+      "gold_emerald": {
+       "file": "16.24/cn/gold_emerald.json",
+       "boards": 37099000,
+       "comps": 112,
+       "ranked": 94,
+       "rankFloor": 18550,
+       "stats": {
+        "file": "16.24/cn/gold_emerald.stats.json",
+        "units": 94,
+        "items": 144,
+        "traits": 23,
+        "augments": 127
+       }
+      },
+      "master": {
+       "file": "16.24/cn/master.json",
+       "boards": 957059,
+       "comps": 64,
+       "ranked": 61,
+       "rankFloor": 479,
+       "stats": {
+        "file": "16.24/cn/master.stats.json",
+        "units": 94,
+        "items": 139,
+        "traits": 20,
+        "augments": 81
+       }
+      }
+     }
+    },
+    "kr": {
+     "source": "riot",
+     "statDate": "2026-12-14",
+     "fetchedAt": "2026-12-16T02:20:56.090Z",
+     "matches": 2730,
+     "bracketBasis": "found through Master+ ladder players at collection time",
+     "tiers": {
+      "master": {
+       "file": "16.24/kr/master.json",
+       "boards": 21840,
+       "comps": 19,
+       "ranked": 19,
+       "rankFloor": 150,
+       "stats": {
+        "file": "16.24/kr/master.stats.json",
+        "units": 94,
+        "items": 133,
+        "traits": 27,
+        "augments": 0
+       }
+      }
+     }
+    },
+    "euw": {
+     "source": "riot",
+     "statDate": "2026-12-14",
+     "fetchedAt": "2026-12-16T02:20:56.090Z",
+     "matches": 1772,
+     "bracketBasis": "found through Master+ ladder players at collection time",
+     "tiers": {
+      "master": {
+       "file": "16.24/euw/master.json",
+       "boards": 14176,
+       "comps": 11,
+       "ranked": 11,
+       "rankFloor": 150,
+       "stats": {
+        "file": "16.24/euw/master.stats.json",
+        "units": 94,
+        "items": 133,
+        "traits": 27,
+        "augments": 0
+       }
+      }
+     }
+    },
+    "na": {
+     "source": "riot",
+     "statDate": "2026-12-14",
+     "fetchedAt": "2026-12-16T02:20:56.090Z",
+     "matches": 929,
+     "bracketBasis": "found through Master+ ladder players at collection time",
+     "tiers": {
+      "master": {
+       "file": "16.24/na/master.json",
+       "boards": 7432,
+       "comps": 2,
+       "ranked": 2,
+       "rankFloor": 150,
+       "stats": {
+        "file": "16.24/na/master.stats.json",
+        "units": 94,
+        "items": 133,
+        "traits": 27,
+        "augments": 0
+       }
+      }
+     }
+    },
+    "riot": {
+     "source": "riot",
+     "statDate": "2026-12-14",
+     "fetchedAt": "2026-12-16T02:20:56.090Z",
+     "matches": 5431,
+     "bracketBasis": "found through Master+ ladder players at collection time",
+     "tiers": {
+      "master": {
+       "file": "16.24/riot/master.json",
+       "boards": 43448,
+       "comps": 43,
+       "ranked": 43,
+       "rankFloor": 150,
+       "stats": {
+        "file": "16.24/riot/master.stats.json",
+        "units": 94,
+        "items": 133,
+        "traits": 27,
+        "augments": 0
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "history": {
+  "cn": {
+   "all": {
+    "file": "history/cn/all.json",
+    "from": "2026-12-03",
+    "to": "2026-12-25",
+    "days": 23
+   },
+   "diamond": {
+    "file": "history/cn/diamond.json",
+    "from": "2026-12-03",
+    "to": "2026-12-25",
+    "days": 23
+   },
+   "gold_emerald": {
+    "file": "history/cn/gold_emerald.json",
+    "from": "2026-12-03",
+    "to": "2026-12-25",
+    "days": 23
+   },
+   "master": {
+    "file": "history/cn/master.json",
+    "from": "2026-12-05",
+    "to": "2026-12-25",
+    "days": 21
+   }
+  }
+ }
+}
