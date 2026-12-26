@@ -142,7 +142,7 @@ describe('pinFromComp', () => {
     expect(p.levels.length).toBeGreaterThan(3);
     expect(p.levels.some((s) => s.note.startsWith('T:tft.g.gn.'))).toBe(true);
     expect(p.levels.every((s) => (s.action === 'level') === (s.level !== null))).toBe(true);
-    expect(p.early).toEqual([{ stage: LEVEL5, units: ['U_Carry', 'U_Tank'], items: { U_Carry: ['I_A', 'I_B', 'I_C'] } }]);
+    expect(p.early).toEqual([{ stage: LEVEL5, units: ['U_Carry', 'U_Tank'], items: {} }]);
     expect(p.tips).toEqual([]);
     expect(p.name).toBe('Glitter Bomb Kobuko');
     expect(pinFromComp(input({ comp: comp({ levels: [] }) })).plan).toBe('none');

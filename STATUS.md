@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 Version: 1.0.45
 
 ## In progress
@@ -272,6 +272,12 @@ Version: 1.0.45
 
 ## Recently done
 
+- TFT early boards without finished items (2026-12-26, not released): the statistics only know the items of the
+  final boards, so the early boards the app builds itself (pinned card, the guide editor's "Start from the
+  measured boards") no longer show any (`earlyFromMeasured`). Items an author adds by hand still show.
+  Verified with unit tests and in the browser preview with the live CN Diamond file. The published Jax,
+  Qiyana and Kobuko guides still have those items until the owner approves new content. A comp
+  pinned before the change keeps them until it is pinned again. Not verified: the desktop app, a real TFT game, macOS.
 - First five TFT comp guides (2026-12-25, published to `content` and shipped in 1.0.45): Jax, Qiyana, Ahri,
   Vayne and Kobuko, tips in English and Chinese, for 16.24 (CN Diamond). Published by the app's own
   edit command from a separate test copy; only `tftGuides` and the time changed. All five read back

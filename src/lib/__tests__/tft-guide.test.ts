@@ -135,7 +135,7 @@ describe('patch and templates', () => {
     } as never;
     const e = earlyFromMeasured(comp);
     expect(e.map((b) => b.stage)).toEqual(['2-1', '3-2']);
-    expect(e[0].items).toEqual({ C: ['i1', 'i2'], B: ['j1'] });
+    expect(e.map((b) => b.items)).toEqual([{}, {}]);
     expect(e[1].units).toEqual(['C', 'D']);
   });
 });

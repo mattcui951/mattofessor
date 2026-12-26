@@ -6,7 +6,7 @@
 import type { LangId } from './locales';
 import { LOCALES } from './locales';
 import type { LevelPlan, TftComp, TftSet } from './tft';
-import { addItem, emptyBoard, MAX_ITEMS, placeUnit, type Board, type Star } from './tft-tools';
+import { addItem, emptyBoard, placeUnit, type Board, type Star } from './tft-tools';
 import type { TftDifficulty, TftEarlyBoard, TftGuide, TftPlanAction, TftPlanStep } from './types';
 
 /** The limits the backend applies on save (`src-tauri/src/content.rs`). */
@@ -182,19 +182,14 @@ export const LEVEL_STAGE: Record<number, string> = { 4: '2-1', 5: '2-5', 6: '3-2
 
 /**
  * Early boards from the comp's measured boards at levels 4 to 7: the most common board at each
- * level, the carry holding its carry build and an assist unit its items.
+ * level. No items: the statistics only know those of the final boards.
  */
-export function earlyFromMeasured(comp: Pick<TftComp, 'transitions' | 'carry' | 'builds'>): TftEarlyBoard[] {
-  const build = comp.builds[0];
+export function earlyFromMeasured(comp: Pick<TftComp, 'transitions'>): TftEarlyBoard[] {
   const out: TftEarlyBoard[] = [];
   for (const level of [4, 5, 6, 7]) {
     const units = comp.transitions?.find((x) => x.level === level)?.boards[0]?.units;
     if (!units?.length) continue;
-    const list = [...new Set(units)].slice(0, GUIDE_LIMITS.units);
-    const items: Record<string, string[]> = {};
-    if (build?.carryItems.length && list.includes(comp.carry)) items[comp.carry] = build.carryItems.slice(0, MAX_ITEMS);
-    if (build?.assist && list.includes(build.assist.unit) && build.assist.items.length) items[build.assist.unit] = build.assist.items.slice(0, MAX_ITEMS);
-    out.push({ stage: LEVEL_STAGE[level], units: list, items });
+    out.push({ stage: LEVEL_STAGE[level], units: [...new Set(units)].slice(0, GUIDE_LIMITS.units), items: {} });
   }
   return out;
 }
