@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T17:27:48Z",
+  "updated": "2026-12-26T22:51:42Z",
   "builds": {
     "5": {
       "starters": [
@@ -2591,7 +2591,7 @@
     },
     "DA_Jax19~DA_Bodyguard19.6+DA_KDA19.5": {
       "patch": "16.24",
-      "updated": "2026-12-25T17:27:48Z",
+      "updated": "2026-12-26T22:51:42Z",
       "difficulty": "easy",
       "plan": [
         {
@@ -2685,18 +2685,7 @@
             "DA_Lillia19",
             "DA_Seraphine19_Indie"
           ],
-          "items": {
-            "DA_Jax19": [
-              "DA_Bloodthirster",
-              "DA_SpearOfShojin",
-              "DA_TitansResolve"
-            ],
-            "DA_Seraphine19_Indie": [
-              "DA_Morellonomicon",
-              "DA_SpearOfShojin",
-              "DA_VoidStaff"
-            ]
-          }
+          "items": {}
         },
         {
           "stage": "2-5",
@@ -2707,18 +2696,7 @@
             "DA_Nasus19",
             "DA_Seraphine19_Indie"
           ],
-          "items": {
-            "DA_Jax19": [
-              "DA_Bloodthirster",
-              "DA_SpearOfShojin",
-              "DA_TitansResolve"
-            ],
-            "DA_Seraphine19_Indie": [
-              "DA_Morellonomicon",
-              "DA_SpearOfShojin",
-              "DA_VoidStaff"
-            ]
-          }
+          "items": {}
         },
         {
           "stage": "3-2",
@@ -2730,18 +2708,7 @@
             "DA_Nasus19",
             "DA_Seraphine19_Indie"
           ],
-          "items": {
-            "DA_Jax19": [
-              "DA_Bloodthirster",
-              "DA_SpearOfShojin",
-              "DA_TitansResolve"
-            ],
-            "DA_Seraphine19_Indie": [
-              "DA_Morellonomicon",
-              "DA_SpearOfShojin",
-              "DA_VoidStaff"
-            ]
-          }
+          "items": {}
         },
         {
           "stage": "4-5",
@@ -2754,18 +2721,7 @@
             "DA_Nasus19",
             "DA_Seraphine19_Indie"
           ],
-          "items": {
-            "DA_Jax19": [
-              "DA_Bloodthirster",
-              "DA_SpearOfShojin",
-              "DA_TitansResolve"
-            ],
-            "DA_Seraphine19_Indie": [
-              "DA_Morellonomicon",
-              "DA_SpearOfShojin",
-              "DA_VoidStaff"
-            ]
-          }
+          "items": {}
         }
       ],
       "tips": {
@@ -2784,7 +2740,7 @@
     },
     "DA_Kobuko19~DA_GlitterBomb19.5+DA_Choreographer19.3": {
       "patch": "16.24",
-      "updated": "2026-12-25T17:27:48Z",
+      "updated": "2026-12-26T22:51:42Z",
       "difficulty": "easy",
       "plan": [
         {
@@ -2863,13 +2819,7 @@
             "DA_Seraphine19_Indie",
             "DA_Ziggs19"
           ],
-          "items": {
-            "DA_Kobuko19": [
-              "DA_GargoyleStoneplate",
-              "DA_SpiritVisage",
-              "DA_WarmogsArmor"
-            ]
-          }
+          "items": {}
         },
         {
           "stage": "2-5",
@@ -2880,13 +2830,7 @@
             "DA_Tristana19",
             "DA_Ziggs19"
           ],
-          "items": {
-            "DA_Kobuko19": [
-              "DA_GargoyleStoneplate",
-              "DA_SpiritVisage",
-              "DA_WarmogsArmor"
-            ]
-          }
+          "items": {}
         },
         {
           "stage": "4-1",
@@ -2898,13 +2842,7 @@
             "DA_Tristana19",
             "DA_Ziggs19"
           ],
-          "items": {
-            "DA_Kobuko19": [
-              "DA_GargoyleStoneplate",
-              "DA_SpiritVisage",
-              "DA_WarmogsArmor"
-            ]
-          }
+          "items": {}
         }
       ],
       "tips": {
@@ -2925,7 +2863,7 @@
     },
     "DA_Qiyana19~DA_KDA19.7+DA_Renegade19.5+DA_TrueDamage19.3": {
       "patch": "16.24",
-      "updated": "2026-12-25T17:27:48Z",
+      "updated": "2026-12-26T22:51:42Z",
       "difficulty": "easy",
       "plan": [
         {
@@ -3019,18 +2957,7 @@
             "DA_Lillia19",
             "DA_Qiyana19"
           ],
-          "items": {
-            "DA_Evelynn19": [
-              "DA_NashorsTooth",
-              "DA_RabadonsDeathcap",
-              "DA_StrikersFlail"
-            ],
-            "DA_Qiyana19": [
-              "DA_EdgeOfNight",
-              "DA_HandOfJustice",
-              "DA_HandOfJustice"
-            ]
-          }
+          "items": {}
         },
         {
           "stage": "2-5",
@@ -3041,18 +2968,7 @@
             "DA_Kennen19",
             "DA_Qiyana19"
           ],
-          "items": {
-            "DA_Evelynn19": [
-              "DA_NashorsTooth",
-              "DA_RabadonsDeathcap",
-              "DA_StrikersFlail"
-            ],
-            "DA_Qiyana19": [
-              "DA_EdgeOfNight",
-              "DA_HandOfJustice",
-              "DA_HandOfJustice"
-            ]
-          }
+          "items": {}
         },
         {
           "stage": "3-2",
@@ -3064,18 +2980,7 @@
             "DA_Qiyana19",
             "DA_Samira19"
           ],
-          "items": {
-            "DA_Evelynn19": [
-              "DA_NashorsTooth",
-              "DA_RabadonsDeathcap",
-              "DA_StrikersFlail"
-            ],
-            "DA_Qiyana19": [
-              "DA_EdgeOfNight",
-              "DA_HandOfJustice",
-              "DA_HandOfJustice"
-            ]
-          }
+          "items": {}
         },
         {
           "stage": "4-5",
@@ -3088,18 +2993,7 @@
             "DA_Leona19",
             "DA_Qiyana19"
           ],
-          "items": {
-            "DA_Evelynn19": [
-              "DA_NashorsTooth",
-              "DA_RabadonsDeathcap",
-              "DA_StrikersFlail"
-            ],
-            "DA_Qiyana19": [
-              "DA_EdgeOfNight",
-              "DA_HandOfJustice",
-              "DA_HandOfJustice"
-            ]
-          }
+          "items": {}
         }
       ],
       "tips": {
