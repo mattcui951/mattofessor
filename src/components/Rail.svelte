@@ -83,7 +83,7 @@
   </div>
   {#each app.mode === 'tft' ? tftPages : PAGES as p (p.route)}{@render item(p.route, p.icon)}{/each}
   <div class="grow"></div>
-  {@render item('settings', 'settings', ['appearance', 'riotGuide'])}
+  {@render item('settings', 'settings', ['appearance', 'riotGuide', 'licences'])}
 </nav>
 <UpdateNotice />
 

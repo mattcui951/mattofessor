@@ -677,6 +677,7 @@ export const fr: Dict = {
   'riotBanner.winsOnly': "Les défaites et le taux de victoire demandent votre propre clé d'API Riot. Cliquez pour le guide.",
   'riotBanner.short': "Le taux de victoire demande une clé Riot",
   'settings.quit': "Quitter Mattofessor",
+  'licences.open': "Licences",
   'playerData.title': "Données des joueurs enregistrées",
   'playerData.note': "Mattofessor conserve sur cet ordinateur les profils, rangs et historiques de parties de vous et des joueurs que vous rencontrez ou recherchez, pour que les pages s'ouvrent plus vite. Rien n'est supprimé automatiquement.",
   'playerData.clear': "Effacer les données des joueurs",

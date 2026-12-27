@@ -39,6 +39,8 @@ First refresh the shipped copies (what a new install shows before it can reach G
 `mayhem.json` and `patch-notes.json` from the `data` branch into `src-tauri/data/`, then commit them.
 Never edit either branch by hand: the app publishes `content`, the refresh-data workflow `data`.
 
+Run `node tools/licenses.mjs` before the version bump and commit the result if it changed.
+
 In App HQ, call the `propose_release` tool with the version and the release notes: App HQ runs
 the tests, bumps the version files, tags, pushes, watches the build and checks `latest.json`.
 Commit first. Without App HQ (a terminal session), do it by hand:

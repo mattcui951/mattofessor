@@ -363,6 +363,7 @@
       <section>
         <p class="note">{t('settings.about', app.version)}</p>
         <p class="note">{t('settings.legal')}</p>
+        <button type="button" class="btn sm" onclick={() => go({ name: 'licences' })}>{t('licences.open')}</button>
         <button class="btn danger" onclick={() => api.quitApp()}>{t('settings.quit')}</button>
       </section>
     </div>

@@ -15,6 +15,7 @@
   import Profile from './views/Profile.svelte';
   import Appearance from './views/Appearance.svelte';
   import RiotGuide from './views/RiotGuide.svelte';
+  import Licences from './views/Licences.svelte';
   import Settings from './views/Settings.svelte';
   import TftAugments from './views/TftAugments.svelte';
   import TftBuilder from './views/TftBuilder.svelte';
@@ -96,6 +97,8 @@
           <Appearance />
         {:else if app.route.name === 'riotGuide'}
           <RiotGuide />
+        {:else if app.route.name === 'licences'}
+          <Licences />
         {:else}
           <Settings />
         {/if}

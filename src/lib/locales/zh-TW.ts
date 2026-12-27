@@ -672,6 +672,7 @@ export const zhTW: Dict = {
   'riotBanner.winsOnly': '負場和勝率需要你自己的 Riot API 金鑰。點選檢視教程。',
   'riotBanner.short': '勝率需要 Riot API 金鑰',
   'settings.quit': '退出 Mattofessor',
+  'licences.open': "開源授權",
   'playerData.title': "已儲存的玩家資料",
   'playerData.note': "為了讓頁面開啟更快，Mattofessor 會把你自己、你遇到的和你查詢過的玩家的資料、牌位和對戰紀錄儲存在這台電腦上。這些資料不會自動刪除。",
   'playerData.clear': "清除已儲存的玩家資料",

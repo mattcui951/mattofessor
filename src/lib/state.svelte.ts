@@ -18,11 +18,12 @@ export type Route =
   | { name: 'settings' }
   | { name: 'appearance' }
   | { name: 'riotGuide' }
+  | { name: 'licences' }
   | TftPageRoute;
 
 /** Which game the app shows: the rail and its pages follow. Settings pages belong to both. */
 export type Mode = 'league' | 'tft';
-const SHARED: Route['name'][] = ['settings', 'appearance', 'riotGuide'];
+const SHARED: Route['name'][] = ['settings', 'appearance', 'riotGuide', 'licences'];
 const MODE_KEY = 'mode';
 
 function readMode(): Mode {
@@ -189,6 +190,7 @@ export function routeFrom(path: string): Route {
   if (name === 'settings') return { name: 'settings' };
   if (name === 'appearance') return { name: 'appearance' };
   if (name === 'riot-guide') return { name: 'riotGuide' };
+  if (name === 'licences') return { name: 'licences' };
   // tft/<page>/<patch>/<bracket>/<id>: a reload or a link keeps the page's picks.
   if (name === 'tft') return tftRouteFrom(path);
   return { name: 'profile', puuid: arg || undefined };

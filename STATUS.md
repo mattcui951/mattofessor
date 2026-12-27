@@ -272,6 +272,9 @@ Version: 1.0.45
 
 ## Recently done
 
+- Licence texts in the app (2026-12-27, not released): `public/licenses.txt` (about 0.9 MB, written by
+  `node tools/licenses.mjs`) under Settings > Licences. Not verified: the page in the installed app,
+  the script on macOS.
 - Settings > Saved player data (2026-12-27, not released): clears every saved player, game and rank
   snapshot, damaged copies and logs; settings, key, downloaded data, pinned comp and boards stay.
   Tests: Rust, `tools/check-privacy-ui.cjs`. Not verified: a real League client, macOS.

@@ -678,6 +678,7 @@ export const en = {
   'riotBanner.winsOnly': 'Losses and win rate need your own Riot API key. Click for the guide.',
   'riotBanner.short': 'Win rate needs a Riot API key',
   'settings.quit': 'Quit Mattofessor',
+  'licences.open': "Licences",
   'playerData.title': "Saved player data",
   'playerData.note': "Mattofessor keeps the profiles, ranks and match histories of you and the players you meet or look up on this computer, so pages open faster. Nothing is deleted on its own.",
   'playerData.clear': "Clear saved player data",

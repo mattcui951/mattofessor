@@ -677,6 +677,7 @@ export const es: Dict = {
   'riotBanner.winsOnly': "Las derrotas y el porcentaje necesitan tu propia clave de la API de Riot. Haz clic para ver la guía.",
   'riotBanner.short': "El porcentaje necesita una clave de Riot",
   'settings.quit': "Salir de Mattofessor",
+  'licences.open': "Licencias",
   'playerData.title': "Datos de jugadores guardados",
   'playerData.note': "Mattofessor guarda en este equipo los perfiles, rangos e historiales de partidas tuyos y de los jugadores que encuentras o buscas, para que las páginas se abran más rápido. No se borra nada por sí solo.",
   'playerData.clear': "Borrar los datos de jugadores",

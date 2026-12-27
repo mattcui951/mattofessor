@@ -79,6 +79,15 @@ async function check(browser, lang) {
   await page.waitForFunction((n) => window.calls.filter((x) => x === 'profile_saved').length > n, before);
   assert.equal(await page.getByText('Test Summoner').count(), 0, 'nothing cleared is shown from memory');
 
+  // The licence texts, a page of the app, and back.
+  await settings();
+  const open = page.getByRole('button', { name: lang === 'zh' ? '开源许可' : 'Licences' });
+  await open.click();
+  await page.locator('.view pre').filter({ hasText: 'Mattofessor: licences' }).waitFor();
+  await shot('4-licences');
+  await page.locator('.view .btn.ghost').click();
+  await open.waitFor();
+
   assert.deepEqual(errors, []);
   await page.close();
   console.log(`${lang} passed`);

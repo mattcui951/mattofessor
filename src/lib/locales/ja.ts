@@ -677,6 +677,7 @@ export const ja: Dict = {
   'riotBanner.winsOnly': "敗北と勝率には自分の Riot API キーが必要です。クリックでガイドを開きます。",
   'riotBanner.short': "勝率には Riot API キーが必要",
   'settings.quit': "Mattofessor を終了",
+  'licences.open': "ライセンス",
   'playerData.title': "保存されたプレイヤーデータ",
   'playerData.note': "ページを速く開けるように、Mattofessor は自分と、対戦で出会ったプレイヤーや検索したプレイヤーのプロフィール、ランク、戦績をこのパソコンに保存します。自動では削除されません。",
   'playerData.clear': "保存されたプレイヤーデータを消去",
