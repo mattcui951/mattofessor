@@ -272,11 +272,16 @@ Version: 1.0.45
 
 ## Recently done
 
+- Uninstall removes the app's data (2026-12-27, not released): with "Delete the application data"
+  ticked the uninstaller now deletes `%APPDATA%\Mattofessor`; every real uninstall removes the
+  start-at-login values; an update keeps everything (`src-tauri/installer/hooks.nsh`, test
+  `tools/check-uninstall.ps1`). Not verified: a real install, update and uninstall (the installer was
+  built but not run); an admin password of another account (the data deleted is that account's).
 - TFT early boards without finished items (2026-12-26, not released): the statistics only know the items of the
   final boards, so the early boards the app builds itself (pinned card, the guide editor's "Start from the
   measured boards") no longer show any (`earlyFromMeasured`). Items an author adds by hand still show.
-  Verified with unit tests and in the browser preview with the live CN Diamond file. The published Jax,
-  Qiyana and Kobuko guides still have those items until the owner approves new content. A comp
+  Verified with unit tests and in the browser preview with the live CN Diamond file. The Jax,
+  Qiyana and Kobuko guides were published without those items on 2026-12-26. A comp
   pinned before the change keeps them until it is pinned again. Not verified: the desktop app, a real TFT game, macOS.
 - First five TFT comp guides (2026-12-25, published to `content` and shipped in 1.0.45): Jax, Qiyana, Ahri,
   Vayne and Kobuko, tips in English and Chinese, for 16.24 (CN Diamond). Published by the app's own

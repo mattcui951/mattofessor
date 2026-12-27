@@ -91,7 +91,7 @@ TFT の試合中、Mattofessor は何も表示しません。Riot の TFT のル
 3. League of Legends を起動してサインインすると、Mattofessor が自動で接続します。Windows と一緒に起動する設定になっています（設定でオフにできます）。
 4. 任意：自分専用の無料 Riot API キーを取得すると、ランク戦の正確な勝敗数が見られます。設定 > Riot API キー (任意) > **画像付きの手順ガイド** から手順を確認できます。キーは一人ひとつ自分のものを使い、他人と共有しないでください。
 
-Windows 10 または 11 が必要です（WebView2 がなければ自動でインストールされます）。ゲーム内パネルをゲーム画面の上に表示するには、ゲームを **ボーダーレス** か **ウィンドウ** モードにしてください。ホットキー：`Ctrl+Shift+M` パネル、`Ctrl+Shift+N` 敵スペルのタイマー（設定で変更できます）。アンインストールは Windows の設定 > アプリから。設定とキャッシュは `%APPDATA%\Mattofessor` に保存されます。
+Windows 10 または 11 が必要です（WebView2 がなければ自動でインストールされます）。ゲーム内パネルをゲーム画面の上に表示するには、ゲームを **ボーダーレス** か **ウィンドウ** モードにしてください。ホットキー：`Ctrl+Shift+M` パネル、`Ctrl+Shift+N` 敵スペルのタイマー（設定で変更できます）。アンインストールは Windows の設定 > アプリから。**Delete the application data** にチェックを入れると、アプリが保存したものがすべて削除されます。チェックしない場合は `%APPDATA%\Mattofessor` に残ります。
 
 ### ウイルス対策ソフトに検出された場合
 
@@ -102,7 +102,7 @@ Windows 10 または 11 が必要です（WebView2 がなければ自動でイ�
 1. 最新リリースから `Mattofessor_x.y.z_universal.dmg`（Apple Silicon と Intel 両対応）をダウンロードして開き、Mattofessor をアプリケーションにドラッグします。
 2. オーグメントカードに勝率を表示するには、**システム設定 > プライバシーとセキュリティ > 画面収録とシステムオーディオ録音** で Mattofessor を許可し（設定 > オーグメント読み取りにボタンがあります）、Mattofessor を再起動してください。
 
-macOS 13 以降が必要です（カードの勝率は macOS 14 以降）。Mattofessor はメニューバーに常駐し、設定は `~/Library/Application Support/Mattofessor`、Riot キーはキーチェーンに保存されます。
+macOS 13 以降が必要です（カードの勝率は macOS 14 以降）。Mattofessor はメニューバーに常駐し、設定は `~/Library/Application Support/Mattofessor`、Riot キーはキーチェーンに保存されます。アンインストールするには、まず設定で「ログイン時に起動」をオフにして Riot キーを削除し、アプリをゴミ箱に入れてから、`~/Library/Application Support/Mattofessor`、`~/Library/WebKit/com.matt.mattofessor`、`~/Library/Caches/com.matt.mattofessor` を削除してください。
 
 ## アップデート
 

@@ -91,7 +91,7 @@ Riot 的云顶之弈规则禁止辅助工具在对局中侦察对手或提供实
 3. 打开英雄联盟并登录，Mattofessor 会自己连上客户端。它默认开机启动，可以在设置里关掉。
 4. 可选：申请你自己的免费 Riot API 密钥，就能看到准确的排位胜负场。路径是 设置 > Riot API 密钥（可选）> **图文分步教程**。每个人用自己的密钥，不要把你的分享给别人。
 
-需要 Windows 10 或 11（缺少 WebView2 时会自动安装）。游戏要用 **无边框** 或 **窗口** 模式，游戏内面板才能显示在游戏画面上。快捷键：`Ctrl+Shift+M` 面板，`Ctrl+Shift+N` 敌方技能计时，都可以在设置里改。卸载请到 Windows 设置 > 应用。设置和缓存保存在 `%APPDATA%\Mattofessor`。
+需要 Windows 10 或 11（缺少 WebView2 时会自动安装）。游戏要用 **无边框** 或 **窗口** 模式，游戏内面板才能显示在游戏画面上。快捷键：`Ctrl+Shift+M` 面板，`Ctrl+Shift+N` 敌方技能计时，都可以在设置里改。卸载请到 Windows 设置 > 应用。勾选 **Delete the application data** 会删除应用保存的所有内容；不勾选则保留在 `%APPDATA%\Mattofessor`。
 
 ### 杀毒软件报毒
 
@@ -102,7 +102,7 @@ Riot 的云顶之弈规则禁止辅助工具在对局中侦察对手或提供实
 1. 从最新版本下载 `Mattofessor_x.y.z_universal.dmg`（Apple 芯片和 Intel 通用），打开后把 Mattofessor 拖到“应用程序”。
 2. 想在海克斯卡片上看到胜率，请在 **系统设置 > 隐私与安全性 > 录屏与系统录音** 中允许 Mattofessor（设置 > 海克斯识别里有按钮），然后重启 Mattofessor。
 
-需要 macOS 13 或更新版本（卡片胜率需要 macOS 14）。Mattofessor 常驻菜单栏；设置保存在 `~/Library/Application Support/Mattofessor`，Riot 密钥保存在钥匙串中。
+需要 macOS 13 或更新版本（卡片胜率需要 macOS 14）。Mattofessor 常驻菜单栏；设置保存在 `~/Library/Application Support/Mattofessor`，Riot 密钥保存在钥匙串中。卸载时，先在设置里关闭“登录时启动”并移除 Riot 密钥，再把应用移到废纸篓，然后删除 `~/Library/Application Support/Mattofessor`、`~/Library/WebKit/com.matt.mattofessor` 和 `~/Library/Caches/com.matt.mattofessor`。
 
 ## 更新
 

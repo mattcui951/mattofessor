@@ -91,7 +91,7 @@ Acepta la partida encontrada por sí solo si quieres (desactivado, solo ARAM: Ca
 3. Abre League of Legends e inicia sesión; Mattofessor se conecta solo. Se inicia con Windows (puedes desactivarlo en Ajustes).
 4. Opcional: consigue tu propia clave gratuita de la API de Riot para ver las victorias y derrotas exactas en clasificatorias: Ajustes > Clave de la API de Riot (opcional) > **Guía paso a paso con imágenes**. Cada persona usa su propia clave; no compartas la tuya.
 
-Necesita Windows 10 u 11 (WebView2 se instala solo si falta). Para que el panel aparezca sobre el juego, League debe estar en modo **Sin bordes** o **En ventana**. Atajos: `Ctrl+Shift+M` panel, `Ctrl+Shift+N` temporizadores de hechizos enemigos (se pueden cambiar en Ajustes). Para desinstalarlo, ve a Configuración de Windows > Aplicaciones. Los ajustes y la caché están en `%APPDATA%\Mattofessor`.
+Necesita Windows 10 u 11 (WebView2 se instala solo si falta). Para que el panel aparezca sobre el juego, League debe estar en modo **Sin bordes** o **En ventana**. Atajos: `Ctrl+Shift+M` panel, `Ctrl+Shift+N` temporizadores de hechizos enemigos (se pueden cambiar en Ajustes). Para desinstalarlo, ve a Configuración de Windows > Aplicaciones. Marca **Delete the application data** para borrar todo lo que guardó la aplicación; si no, se queda en `%APPDATA%\Mattofessor`.
 
 ### Si el antivirus lo bloquea
 
@@ -102,7 +102,7 @@ Algunos antivirus bloquean o ponen en cuarentena el instalador y lo llaman troya
 1. Descarga `Mattofessor_x.y.z_universal.dmg` de la última versión (Apple Silicon e Intel), ábrelo y arrastra Mattofessor a Aplicaciones.
 2. Para ver las victorias en las cartas de aumento, permite Mattofessor en **Ajustes del Sistema > Privacidad y seguridad > Grabación de pantalla y audio del sistema** (Ajustes > Lector de aumentos tiene un botón) y reinicia Mattofessor.
 
-Necesita macOS 13 o posterior (las victorias en las cartas, macOS 14). Mattofessor vive en la barra de menús; los ajustes están en `~/Library/Application Support/Mattofessor` y la clave de Riot en tu llavero.
+Necesita macOS 13 o posterior (las victorias en las cartas, macOS 14). Mattofessor vive en la barra de menús; los ajustes están en `~/Library/Application Support/Mattofessor` y la clave de Riot en tu llavero. Para desinstalarlo, primero desactiva **Abrir al iniciar sesión** y quita la clave de Riot en Ajustes; después mueve la aplicación a la Papelera y borra `~/Library/Application Support/Mattofessor`, `~/Library/WebKit/com.matt.mattofessor` y `~/Library/Caches/com.matt.mattofessor`.
 
 ## Actualizaciones
 

@@ -101,7 +101,7 @@ Accepts the ready check by itself if you want (off, Hextech ARAM only, or every 
 Needs Windows 10 or 11 (WebView2 is installed automatically if missing). League must run in
 **Borderless** or **Windowed** mode for the in-game panel to show over the game. Hotkeys:
 `Ctrl+Shift+M` panel, `Ctrl+Shift+N` enemy spell timers (changeable in Settings).
-Uninstall from Windows Settings > Apps; settings and cache live in `%APPDATA%\Mattofessor`.
+Uninstall from Windows Settings > Apps. Tick **Delete the application data** to remove everything the app saved; otherwise it stays in `%APPDATA%\Mattofessor`.
 
 ### If your antivirus flags it
 
@@ -122,8 +122,10 @@ antivirus's trusted list.
 Needs macOS 13 or later (the augment card win rates need 14). The in-game hotkeys are the same
 (`Ctrl` is the Control key; `Cmd` works too). Mattofessor lives in the menu bar; closing its
 window keeps it there, Quit in its menu ends it. Settings and cache live in
-`~/Library/Application Support/Mattofessor`, the Riot API key in your login keychain. Uninstall
-by moving the app to the Trash.
+`~/Library/Application Support/Mattofessor`, the Riot API key in your login keychain. To uninstall, first
+turn off **Open at login** and remove the Riot key in Settings, then move the app to the Trash and
+delete `~/Library/Application Support/Mattofessor`, `~/Library/WebKit/com.matt.mattofessor` and
+`~/Library/Caches/com.matt.mattofessor`.
 
 ## Updates
 

@@ -91,7 +91,7 @@
 3. 打開英雄聯盟並登入，Mattofessor 會自己連上客戶端。它預設開機啟動，可以在設定裡關閉。
 4. 選用：申請你自己的免費 Riot API 金鑰，就能看到準確的積分勝敗場數。路徑是 設定 > Riot API 金鑰（可選）> **圖文分步教程**。每個人使用自己的金鑰，不要把你的分享給別人。
 
-需要 Windows 10 或 11（缺少 WebView2 時會自動安裝）。遊戲要使用 **無邊框** 或 **視窗** 模式，遊戲內面板才能顯示在遊戲畫面上。快速鍵：`Ctrl+Shift+M` 面板，`Ctrl+Shift+N` 敵方技能計時，都可以在設定裡更改。解除安裝請到 Windows 設定 > 應用程式。設定和快取儲存在 `%APPDATA%\Mattofessor`。
+需要 Windows 10 或 11（缺少 WebView2 時會自動安裝）。遊戲要使用 **無邊框** 或 **視窗** 模式，遊戲內面板才能顯示在遊戲畫面上。快速鍵：`Ctrl+Shift+M` 面板，`Ctrl+Shift+N` 敵方技能計時，都可以在設定裡更改。解除安裝請到 Windows 設定 > 應用程式。勾選 **Delete the application data** 會刪除應用程式儲存的所有內容；不勾選則保留在 `%APPDATA%\Mattofessor`。
 
 ### 防毒軟體誤判
 
@@ -102,7 +102,7 @@
 1. 從最新版本下載 `Mattofessor_x.y.z_universal.dmg`（Apple 晶片和 Intel 通用），打開後把 Mattofessor 拖到「應用程式」。
 2. 想在增幅裝置卡片上看到勝率，請在 **系統設定 > 隱私權與安全性 > 螢幕與系統錄音** 中允許 Mattofessor（設定 > 增幅裝置識別裡有按鈕），然後重新啟動 Mattofessor。
 
-需要 macOS 13 或更新版本（卡片勝率需要 macOS 14）。Mattofessor 常駐選單列；設定儲存在 `~/Library/Application Support/Mattofessor`，Riot 金鑰儲存在鑰匙圈中。
+需要 macOS 13 或更新版本（卡片勝率需要 macOS 14）。Mattofessor 常駐選單列；設定儲存在 `~/Library/Application Support/Mattofessor`，Riot 金鑰儲存在鑰匙圈中。解除安裝時，先在設定裡關閉「登入時啟動」並移除 Riot 金鑰，再把應用程式移到垃圾桶，然後刪除 `~/Library/Application Support/Mattofessor`、`~/Library/WebKit/com.matt.mattofessor` 和 `~/Library/Caches/com.matt.mattofessor`。
 
 ## 更新
 

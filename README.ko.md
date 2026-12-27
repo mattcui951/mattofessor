@@ -91,7 +91,7 @@ TFT 게임 중에는 Mattofessor가 아무것도 표시하지 않습니다. Riot
 3. 리그 오브 레전드를 실행하고 로그인하면 Mattofessor가 알아서 연결됩니다. Windows와 함께 시작하도록 설정되어 있습니다(설정에서 끌 수 있습니다).
 4. 선택 사항: 무료 Riot API 키를 직접 발급받으면 랭크 게임의 정확한 승패 수를 볼 수 있습니다. 설정 > Riot API 키 (선택) > **그림으로 보는 단계별 안내**를 따라 하세요. 키는 각자 자기 것을 쓰고, 다른 사람과 공유하지 마세요.
 
-Windows 10 또는 11이 필요합니다(WebView2가 없으면 자동으로 설치됩니다). 게임 내 패널이 게임 화면 위에 나오려면 게임을 **테두리 없음** 또는 **창 모드**로 실행해야 합니다. 단축키: `Ctrl+Shift+M` 패널, `Ctrl+Shift+N` 상대 주문 타이머(설정에서 바꿀 수 있습니다). 제거는 Windows 설정 > 앱에서 합니다. 설정과 캐시는 `%APPDATA%\Mattofessor`에 저장됩니다.
+Windows 10 또는 11이 필요합니다(WebView2가 없으면 자동으로 설치됩니다). 게임 내 패널이 게임 화면 위에 나오려면 게임을 **테두리 없음** 또는 **창 모드**로 실행해야 합니다. 단축키: `Ctrl+Shift+M` 패널, `Ctrl+Shift+N` 상대 주문 타이머(설정에서 바꿀 수 있습니다). 제거는 Windows 설정 > 앱에서 합니다. **Delete the application data**를 선택하면 앱이 저장한 모든 것이 삭제되고, 선택하지 않으면 `%APPDATA%\Mattofessor`에 남습니다.
 
 ### 백신 프로그램이 막을 때
 
@@ -102,7 +102,7 @@ Windows 10 또는 11이 필요합니다(WebView2가 없으면 자동으로 설�
 1. 최신 릴리스에서 `Mattofessor_x.y.z_universal.dmg`(Apple Silicon 및 Intel)를 내려받아 열고 Mattofessor를 응용 프로그램으로 끌어 놓으세요.
 2. 증강 카드에 승률을 보려면 **시스템 설정 > 개인정보 보호 및 보안 > 화면 및 시스템 오디오 녹음**에서 Mattofessor를 허용하고(설정 > 증강 읽기에 버튼이 있습니다) Mattofessor를 다시 시작하세요.
 
-macOS 13 이상이 필요합니다(카드 승률은 macOS 14 이상). Mattofessor는 메뉴 막대에 상주하며, 설정은 `~/Library/Application Support/Mattofessor`에, Riot 키는 키체인에 저장됩니다.
+macOS 13 이상이 필요합니다(카드 승률은 macOS 14 이상). Mattofessor는 메뉴 막대에 상주하며, 설정은 `~/Library/Application Support/Mattofessor`에, Riot 키는 키체인에 저장됩니다. 제거하려면 먼저 설정에서 **로그인 시 실행**을 끄고 Riot 키를 삭제한 다음, 앱을 휴지통으로 옮기고 `~/Library/Application Support/Mattofessor`, `~/Library/WebKit/com.matt.mattofessor`, `~/Library/Caches/com.matt.mattofessor`를 삭제하세요.
 
 ## 업데이트
 
