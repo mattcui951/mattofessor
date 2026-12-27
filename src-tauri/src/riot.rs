@@ -81,6 +81,11 @@ pub async fn set_key(key: &str, region: Option<&str>) -> Result<KeyStatus> {
     Ok(check(region).await)
 }
 
+/// Drops the Riot IDs looked up so far.
+pub fn forget_players() {
+    STATE.write().puuids.clear();
+}
+
 /// League client region ("NA", "EUW"...) to the API's platform host.
 pub fn platform(region: &str) -> Option<&'static str> {
     Some(match region.to_uppercase().as_str() {

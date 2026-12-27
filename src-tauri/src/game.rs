@@ -92,6 +92,25 @@ fn with_fetches<R>(f: impl FnOnce(&mut HashMap<String, Fetch>) -> R) -> R {
     f(FETCHES.lock().get_or_insert_with(HashMap::new))
 }
 
+/// Set by "Clear saved player data"; the watcher drops what it holds on its next tick.
+static FORGET: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn forget_players() {
+    FORGET.store(true, Ordering::Relaxed);
+}
+
+impl Watch {
+    /// Drops the players kept in memory, except those of a champ select or game in progress.
+    fn forget(&mut self, phase: &str) {
+        if phase != "ChampSelect" && !in_game_phase(phase) {
+            self.roster.entries.clear();
+            self.resolved.clear();
+            self.last_game = None;
+        }
+        with_fetches(|m| m.retain(|puuid, _| self.roster.entries.iter().any(|e| &e.puuid == puuid)));
+    }
+}
+
 fn i(v: &Value, k: &str) -> i32 {
     v.get(k).and_then(Value::as_i64).unwrap_or(0) as i32
 }
@@ -907,6 +926,9 @@ async fn tick(core: &Arc<Core>, w: &mut Watch) {
     if (phase == "ChampSelect" || in_game_phase(&phase)) && league && !hold {
         start_fetches(&w.roster.entries);
     }
+    if FORGET.swap(false, Ordering::Relaxed) {
+        w.forget(&phase);
+    }
     let state = build_state(&phase, connected, &w.roster);
     let json = serde_json::to_string(&state).unwrap_or_default();
     // Debug builds: a stand-in game from the dev bridge (`/demo_game`) stays until a restart.
@@ -949,6 +971,23 @@ mod tests {
         assert!(!ready_check_open(&rc("InProgress", "Accepted")), "already accepted");
         assert!(!ready_check_open(&rc("InProgress", "Declined")), "the player declined: left alone");
         assert!(!ready_check_open(&rc("Invalid", "None")));
+    }
+
+    #[test]
+    fn forgetting_keeps_only_the_game_in_progress() {
+        let entry = |p: &str| Entry { puuid: p.into(), champion_id: 0, position: String::new(), spells: [0, 0], team_id: 100, me: false, name: String::new() };
+        let mut w = Watch { roster: Roster { entries: vec![entry("playing")], ..Default::default() }, ..Default::default() };
+        w.resolved.insert("A#1".into(), "earlier".into());
+        with_fetches(|m| {
+            m.insert("playing".into(), Fetch::Loading);
+            m.insert("earlier".into(), Fetch::Loading);
+        });
+        w.forget("InProgress");
+        with_fetches(|m| assert!(m.contains_key("playing") && !m.contains_key("earlier")));
+        assert_eq!((w.roster.entries.len(), w.resolved.len()), (1, 1));
+        w.forget("Lobby");
+        with_fetches(|m| assert!(!m.contains_key("playing")));
+        assert_eq!((w.roster.entries.len(), w.resolved.len()), (0, 0));
     }
 
     #[test]

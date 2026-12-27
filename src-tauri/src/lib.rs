@@ -74,6 +74,16 @@ impl log::Log for FileLogger {
     fn flush(&self) {}
 }
 
+/// Empties `app.log` and removes the rotated one. The logger appends, so it goes on writing at
+/// the start of the emptied file.
+pub fn clear_logs(dir: &std::path::Path) -> std::io::Result<()> {
+    std::fs::File::create(dir.join("app.log"))?;
+    match std::fs::remove_file(dir.join("app.log.old")) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
 fn init_logging() {
     let path = paths::config_dir().join("app.log");
     if std::fs::metadata(&path).is_ok_and(|m| m.len() > 5 * 1024 * 1024) {
@@ -244,6 +254,7 @@ pub fn run() {
             commands::capture_info,
             commands::open_captures,
             commands::delete_captures,
+            commands::clear_player_data,
             commands::quit_app,
         ])
         .build(tauri::generate_context!())
@@ -266,4 +277,25 @@ pub fn run() {
         }
         _ => {}
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use log::Log;
+
+    #[test]
+    fn the_logger_still_writes_after_its_file_was_emptied() {
+        let dir = std::env::temp_dir().join(format!("mattofessor-log-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("app.log")).unwrap();
+        let logger = FileLogger { file: parking_lot::Mutex::new(Some(file)) };
+        let say = |text: &str| logger.log(&log::Record::builder().level(log::Level::Info).args(format_args!("{text}")).build());
+        say("signed in as Zyxqvorn#1");
+        clear_logs(&dir).unwrap();
+        say("saved player data cleared");
+        let text = std::fs::read_to_string(dir.join("app.log")).unwrap();
+        assert!(text.ends_with("saved player data cleared\n") && !text.contains("Zyxqvorn") && !text.contains('\0'), "{text:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

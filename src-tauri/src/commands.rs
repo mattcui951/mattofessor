@@ -510,6 +510,16 @@ pub fn open_captures(core: State<'_, Arc<Core>>) -> Res<()> {
 }
 
 /// Delete every saved augment card sample.
+/// Forgets every player saved on this computer, the user too (Settings > Saved player data).
+#[tauri::command]
+pub async fn clear_player_data() -> Res<()> {
+    store::clear_player_data(store::get(), &crate::paths::config_dir()).map_err(err)?;
+    crate::riot::forget_players();
+    crate::game::forget_players();
+    log::info!("saved player data cleared");
+    Ok(())
+}
+
 #[tauri::command]
 pub fn delete_captures() -> Res<()> {
     let dir = crate::capture::root();

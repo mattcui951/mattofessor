@@ -283,6 +283,41 @@ impl Store {
     pub fn kv_set(&self, key: &str, value: &str) {
         let _ = self.db.lock().execute("INSERT OR REPLACE INTO kv (key, value) VALUES (?1, ?2)", params![key, value]);
     }
+
+    fn clear_players(&self, dir: &Path) -> Result<()> {
+        let mut db = self.db.lock();
+        // The stand-in for an unusable database must not report its file as cleared.
+        if db.path().is_none_or(str::is_empty) && dir.join("cache.db").exists() {
+            anyhow::bail!("the saved data could not be opened, so nothing was cleared");
+        }
+        let tx = db.transaction()?;
+        tx.execute_batch(
+            "DELETE FROM player_games; DELETE FROM games; DELETE FROM rank_snapshots; DELETE FROM players; DELETE FROM kv WHERE key = 'last_me';",
+        )?;
+        tx.commit()?;
+        // Deleted rows stay readable in the files until they are rewritten.
+        db.execute_batch("VACUUM")?;
+        let busy: i64 = db.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |r| r.get(0))?;
+        if busy != 0 {
+            anyhow::bail!("the saved data is in use; try again");
+        }
+        Ok(())
+    }
+}
+
+/// "Clear saved player data": every player's rows, then the files that still hold them (damaged
+/// copies and the logs in `dir`, where the database is).
+pub fn clear_player_data(st: &Store, dir: &Path) -> Result<()> {
+    st.clear_players(dir)?;
+    for entry in std::fs::read_dir(dir)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.starts_with("cache.db.damaged-") || name.starts_with("cache.db.rebuild") {
+            std::fs::remove_file(entry.path())?;
+        }
+    }
+    crate::clear_logs(dir)?;
+    Ok(())
 }
 
 /// How long a downloaded copy is used as it is (`fresh`), and up to what age an older copy is
@@ -457,6 +492,66 @@ mod tests {
         assert_eq!(got, vec![2, 3, 1]);
         assert_eq!(s.rows("p", 1).unwrap().len(), 1);
         assert!(s.rows("other", 10).unwrap().is_empty());
+    }
+
+    #[test]
+    fn clearing_removes_the_player_data_and_nothing_else() {
+        let dir = std::env::temp_dir().join(format!("mattofessor-clear-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let st = Store::open(&dir.join("cache.db")).unwrap();
+        const NAME: &str = "Zyxqvorn";
+        let rank = Rank { queue: "solo".into(), tier: "GOLD".into(), division: "I".into(), lp: 1, wins: 0, losses: 0 };
+        for puuid in ["a", "b"] {
+            let player = serde_json::json!({"summoner": {"gameName": NAME, "puuid": puuid}});
+            st.save_player(puuid, &player, 1).unwrap();
+            st.save_rows(puuid, &[GameRow { game_id: 7, ..Default::default() }]).unwrap();
+            st.snapshot_rank(puuid, "2026-10-01", &rank).unwrap();
+        }
+        st.save_game(7, &serde_json::json!({"participants": [NAME]})).unwrap();
+        st.kv_set("last_me", "a");
+        st.kv_set(crate::tftcard::PIN_KEY, "pinned");
+        st.kv_set("dd_version", "16.24.1");
+        for f in ["cache.db.damaged-20261001-000000", "cache.db.damaged-20261001-000000-wal", "app.log", "app.log.old"] {
+            std::fs::write(dir.join(f), NAME).unwrap();
+        }
+        let holding = || -> Vec<String> {
+            let mut out: Vec<String> = std::fs::read_dir(&dir)
+                .unwrap()
+                .map(|e| e.unwrap())
+                .filter(|e| std::fs::read(e.path()).unwrap().windows(NAME.len()).any(|w| w == NAME.as_bytes()))
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .collect();
+            out.sort();
+            out
+        };
+        assert!(holding().contains(&"cache.db-wal".to_string()), "{:?}", holding());
+
+        clear_player_data(&st, &dir).unwrap();
+
+        assert_eq!(holding(), Vec::<String>::new());
+        let db = st.db.lock();
+        for table in ["player_games", "games", "rank_snapshots", "players"] {
+            let n: i64 = db.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0)).unwrap();
+            assert_eq!(n, 0, "{table}");
+        }
+        drop(db);
+        assert_eq!(st.kv_get("last_me"), None);
+        assert_eq!(st.kv_get(crate::tftcard::PIN_KEY).as_deref(), Some("pinned"));
+        assert_eq!(st.kv_get("dd_version").as_deref(), Some("16.24.1"));
+        assert!(!dir.join("app.log.old").exists() && !dir.join("cache.db.damaged-20261001-000000").exists());
+        assert!(!dir.join("cache.db.damaged-20261001-000000-wal").exists());
+        drop(st);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn clearing_fails_when_the_database_file_was_not_opened() {
+        let dir = std::env::temp_dir().join(format!("mattofessor-unopened-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("cache.db"), "x").unwrap();
+        assert!(clear_player_data(&Store::open_memory().unwrap(), &dir).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

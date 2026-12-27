@@ -9,6 +9,7 @@
   import { t } from '../lib/i18n.svelte';
   import { isMac } from '../lib/platform';
   import { appearance } from '../lib/appearance.svelte';
+  import { forgetPlayers } from '../lib/profiles.svelte';
   import { app, checkUpdate, errorText, go, inGame, installUpdate, releaseUrl, toast, updateSettings } from '../lib/state.svelte';
   import { ago } from '../lib/format';
   import { hasKey } from '../lib/i18n.svelte';
@@ -42,6 +43,7 @@
       { id: 'imports', label: t('settings.imports') },
       { id: 'capture', label: t('capture.title') },
       { id: 'riot', label: t('riot.title') },
+      { id: 'data', label: t('playerData.title') },
     ].filter((x) => x.on !== false),
   );
   function jumpTo(id: string) {
@@ -83,6 +85,23 @@
   const riotColor = $derived(
     { ok: 'var(--win)', invalid: 'var(--death)', unreachable: 'var(--warn)', unchecked: 'var(--objective)', none: 'var(--text-3)' }[app.riotStatus],
   );
+
+  let confirmClear = $state(false);
+  let clearing = $state(false);
+  let cleared = $state(false);
+  async function clearPlayerData() {
+    clearing = true;
+    try {
+      await api.clearPlayerData();
+      forgetPlayers();
+      confirmClear = false;
+      cleared = true;
+    } catch (e) {
+      toast(errorText(e), 'error');
+    } finally {
+      clearing = false;
+    }
+  }
 
   let captures = $state(0);
   // Whether the system can read the augment cards (the game's language, the screen).
@@ -321,6 +340,23 @@
           </div>
         </div>
         <p class="note">{t(isMac ? 'riot.storedMac' : 'riot.stored')}</p>
+      </section>
+
+      <section id="s-data">
+        <h3>{t('playerData.title')}</h3>
+        <p class="note">{t('playerData.note')}</p>
+        {#if confirmClear}
+          <p class="note">{t('playerData.confirm')}</p>
+          <div class="how-actions">
+            <button type="button" class="btn sm danger solid" disabled={clearing} onclick={clearPlayerData}>{t('playerData.confirmClear')}</button>
+            <button type="button" class="btn sm ghost" disabled={clearing} onclick={() => (confirmClear = false)}>{t('tft.bCancel')}</button>
+          </div>
+        {:else}
+          <div class="how-actions">
+            <button type="button" class="btn sm danger" onclick={() => { confirmClear = true; cleared = false; }}><Icon name="trash" size={14} />{t('playerData.clear')}</button>
+          </div>
+        {/if}
+        {#if cleared}<p class="note" role="status">{t('playerData.done')}</p>{/if}
       </section>
 
 

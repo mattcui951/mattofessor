@@ -7,7 +7,8 @@
  * the signed-in account are refreshed every five minutes, and the signed-in account after each game.
  */
 import { api } from './api';
-import { app, errorText } from './state.svelte';
+import { forget } from './cache';
+import { app, errorText, inGame } from './state.svelte';
 import type { MyScore, Profile } from './types';
 
 export const STALE_MS = 5 * 60_000;
@@ -36,6 +37,17 @@ export const profiles = $state({
   /** Why that lookup failed. */
   meError: null as string | null,
 });
+
+/** "Clear saved player data": nothing of it stays in the interface, so every page loads again. */
+export function forgetPlayers() {
+  profiles.byId = {};
+  profiles.lastMe = '';
+  profiles.viewing = '';
+  profiles.meError = null;
+  forget('game:');
+  forget('scores:');
+  if (!inGame()) app.ingame = null;
+}
 
 /** The signed-in account (or the last one, while the client is closed). */
 export function meId(): string {
@@ -152,7 +164,8 @@ async function scoreMissing(id: string) {
   if (e.scoring || !e.profile) return;
   e.scoring = true;
   try {
-    for (;;) {
+    // Stops when the saved data was cleared: asking on would save the games again.
+    while (profiles.byId[id] === e) {
       const p = e.profile;
       const todo = p.history.filter((g) => !g.remake && !(g.gameId in e.scores)).map((g) => g.gameId).slice(0, 5);
       if (!todo.length) break;

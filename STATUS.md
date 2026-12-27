@@ -272,6 +272,9 @@ Version: 1.0.45
 
 ## Recently done
 
+- Settings > Saved player data (2026-12-27, not released): clears every saved player, game and rank
+  snapshot, damaged copies and logs; settings, key, downloaded data, pinned comp and boards stay.
+  Tests: Rust, `tools/check-privacy-ui.cjs`. Not verified: a real League client, macOS.
 - Uninstall removes the app's data (2026-12-27, not released): with "Delete the application data"
   ticked the uninstaller now deletes `%APPDATA%\Mattofessor`; every real uninstall removes the
   start-at-login values; an update keeps everything (`src-tauri/installer/hooks.nsh`, test
