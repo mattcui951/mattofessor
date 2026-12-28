@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2026-12-28
-Version: 1.0.46
+Version: 1.0.47
 
 ## In progress
 
@@ -272,7 +272,8 @@ Version: 1.0.46
 
 ## Recently done
 
-- New licence (2026-12-28, not released): LICENSE is now the Mattofessor licence (free to use, code not
+- Vite 8.3.8 (2026-12-28, released in 1.0.47): development dependency update for GHSA-p4f5-76q4-ffq7.
+- New licence (2026-12-28, released in 1.0.47): LICENSE is now the Mattofessor licence (free to use, code not
   for reuse) for every version after 1.0.46; 1.0.46 and older stay MIT. package.json, Cargo.toml (no
   licence field), the Licences page, the README "License" section in eight languages and the Chinese
   title of the Licences page (no longer "open source") follow. Not verified: the page in the installed app.
