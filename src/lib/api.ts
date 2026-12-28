@@ -23,8 +23,8 @@ export const api = {
   bootstrap: () => invoke<Boot>('bootstrap'),
   staticData: (lang: string) => invoke<StaticData>('static_data', { lang }),
   profile: (puuid?: string) => invoke<Profile>('profile', { puuid: puuid ?? null }),
-  /** From the local cache only (instant, no client needed); null when never looked up. */
   clearPlayerData: () => invoke<void>('clear_player_data'),
+  /** From the local cache only (instant, no client needed); null when never looked up. */
   profileSaved: (puuid: string | null) => invoke<Profile | null>('profile_saved', { puuid }),
   /** Rank and mastery now, games later (`profile`): for a player seen for the first time. */
   profileQuick: (puuid: string) => invoke<Profile>('profile_quick', { puuid }),
