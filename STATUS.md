@@ -1,7 +1,7 @@
 # Status
 
-Updated: 2026-12-26
-Version: 1.0.45
+Updated: 2026-12-27
+Version: 1.0.46
 
 ## In progress
 
@@ -272,18 +272,18 @@ Version: 1.0.45
 
 ## Recently done
 
-- Licence texts in the app (2026-12-27, not released): `public/licenses.txt` (about 0.9 MB, written by
+- Licence texts in the app (2026-12-27, released in 1.0.46): `public/licenses.txt` (about 0.9 MB, written by
   `node tools/licenses.mjs`) under Settings > Licences. Not verified: the page in the installed app,
   the script on macOS.
-- Settings > Saved player data (2026-12-27, not released): clears every saved player, game and rank
+- Settings > Saved player data (2026-12-27, released in 1.0.46): clears every saved player, game and rank
   snapshot, damaged copies and logs; settings, key, downloaded data, pinned comp and boards stay.
   Tests: Rust, `tools/check-privacy-ui.cjs`. Not verified: a real League client, macOS.
-- Uninstall removes the app's data (2026-12-27, not released): with "Delete the application data"
+- Uninstall removes the app's data (2026-12-27, released in 1.0.46): with "Delete the application data"
   ticked the uninstaller now deletes `%APPDATA%\Mattofessor`; every real uninstall removes the
   start-at-login values; an update keeps everything (`src-tauri/installer/hooks.nsh`, test
   `tools/check-uninstall.ps1`). Not verified: a real install, update and uninstall (the installer was
   built but not run); an admin password of another account (the data deleted is that account's).
-- TFT early boards without finished items (2026-12-26, not released): the statistics only know the items of the
+- TFT early boards without finished items (2026-12-26, released in 1.0.46): the statistics only know the items of the
   final boards, so the early boards the app builds itself (pinned card, the guide editor's "Start from the
   measured boards") no longer show any (`earlyFromMeasured`). Items an author adds by hand still show.
   Verified with unit tests and in the browser preview with the live CN Diamond file. The Jax,
