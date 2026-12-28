@@ -130,7 +130,7 @@ El cliente de League oculta las derrotas en clasificatorias de los demás jugado
 
 ## Licencia
 
-El código está bajo la [licencia MIT](LICENSE). Los datos que muestra conservan su propia licencia: los de AramHex, CC BY-NC 4.0; los de la League of Legends Wiki, CC BY-SA 3.0; los datos del juego y las notas del parche pertenecen a Riot.
+Mattofessor se puede usar gratis, pero no se permite reutilizar su código. La [licencia](LICENSE) cubre todas las versiones posteriores a la 1.0.46; la versión 1.0.46 y las anteriores conservan la licencia MIT. Los datos que muestra conservan su propia licencia: los de AramHex, CC BY-NC 4.0; los de la League of Legends Wiki, CC BY-SA 3.0; los datos del juego y las notas del parche pertenecen a Riot.
 
 ## Aviso legal
 

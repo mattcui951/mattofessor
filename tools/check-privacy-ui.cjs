@@ -81,7 +81,7 @@ async function check(browser, lang) {
 
   // The licence texts, a page of the app, and back.
   await settings();
-  const open = page.getByRole('button', { name: lang === 'zh' ? '开源许可' : 'Licences' });
+  const open = page.getByRole('button', { name: lang === 'zh' ? '许可' : 'Licences' });
   await open.click();
   await page.locator('.view pre').filter({ hasText: 'Mattofessor: licences' }).waitFor();
   await shot('4-licences');

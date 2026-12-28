@@ -135,7 +135,7 @@ function credits() {
 const npm = (await npmParts()).sort(by((p) => `${p.name} ${p.version}`));
 const crates = crateParts().sort(by((p) => `${p.name} ${p.version}`));
 const others = otherParts(crates);
-const app = { name: 'Mattofessor', licence: 'MIT', link: 'https://github.com/mattcui951/mattofessor', authors: [], files: [{ file: 'LICENSE', text: read(join(root, 'LICENSE')) }] };
+const app = { name: 'Mattofessor', licence: 'Mattofessor licence', link: 'https://github.com/mattcui951/mattofessor', authors: [], files: [{ file: 'LICENSE', text: read(join(root, 'LICENSE')) }] };
 
 /** Identical texts appear once: text -> the parts that use it. */
 const texts = new Map();

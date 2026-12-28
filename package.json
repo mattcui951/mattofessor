@@ -2,7 +2,7 @@
   "name": "mattofessor",
   "private": true,
   "version": "1.0.46",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-27
+Updated: 2026-12-28
 Version: 1.0.46
 
 ## In progress
@@ -220,7 +220,7 @@ Version: 1.0.46
   common unknown id no longer count towards the 10% limit, but a run still fails when more than 25% are lost in all.
   The Riot ingest (`tft-riot.yml`) stays off until a TFT key is approved.
 
-- Code signing, so antivirus stops flagging the installer: apply to SignPath Foundation (free for OSI-licensed projects; the user applies with their own account). It also needs a "Code signing policy" section in README with their credit line, team roles and a privacy statement (the app contacts Riot, op.gg, Community Dragon, Tencent and GitHub; update checks can be turned off), and every release approved by hand in SignPath. Check first that nothing bundled is non-OSI (the CC BY-SA wiki lines in mayhem.json). Then sign in release.yml. Meanwhile: report the false positive to Huorong and Microsoft per version.
+- Code signing, so antivirus stops flagging the installer: apply to SignPath Foundation (free for OSI-licensed projects; the user applies with their own account). Probably no longer possible from the version after 1.0.46: the new licence is not open source, and free code signing for open-source projects asks for an OSI licence. It also needs a "Code signing policy" section in README with their credit line, team roles and a privacy statement (the app contacts Riot, op.gg, Community Dragon, Tencent and GitHub; update checks can be turned off), and every release approved by hand in SignPath. Check first that nothing bundled is non-OSI (the CC BY-SA wiki lines in mayhem.json). Then sign in release.yml. Meanwhile: report the false positive to Huorong and Microsoft per version.
 
 - 1.0.9: the first augment pick of a game took 10+ s on a friend's PC
   (rerolls fast; OCR is ~50 ms a read in release). At the start of a Hextech game the card window is
@@ -272,6 +272,10 @@ Version: 1.0.46
 
 ## Recently done
 
+- New licence (2026-12-28, not released): LICENSE is now the Mattofessor licence (free to use, code not
+  for reuse) for every version after 1.0.46; 1.0.46 and older stay MIT. package.json, Cargo.toml (no
+  licence field), the Licences page, the README "License" section in eight languages and the Chinese
+  title of the Licences page (no longer "open source") follow. Not verified: the page in the installed app.
 - Licence texts in the app (2026-12-27, released in 1.0.46): `public/licenses.txt` (about 0.9 MB, written by
   `node tools/licenses.mjs`) under Settings > Licences. Not verified: the page in the installed app,
   the script on macOS.

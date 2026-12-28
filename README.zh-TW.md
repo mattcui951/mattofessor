@@ -128,7 +128,7 @@ Mattofessor 會在背景檢查本儲存庫的最新版本（不需要 GitHub 帳
 
 ## 授權
 
-程式碼採用 [MIT 授權](LICENSE)。顯示的資料各自沿用原本的授權：AramHex 的資料是 CC BY-NC 4.0，英雄聯盟 Wiki 的內容是 CC BY-SA 3.0，Riot 的遊戲資料和版本公告歸 Riot 所有。
+Mattofessor 可以免費使用，但不允許重複使用它的程式碼。1.0.46 之後的所有版本適用[這份授權條款](LICENSE)；1.0.46 及更早的版本仍採用 MIT 授權。顯示的資料各自沿用原本的授權：AramHex 的資料是 CC BY-NC 4.0，英雄聯盟 Wiki 的內容是 CC BY-SA 3.0，Riot 的遊戲資料和版本公告歸 Riot 所有。
 
 ## 法律聲明
 

@@ -187,12 +187,14 @@ Everything is cached on your computer, so the app keeps working offline.
 
 ## Contributing
 
-Building from source, testing with a mock game and releasing: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+You may change a copy of the code to suggest a change to this project; the [license](LICENSE) has
+the terms. Building from source, testing with a mock game and releasing: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 
-The code is under the [MIT license](LICENSE). The data it shows keeps its own license (see
-"Where the data comes from"): the AramHex numbers CC BY-NC 4.0, the League of Legends Wiki lines
+Mattofessor is free to use, but its code may not be reused. The [license](LICENSE) covers every
+version after 1.0.46; version 1.0.46 and older versions keep the MIT license. The data it
+shows keeps its own license (see "Where the data comes from"): the AramHex numbers CC BY-NC 4.0, the League of Legends Wiki lines
 CC BY-SA 3.0, Riot's game data and patch notes Riot's.
 
 ## Legal

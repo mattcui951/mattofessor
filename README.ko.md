@@ -130,7 +130,7 @@ Mattofessor는 이 저장소의 최신 릴리스를 백그라운드에서 확인
 
 ## 라이선스
 
-코드는 [MIT 라이선스](LICENSE)입니다. 보여 주는 데이터는 각각 원래 라이선스를 따릅니다. AramHex 데이터는 CC BY-NC 4.0, League of Legends Wiki 내용은 CC BY-SA 3.0이며, Riot의 게임 데이터와 패치 노트는 Riot에 있습니다.
+Mattofessor는 무료로 사용할 수 있지만 코드는 재사용할 수 없습니다. [라이선스](LICENSE)는 1.0.46보다 뒤에 나온 모든 버전에 적용됩니다. 1.0.46과 그 이전 버전은 MIT 라이선스를 그대로 유지합니다. 보여 주는 데이터는 각각 원래 라이선스를 따릅니다. AramHex 데이터는 CC BY-NC 4.0, League of Legends Wiki 내용은 CC BY-SA 3.0이며, Riot의 게임 데이터와 패치 노트는 Riot에 있습니다.
 
 ## 법적 고지
 

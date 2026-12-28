@@ -130,7 +130,7 @@ Le client League masque les défaites en classé des autres joueurs. Avec une cl
 
 ## Licence
 
-Le code est sous [licence MIT](LICENSE). Les données affichées gardent leur propre licence : celles d'AramHex sont sous CC BY-NC 4.0, celles du League of Legends Wiki sous CC BY-SA 3.0, et les données du jeu et notes de patch appartiennent à Riot.
+Mattofessor est gratuit, mais son code ne peut pas être réutilisé. La [licence](LICENSE) couvre toutes les versions postérieures à la 1.0.46 ; la version 1.0.46 et les versions antérieures gardent la licence MIT. Les données affichées gardent leur propre licence : celles d'AramHex sont sous CC BY-NC 4.0, celles du League of Legends Wiki sous CC BY-SA 3.0, et les données du jeu et notes de patch appartiennent à Riot.
 
 ## Mentions légales
 
