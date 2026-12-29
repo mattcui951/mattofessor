@@ -95,7 +95,9 @@ Nécessite Windows 10 ou 11 (WebView2 s'installe tout seul s'il manque). Pour qu
 
 ### Si l'antivirus le bloque
 
-Certains antivirus bloquent ou mettent en quarantaine l'installateur en le qualifiant de cheval de Troie ou de voleur de données. C'est un faux positif, pour deux raisons : l'installateur n'a pas de signature de code, et l'application lit le fichier de connexion local du client League (lockfile) ainsi que l'écran, exactement ce que ces logiciels surveillent. Téléchargez-le uniquement depuis la page Releases de ce dépôt, puis restaurez le fichier et ajoutez-le, avec `C:\Program Files\Mattofessor`, à la liste de confiance (exclusions) de l'antivirus.
+**« Windows a protégé votre ordinateur »** s'affiche parce que l'installateur n'a pas de signature de code. Cela ne signifie pas qu'un virus a été trouvé. Vérifiez que vous l'avez téléchargé depuis la page Releases de ce dépôt, puis cliquez sur **Informations complémentaires** > **Exécuter quand même**.
+
+**Si l'antivirus affiche le nom d'une menace (par exemple un cheval de Troie ou un voleur de données) ou met un fichier en quarantaine**, ne le lancez pas, ne le restaurez pas et n'ajoutez pas d'exclusion. Il peut s'agir d'un faux positif : l'application n'a pas de signature de code, et elle lit le fichier de connexion local du client League (lockfile) ainsi que l'écran. Mais laissez-nous d'abord vérifier. [Ouvrez une issue](https://github.com/mattcui951/mattofessor/issues) avec la version de l'application, le nom du fichier, le nom de l'antivirus, le nom de la détection et, si vous pouvez encore lire le fichier, son SHA-256 (`Get-FileHash <fichier>` dans PowerShell). Vous pouvez comparer cette valeur à celle affichée sur la page Releases. Si elles sont identiques, vous avez bien le fichier que nous avons publié, mais cela ne prouve pas qu'il est sûr.
 
 ### macOS
 

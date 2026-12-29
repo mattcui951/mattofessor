@@ -105,11 +105,17 @@ Uninstall from Windows Settings > Apps. Tick **Delete the application data** to 
 
 ### If your antivirus flags it
 
-Some antivirus programs block or quarantine the installer and call it a trojan or stealer. That
-is a false positive: the installer is not code-signed, and the app reads the League client's
-local login file (lockfile) and the screen, which those scanners watch for. Download only from
-this Releases page, then restore the file and add it and `C:\Program Files\Mattofessor` to the
-antivirus's trusted list.
+**"Windows protected your PC"** appears because the installer is not code-signed. It does not mean a
+virus was found. Check that you downloaded it from this repository's Releases page, then click
+**More info** > **Run anyway**.
+
+**If your antivirus names a threat (such as a trojan or stealer) or quarantines a file**, do not run
+or restore it, and do not add an exclusion. It may be a false positive: the app is not code-signed,
+and it reads the League client's local login file (lockfile) and the screen. But please let us check
+first. [Open an issue](https://github.com/mattcui951/mattofessor/issues) with the app version, file
+name, antivirus name, detection name and, if you can still read the file, its SHA-256
+(`Get-FileHash <file>` in PowerShell). You can compare that hash with the one shown on the Releases
+page. A match means you have the file we published, not that it is proven safe.
 
 ### macOS
 
