@@ -95,7 +95,9 @@ Necesita Windows 10 u 11 (WebView2 se instala solo si falta). Para que el panel 
 
 ### Si el antivirus lo bloquea
 
-Algunos antivirus bloquean o ponen en cuarentena el instalador y lo llaman troyano o programa de robo de datos. Es un falso positivo, por dos motivos: el instalador no tiene firma de código y la aplicación lee el archivo local de inicio de sesión del cliente de League (lockfile) y la pantalla, justo lo que vigilan esos programas. Descárgalo solo desde la página Releases de este repositorio; después restaura el archivo y añádelo, junto con `C:\Program Files\Mattofessor`, a la lista de confianza (exclusiones) del antivirus.
+**"Windows protegió su PC"** aparece porque el instalador no tiene firma de código. No significa que se haya encontrado un virus. Comprueba que lo descargaste desde la página Releases de este repositorio y haz clic en **Más información** > **Ejecutar de todas formas**.
+
+**Si el antivirus muestra el nombre de una amenaza (por ejemplo, un troyano o un programa de robo de datos) o pone un archivo en cuarentena**, no lo ejecutes ni lo restaures, y no añadas ninguna exclusión. Puede ser un falso positivo: la aplicación no tiene firma de código y lee el archivo local de inicio de sesión del cliente de League (lockfile) y la pantalla. Pero deja que lo comprobemos primero. [Abre un issue](https://github.com/mattcui951/mattofessor/issues) con la versión de la aplicación, el nombre del archivo, el nombre del antivirus, el nombre de la detección y, si aún puedes leer el archivo, su SHA-256 (`Get-FileHash <archivo>` en PowerShell). Puedes comparar ese valor con el que aparece en la página Releases. Si coinciden, tienes el archivo que publicamos, pero eso no demuestra que sea seguro.
 
 ### macOS
 
