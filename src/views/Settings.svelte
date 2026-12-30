@@ -8,6 +8,7 @@
   import { api } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import { isMac } from '../lib/platform';
+  import { zoom } from '../lib/zoom.svelte';
   import { appearance } from '../lib/appearance.svelte';
   import { forgetPlayers } from '../lib/profiles.svelte';
   import { app, checkUpdate, errorText, go, inGame, installUpdate, releaseUrl, toast, updateSettings } from '../lib/state.svelte';
@@ -17,7 +18,7 @@
   import ThemeCard from '../components/ThemeCard.svelte';
   import FullscreenNotice from '../components/FullscreenNotice.svelte';
   import type { AutoAccept, OverlaySize, Settings } from '../lib/types';
-  import { MIN_OVERLAY_OPACITY, OVERLAY_SIZES, overlayOpacity } from '../lib/appearance.svelte';
+  import { MAX_SCALE, MIN_OVERLAY_OPACITY, MIN_SCALE, OVERLAY_SIZES, overlayOpacity } from '../lib/appearance.svelte';
   import { content, loadContent } from '../lib/content.svelte';
 
   loadContent();
@@ -186,6 +187,17 @@
             <button class="btn primary" onclick={() => go({ name: 'appearance' })}><Icon name="layout" size={16} />{t('appearance.open')}</button>
           </div>
         </div>
+        <div class="row">
+          <span>{t('zoom.label')}</span>
+          <div class="zoom">
+            <button type="button" class="btn sm" aria-label={t('zoom.out')} title={t('zoom.out')} disabled={appearance.scale <= MIN_SCALE} onclick={() => zoom(-1)}>-</button>
+            <span class="num pct">{Math.round(appearance.scale * 100)}%</span>
+            <button type="button" class="btn sm" aria-label={t('zoom.in')} title={t('zoom.in')} disabled={appearance.scale >= MAX_SCALE} onclick={() => zoom(1)}>+</button>
+            <button type="button" class="btn sm ghost" disabled={appearance.scale === 1} onclick={() => zoom(0)}>{t('zoom.reset')}</button>
+          </div>
+        </div>
+        <p class="note">{t('zoom.note')}</p>
+        <p class="note">{t(isMac ? 'appearance.zoomKeysMac' : 'appearance.zoomKeys')}</p>
       </section>
 
       <section id="s-language">
@@ -556,6 +568,15 @@
   }
   .lang {
     max-width: 260px;
+  }
+  .zoom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pct {
+    min-width: 4ch;
+    text-align: center;
   }
   .opacity {
     display: flex;

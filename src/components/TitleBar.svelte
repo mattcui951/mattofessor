@@ -1,6 +1,7 @@
 <script lang="ts">
   import { getCurrentWindow } from '@tauri-apps/api/window';
   import Icon from './Icon.svelte';
+  import { appearance } from '../lib/appearance.svelte';
   import { app, back, forward } from '../lib/state.svelte';
   import { t } from '../lib/i18n.svelte';
   import { isMac } from '../lib/platform';
@@ -18,7 +19,7 @@
   );
 </script>
 
-<header class="bar" class:mac={isMac} data-tauri-drag-region>
+<header class="bar" class:mac={isMac} style:--shrunk={Math.min(1, appearance.scale)} data-tauri-drag-region>
   <div class="brand" data-tauri-drag-region>
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="var(--you)" stroke-width="2.6" />
@@ -29,7 +30,7 @@
       <button class="nav-btn" aria-label={t('common.back')} title={t('common.backHint')} disabled={!app.history.length} onclick={back}><Icon name="chevron-left" size={17} /></button>
       <button class="nav-btn" aria-label={t('common.forward')} title={t('common.forwardHint')} disabled={!app.future.length} onclick={forward}><Icon name="chevron-right" size={17} /></button>
     </span>
-    <span class="status" data-tauri-drag-region><i style="background:{status.color}"></i>{status.text}</span>
+    <span class="status" title={status.text} data-tauri-drag-region><i style="background:{status.color}"></i><span data-tauri-drag-region>{status.text}</span></span>
   </div>
   <!-- macOS draws its own window buttons at the top left. -->
   {#if !isMac}
@@ -54,7 +55,8 @@
   }
   /* Room for the system's window buttons (placed in core.rs: 14 px in, centered on the bar). */
   .bar.mac {
-    padding-left: 84px;
+    height: calc(40px / var(--shrunk));
+    padding-left: calc(84px / var(--shrunk));
   }
   .brand {
     display: flex;
@@ -99,13 +101,21 @@
     font-size: 12.5px;
     color: var(--text-2);
     white-space: nowrap;
+    min-width: 0;
+  }
+  /* At high zoom the status gives way first: the window buttons keep their place. */
+  .status span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .status i {
+    flex: none;
     width: 8px;
     height: 8px;
     border-radius: 50%;
   }
   .tools {
+    flex: none;
     display: flex;
     height: 100%;
   }

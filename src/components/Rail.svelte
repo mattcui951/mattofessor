@@ -94,6 +94,8 @@
     width: 148px;
     transition: width 180ms var(--ease-out);
     flex: none;
+    /* At high zoom the long TFT list is taller than the frame: the rail grows and .body scrolls. */
+    min-height: max-content;
     display: flex;
     flex-direction: column;
     gap: 2px;
