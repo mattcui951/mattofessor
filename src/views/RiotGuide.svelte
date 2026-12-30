@@ -113,7 +113,7 @@ Data and key handling: results are shown only on my own PC and are not stored on
         <h3>{t('guide.s6.title')}</h3>
         <p>{t('guide.s6.body')}</p>
         <div class="finish">
-          <button class="btn primary" onclick={() => go({ name: 'settings' })}><Icon name="settings" size={15} />{t('guide.toSettings')}</button>
+          <button class="btn primary" onclick={() => go({ name: 'settings', section: 'riot' })}><Icon name="settings" size={15} />{t('guide.toSettings')}</button>
           <span class="state {status}"><i></i>{t(`riot.status.${status}`)}</span>
         </div>
       </li>

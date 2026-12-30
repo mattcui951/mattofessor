@@ -15,7 +15,7 @@ export type Route =
   | { name: 'tiers' }
   | { name: 'guide' }
   | { name: 'patches' }
-  | { name: 'settings' }
+  | { name: 'settings'; section?: 'riot' }
   | { name: 'appearance' }
   | { name: 'riotGuide' }
   | { name: 'licences' }

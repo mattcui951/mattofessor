@@ -279,6 +279,13 @@ Version: 1.0.47
   `tools/check-match-layout.cjs` and headless pictures. Not verified: the desktop app, macOS.
   The real pages can give a row less width than the preview (the Profile side column; two teams
   side by side on the Live page).
+- Settings regrouped (2026-12-30, not released): the 13 loose sections are now seven panels (General,
+  Appearance, Champion select, In game, Augment reader, Data and privacy, About); the list on the left
+  shows those seven. No setting added, removed or renamed. At high zoom the page now reflows instead
+  of scrolling sideways. Checked in the browser preview (`tools/check-settings-ui.cjs`, same setup as
+  the other UI checks). Not verified: the installed app (real zoom, Windows and macOS), a real key.
+  The Riot guide's "Go to Settings" opens at the Riot key with the field focused; other ways open at
+  the top.
 - Match layout (2026-12-30, not released; after the zoom change): text size (small to extra large,
   default medium) and density (compact, detailed, spacious) for the match history, the opened match
   and the Live rows, from Settings > Appearance or the "Aa" button. Rows without augments show a
