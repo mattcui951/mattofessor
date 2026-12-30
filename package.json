@@ -1,7 +1,7 @@
 {
   "name": "mattofessor",
   "private": true,
-  "version": "1.0.47",
+  "version": "1.0.48",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {

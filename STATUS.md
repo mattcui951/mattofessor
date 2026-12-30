@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2026-12-30
-Version: 1.0.47
+Version: 1.0.48
 
 ## In progress
 
@@ -273,21 +273,21 @@ Version: 1.0.47
 
 ## Recently done
 
-- Match layout preview (2026-12-30, not released): Settings > Appearance > Match layout shows a
+- Match layout preview (2026-12-30, released in 1.0.48): Settings > Appearance > Match layout shows a
   made-up history row and live row (the real components) in the current choice ("Now") and, while
   it differs, in the one the page opened with ("Before"). Each row is as wide as on its own page in
   the same window (width rules shared in `src/app.css`). Checked by `tools/check-match-layout.cjs`
   (scroll bars shown, as in the app) and headless pictures. Not verified: the desktop app, macOS.
   The preview assumes the real page scrolls: a Live page with the teams side by side and no scroll
   bar has rows 5 px wider; a history too short to scroll, 10 px wider.
-- Settings regrouped (2026-12-30, not released): the 13 loose sections are now seven panels (General,
+- Settings regrouped (2026-12-30, released in 1.0.48): the 13 loose sections are now seven panels (General,
   Appearance, Champion select, In game, Augment reader, Data and privacy, About); the list on the left
   shows those seven. No setting added, removed or renamed. At high zoom the page now reflows instead
   of scrolling sideways. Checked in the browser preview (`tools/check-settings-ui.cjs`, same setup as
   the other UI checks). Not verified: the installed app (real zoom, Windows and macOS), a real key.
   The Riot guide's "Go to Settings" opens at the Riot key with the field focused; other ways open at
   the top.
-- Match layout (2026-12-30, not released; after the zoom change): text size (small to extra large,
+- Match layout (2026-12-30, released in 1.0.48; after the zoom change): text size (small to extra large,
   default medium) and density (compact, detailed, spacious) for the match history, the opened match
   and the Live rows, from Settings > Appearance or the "Aa" button. Rows without augments show a
   larger keystone and keep items on the player's line; the in-game panel is pixel-identical.
@@ -295,7 +295,7 @@ Version: 1.0.47
   32 / 56 / 96px by density), as do the Live teams when zoomed out.
   Checked in the browser preview (`tools/check-match-layout.cjs`) and the debug app with the mock
   game on made-up client data. Not verified: macOS, the installed app, a real client.
-- Zoom 50-200% (2026-12-30, not released): the main window's range was 80-140%; Settings >
+- Zoom 50-200% (2026-12-30, released in 1.0.48): the main window's range was 80-140%; Settings >
   Appearance has a Zoom row. In-game windows stay within 80-140%. At high zoom the page under the
   title bar scrolls (740x440 CSS px minimum), and the Appearance slider zooms on release (live, it
   jumped between the ends). A hover card taller than the window is scaled down to fit, and the
