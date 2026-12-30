@@ -92,7 +92,7 @@
         <AugmentPicks championId={me.championId} />
         {#if content.data.builds[me.championId]}<div class="mine"><MayhemBuild build={content.data.builds[me.championId]} /></div>{/if}
       {/if}
-      <div style={matchStyle(app.settings)} data-density={matchDensity(app.settings?.matchDensity)}>
+      <div class="teams-limit" style={matchStyle(app.settings)} data-density={matchDensity(app.settings?.matchDensity)}>
         <Teams live={app.live} onprofile={(puuid) => go({ name: 'profile', puuid })} />
       </div>
       {#if champSelect && app.live.teams.some((tm) => !tm.ally && tm.players.every((p) => p.status === 'hidden'))}
@@ -110,6 +110,10 @@
 {/if}
 
 <style>
+  /* A zoomed-out window: the teams stop growing. */
+  .teams-limit {
+    max-width: calc(2300px * var(--mt));
+  }
   .tftpin {
     width: min(640px, 100%);
     margin-top: 12px;

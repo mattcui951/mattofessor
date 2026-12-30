@@ -217,16 +217,26 @@
     border: 1px solid var(--seam);
     border-radius: var(--r-md);
     overflow: hidden;
+    /* The champion, the spells and three augments (or the two runes, which are narrower). */
+    --loadout: calc(var(--h-champ, 44px) + var(--h-spell, 21px) + 3 * var(--h-aug, 19px) + 19px); /* 2px for the last augment's ring */
+    --items: calc(7 * var(--h-item, 26px) + 18px);
+    --res: calc(120px * var(--mt, 1));
+    /* A very wide window: the card stops where the gaps between the columns reach --h-maxgap (32px is
+       the row's padding and the card's border), never so early that CS and damage would go.
+       Without a density (no wrapper) there is no limit. */
+    max-width: max(
+      78.5em,
+      calc(var(--res) + (110px + 82px + 120px) * var(--mt, 1) + var(--loadout) + var(--items) + 5 * var(--h-maxgap, 100000px) + 32px)
+    );
+  }
+  :global([data-density='compact']) .match {
+    --res: calc(190px * var(--mt, 1));
   }
   /* Columns are fixed (they line up from row to row); the free width goes evenly between them. */
   .line {
     position: relative;
     width: 100%;
     display: grid;
-    /* The champion, the spells and three augments (or the two runes, which are narrower). */
-    --loadout: calc(var(--h-champ, 44px) + var(--h-spell, 21px) + 3 * var(--h-aug, 19px) + 19px); /* 2px for the last augment's ring */
-    --items: calc(7 * var(--h-item, 26px) + 18px);
-    --res: calc(120px * var(--mt, 1));
     grid-template-columns: var(--res) var(--loadout) calc(110px * var(--mt, 1)) calc(82px * var(--mt, 1)) calc(120px * var(--mt, 1)) minmax(0, var(--items));
     justify-content: space-between;
     align-items: center;
@@ -235,9 +245,6 @@
     font-size: max(var(--mt-min, 0px), calc(13.5px * var(--mt, 1)));
     text-align: left;
     color: var(--text);
-  }
-  :global([data-density='compact']) .line {
-    --res: calc(190px * var(--mt, 1));
   }
   .line:hover {
     background: var(--panel-2);

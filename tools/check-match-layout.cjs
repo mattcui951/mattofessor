@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE ?? 'http://localhost:1431';
 const TEXTS = ['small', 'medium', 'large', 'xlarge'];
 const DENSITIES = ['compact', 'detailed', 'spacious'];
-const WIDTHS = [740, 880, 1040, 1180, 1320, 1600, 1920, 2560];
+const WIDTHS = [740, 880, 1040, 1180, 1320, 1600, 1920, 2560, 2752, 5504];
 
 const summoner = { puuid: 'p0', gameName: 'A Rather Long Name', tagLine: 'EUW', level: 1101, icon: 1, summonerId: 1 };
 const rank = { queue: 'solo', tier: 'GRANDMASTER', division: 'I', lp: 1058, wins: 210, losses: 193 };
@@ -117,12 +117,12 @@ async function open(browser, settings, augs, phase) {
   return page;
 }
 
-async function sweep(page, label, row, floor, extra) {
+async function sweep(page, label, row, floor, ...extras) {
   const bad = [];
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     const found = await page.evaluate(faults, { row, floor });
-    if (extra) found.push(...(await page.evaluate(extra)));
+    for (const extra of extras) found.push(...(await page.evaluate(extra)));
     if (found.length) bad.push(`${label}, ${width}px: ${found.slice(0, 6).join('; ')}`);
   }
   return bad;
@@ -132,6 +132,23 @@ async function sweep(page, label, row, floor, extra) {
 function columns() {
   const edges = [...document.querySelectorAll('.line')].map((l) => [...l.children].map((c) => `${c.className.split(' ')[0]}:${c.getBoundingClientRect().width ? Math.round(c.getBoundingClientRect().left) : '-'}`).join(' '));
   return new Set(edges).size > 1 ? [`columns differ: ${[...new Set(edges)].join(' | ')}`] : [];
+}
+
+/** A very wide window: the card stops growing, so the columns stay close and CS / damage stays. */
+function wide() {
+  if (innerWidth < 2752) return [];
+  const list = document.querySelector('[data-density]');
+  const most = { compact: 40, detailed: 62, spacious: 102 }[list.dataset.density];
+  const medium = list.style.getPropertyValue('--mt').trim() === '1.15';
+  const out = new Set();
+  for (const line of document.querySelectorAll('.line')) {
+    if (!line.querySelector('.stats').getBoundingClientRect().width) out.add('the CS / damage column is gone');
+    // The cells stretch to their grid tracks, so the boxes are the columns.
+    const boxes = ['.res', '.loadout', '.kda', '.perf', '.stats', '.items'].map((c) => line.querySelector(c).getBoundingClientRect()).filter((b) => b.width);
+    const gap = Math.max(...boxes.slice(1).map((b, i) => b.left - boxes[i].right));
+    if (medium && gap > most) out.add(`${Math.round(gap)}px between history columns (at most ${most})`);
+  }
+  return [...out];
 }
 
 /** The "Aa" popover: applies at once; Escape and a click outside close it and focus comes back. */
@@ -178,33 +195,34 @@ async function check() {
   const bad = [];
   try {
     await popover(browser);
-    for (const matchText of TEXTS) {
-      for (const matchDensity of DENSITIES) {
-        const settings = { matchText, matchDensity };
-        const floor = matchText !== 'small';
-        const at = `${matchText} ${matchDensity}`;
-        for (const augs of [0, 4, 6]) {
-          const page = await open(browser, settings, augs, false);
-          await page.locator('.match .line').nth(4).waitFor();
-          if (augs === 0) bad.push(...(await sweep(page, `history ${at}`, '.line', floor, columns)));
-          await page.locator('.match .line').first().click();
-          await page.locator('.detail .pl').nth(3).waitFor();
-          bad.push(...(await sweep(page, `opened ${at} ${augs} augments`, '.detail .pl', floor)));
-          await page.locator('.detail .views .view button').nth(1).click();
-          if (augs === 0) bad.push(...(await sweep(page, `damage ${at}`, '.detail .pl', floor)));
-          await page.close();
-        }
-        const page = await open(browser, settings, 0, true);
-        await page.locator('nav button:has(.dot)').click();
-        await page.locator('.team .row').nth(4).waitFor();
-        bad.push(...(await sweep(page, `live ${at}`, '.team .main', floor)));
-        await page.locator('.team .main').first().click();
-        await page.locator('.more').first().waitFor();
-        bad.push(...(await sweep(page, `live expanded ${at}`, '.more', floor)));
+    const combos = TEXTS.flatMap((matchText) => DENSITIES.map((matchDensity) => ({ matchText, matchDensity })));
+    const measure = async (settings) => {
+      const floor = settings.matchText !== 'small';
+      const at = `${settings.matchText} ${settings.matchDensity}`;
+      for (const augs of [0, 4, 6]) {
+        const page = await open(browser, settings, augs, false);
+        await page.locator('.match .line').nth(4).waitFor();
+        if (augs === 0) bad.push(...(await sweep(page, `history ${at}`, '.line', floor, columns, wide)));
+        await page.locator('.match .line').first().click();
+        await page.locator('.detail .pl').nth(3).waitFor();
+        bad.push(...(await sweep(page, `opened ${at} ${augs} augments`, '.detail .pl', floor)));
+        await page.locator('.detail .views .view button').nth(1).click();
+        if (augs === 0) bad.push(...(await sweep(page, `damage ${at}`, '.detail .pl', floor)));
         await page.close();
-        console.log(`${at} measured`);
       }
-    }
+      const page = await open(browser, settings, 0, true);
+      await page.locator('nav button:has(.dot)').click();
+      await page.locator('.team .row').nth(4).waitFor();
+      bad.push(...(await sweep(page, `live ${at}`, '.team .main', floor)));
+      await page.locator('.team .main').first().click();
+      await page.locator('.more').first().waitFor();
+      bad.push(...(await sweep(page, `live expanded ${at}`, '.more', floor)));
+      await page.close();
+      console.log(`${at} measured`);
+    };
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (combos.length) await measure(combos.shift());
+    }));
   } finally {
     await browser.close();
   }

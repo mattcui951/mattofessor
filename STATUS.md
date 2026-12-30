@@ -276,6 +276,8 @@ Version: 1.0.47
   default medium) and density (compact, detailed, spacious) for the match history, the opened match
   and the Live rows, from Settings > Appearance or the "Aa" button. Rows without augments show a
   larger keystone and keep items on the player's line; the in-game panel is pixel-identical.
+  In a very wide window the match card stops growing (the gaps between its columns top out at
+  32 / 56 / 96px by density), as do the Live teams when zoomed out.
   Checked in the browser preview (`tools/check-match-layout.cjs`) and the debug app with the mock
   game on made-up client data. Not verified: macOS, the installed app, a real client.
 - Zoom 50-200% (2026-12-30, not released): the main window's range was 80-140%; Settings >
