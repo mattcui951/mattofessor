@@ -61,7 +61,7 @@
         </div>
       </div>
   
-      <div class="champ">
+      <div class="champ" title={champ && champ.masteryPoints > 0 ? t('row.mastery', compact(champ.masteryPoints)) : undefined}>
         {#if champ}
           {#if champ.games > 0}
             <div class="big num"><span style="color:{champWr >= 55 ? 'var(--win)' : champWr < 45 ? 'var(--death)' : 'var(--text)'}">{champWr}%</span> <span class="unit">{gamesText(champ.games)}</span></div>
@@ -71,7 +71,7 @@
           {:else}
             <div class="sub none">{t('row.champNone', champName(slot.championId))}</div>
           {/if}
-          {#if champ.masteryPoints > 0}<div class="sub num">{t('row.mastery', compact(champ.masteryPoints))}</div>{/if}
+          {#if champ.masteryPoints > 0}<div class="sub num mastery">{t('row.mastery', compact(champ.masteryPoints))}</div>{/if}
         {:else if slot.status === 'loading'}
           <span class="skel" style="width:70px"></span>
         {/if}
@@ -87,7 +87,7 @@
         {/each}
       </div>
   
-      <div class="rank">
+      <div class="rank" title={peak ? t('row.peak', tierText(peak, true)) : undefined}>
         {#if card}
           <div class="tier num">
             {#if rank && card.ranked.solo === null}<span class="q">{t('filter.flex')}</span>{/if}
@@ -170,6 +170,8 @@
   .cq {
     container-type: inline-size;
     display: grid;
+    /* 12px times the text factor, so the em limits below follow the text. */
+    font-size: calc(12px * var(--mt, 1));
   }
   .row.me {
     background: color-mix(in oklab, var(--you) 8%, transparent);
@@ -178,14 +180,17 @@
     background: var(--panel-2);
   }
   .main {
+    font-size: max(var(--mt-min, 0px), calc(13.5px * var(--mt, 1)));
     width: 100%;
     display: grid;
     /* The name and tags column stops growing at 300px; extra width goes to the recent games,
        which fill it with more games instead of leaving a gap between name and stats. */
-    grid-template-columns: 70px minmax(150px, 300px) 104px minmax(238px, 1fr) 124px;
+    grid-template-columns: var(--pic) minmax(calc(150px * var(--mt, 1)), calc(300px * var(--mt, 1))) calc(104px * var(--mt, 1)) minmax(calc(230px * var(--mt, 1) + 8px), 1fr) calc(124px * var(--mt, 1));
     align-items: center;
     gap: 10px;
-    padding: 6px 8px;
+    padding: var(--l-pad, 6px) 8px;
+    /* The champion, a gap and the spells. */
+    --pic: calc(var(--l-champ, 44px) + var(--l-spell, 20px) + 6px);
     text-align: left;
     border-radius: var(--r-md);
     color: var(--text);
@@ -201,25 +206,45 @@
     cursor: default;
   }
   /* The full columns need 742px: below that, fewer recent games instead of spilling out. */
-  @container (max-width: 741px) {
+  @container (max-width: 61.75em) {
     .main {
-      grid-template-columns: 70px 150px 104px minmax(142px, 1fr) 124px;
+      grid-template-columns: var(--pic) calc(150px * var(--mt, 1)) calc(104px * var(--mt, 1)) minmax(calc(138px * var(--mt, 1) + 4px), 1fr) calc(124px * var(--mt, 1));
     }
   }
-  @container (max-width: 660px) {
+  /* Live page only: the name column stops growing early and the recent games take the rest. */
+  @container (width > 55em) {
+    :global([data-density]) .main {
+      grid-template-columns: var(--pic) minmax(calc(150px * var(--mt, 1)), calc(205px * var(--mt, 1))) calc(104px * var(--mt, 1)) minmax(calc(138px * var(--mt, 1) + 4px), 1fr) calc(124px * var(--mt, 1));
+    }
+  }
+  @container (max-width: 55em) {
     .main {
-      grid-template-columns: 70px minmax(0, 1fr) 96px 116px;
+      grid-template-columns: var(--pic) minmax(0, 1fr) calc(96px * var(--mt, 1)) calc(116px * var(--mt, 1));
     }
     .recent {
       display: none !important;
     }
   }
+  /* A small window at a large text size: the champion and rank go under the name. */
+  @container (max-width: 40em) {
+    .main {
+      grid-template-columns: var(--pic) minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .pic {
+      grid-row: span 2;
+    }
+    .who {
+      grid-column: 2 / -1;
+    }
+  }
   .pic {
+    --game-icon-size: var(--l-champ, 44px);
     display: flex;
     gap: 3px;
     align-items: center;
   }
   .spells {
+    --game-icon-size: var(--l-spell, 20px);
     display: grid;
     gap: 3px;
   }
@@ -237,13 +262,13 @@
   }
   .name b {
     font-weight: 600;
-    font-size: 14px;
+    font-size: max(var(--mt-min, 0px), calc(14px * var(--mt, 1)));
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
   }
   .lvl {
-    font-size: 11px;
+    font-size: max(var(--mt-min, 0px), calc(11px * var(--mt, 1)));
     color: var(--text-3);
     background: var(--panel-3);
     border-radius: var(--r-sm);
@@ -253,13 +278,13 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    min-height: 18px;
+    min-height: calc(18px * var(--mt, 1));
     overflow: hidden;
-    max-height: 40px;
+    max-height: calc(40px * var(--mt, 1));
   }
   .dim {
     color: var(--text-3);
-    font-size: 12.5px;
+    font-size: max(var(--mt-min, 0px), calc(12.5px * var(--mt, 1)));
   }
   .champ,
   .rank {
@@ -271,18 +296,23 @@
     text-align: right;
   }
   .big {
-    font-size: 15px;
+    font-size: max(var(--mt-min, 0px), calc(15px * var(--mt, 1)));
     white-space: nowrap;
   }
   .unit {
-    font-size: 11.5px;
+    font-size: max(var(--mt-min, 0px), calc(11.5px * var(--mt, 1)));
     color: var(--text-3);
     font-weight: 500;
   }
   .sub {
-    font-size: 11.5px;
+    font-size: max(var(--mt-min, 0px), calc(11.5px * var(--mt, 1)));
     color: var(--text-3);
     white-space: nowrap;
+  }
+  /* Match pages: a longer language takes a second line rather than leaving the column. */
+  :global([data-density]) .big,
+  :global([data-density]) .sub {
+    white-space: normal;
   }
   .sub .d {
     color: var(--death);
@@ -309,18 +339,18 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: baseline;
-    font-size: 13.5px;
+    font-size: max(var(--mt-min, 0px), calc(13.5px * var(--mt, 1)));
     white-space: nowrap;
   }
   .lp {
     margin-left: 5px;
     color: var(--text-3);
-    font-size: 11.5px;
+    font-size: max(var(--mt-min, 0px), calc(11.5px * var(--mt, 1)));
     font-weight: 500;
   }
   .q {
     margin-right: 5px;
-    font-size: 10.5px;
+    font-size: max(var(--mt-min, 0px), calc(10.5px * var(--mt, 1)));
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -333,17 +363,19 @@
     color: var(--death);
   }
   .peak {
-    font-size: 11px;
+    font-size: max(var(--mt-min, 0px), calc(11px * var(--mt, 1)));
     white-space: nowrap;
     opacity: 0.9;
   }
   .recent {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 2px;
+    --strip: calc(var(--l-recent, 20px) + 24px * var(--mt, 1));
+    /* A row gap larger than the strip: no part of a wrapped line can show. */
+    gap: calc(var(--strip) + 1px) 2px;
     justify-content: flex-start;
     /* One line of games: the ones that do not fit wrap out of sight. */
-    height: 44px;
+    height: var(--strip);
     overflow: hidden;
   }
   .g {
@@ -351,7 +383,8 @@
     justify-items: center;
     gap: 2px;
     /* Wide enough for an ARAM score like 36/21/40. */
-    width: 46px;
+    width: calc(46px * var(--mt, 1));
+    --game-icon-size: var(--l-recent, 20px);
     padding-top: 3px;
     border-top: 2px solid var(--death);
   }
@@ -359,7 +392,7 @@
     border-top-color: var(--win);
   }
   .kda {
-    font-size: 10px;
+    font-size: max(var(--mt-min, 0px), calc(10px * var(--mt, 1)));
     font-weight: 600;
     color: var(--text-2);
     letter-spacing: -0.02em;
@@ -379,12 +412,13 @@
     }
   }
   .more {
+    font-size: max(var(--mt-min, 0px), calc(13.5px * var(--mt, 1)));
     display: grid;
     grid-template-columns: 1fr 1.2fr 1fr;
     gap: 16px;
-    padding: 4px 12px 12px 86px;
+    padding: 4px 12px 12px calc(var(--l-champ, 44px) + var(--l-spell, 20px) + 22px);
   }
-  @container (max-width: 860px) {
+  @container (max-width: 71.6667em) {
     .more {
       grid-template-columns: 1fr 1.3fr;
       padding-left: 12px;
@@ -409,7 +443,7 @@
   }
   .label {
     font-family: var(--font-score);
-    font-size: 11px;
+    font-size: max(var(--mt-min, 0px), calc(11px * var(--mt, 1)));
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -418,10 +452,10 @@
   }
   .tc {
     display: grid;
-    grid-template-columns: 22px minmax(0, 1fr) 24px 36px;
+    grid-template-columns: 22px minmax(0, 1fr) calc(24px * var(--mt, 1)) calc(36px * var(--mt, 1));
     gap: 7px;
     align-items: center;
-    font-size: 12.5px;
+    font-size: max(var(--mt-min, 0px), calc(12.5px * var(--mt, 1)));
   }
   .tc .cn {
     overflow: hidden;
@@ -434,7 +468,7 @@
   .roles {
     display: flex;
     gap: 10px;
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
     color: var(--text-3);
     margin-top: 4px;
   }
@@ -443,10 +477,10 @@
   }
   .lg {
     display: grid;
-    grid-template-columns: 3px 20px 62px minmax(0, 1fr) auto;
+    grid-template-columns: 3px 20px calc(62px * var(--mt, 1)) minmax(0, 1fr) auto;
     gap: 7px;
     align-items: center;
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
   }
   .lg i {
     height: 18px;
@@ -470,13 +504,13 @@
   }
   .lg .ago {
     color: var(--text-3);
-    font-size: 11px;
+    font-size: max(var(--mt-min, 0px), calc(11px * var(--mt, 1)));
   }
   .pr {
     display: flex;
     justify-content: space-between;
     gap: 8px;
-    font-size: 12.5px;
+    font-size: max(var(--mt-min, 0px), calc(12.5px * var(--mt, 1)));
   }
   .pr span {
     color: var(--text-3);
@@ -484,6 +518,15 @@
   .pr b {
     font-family: var(--font-score);
     font-weight: 600;
+  }
+  .more .btn {
+    font-size: max(var(--mt-min, 0px), calc(12.5px * var(--mt, 1)));
+    height: calc(28px * var(--mt, 1));
+  }
+  /* Compact saves lines: mastery and peak stay in the blocks' titles. */
+  :global([data-density='compact']) .mastery,
+  :global([data-density='compact']) .peak {
+    display: none;
   }
   .alltags {
     display: flex;

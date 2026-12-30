@@ -39,6 +39,10 @@ pub struct Settings {
     /// What an opened game in the match history lists per player: "overview" (items, CS, gold)
     /// or "combat" (damage dealt, taken, mitigated and healing).
     pub match_view: String,
+    /// Text size of the match history and live match pages: "small", "medium", "large" or "xlarge".
+    pub match_text: String,
+    /// Density of those pages: "compact", "detailed" or "spacious".
+    pub match_density: String,
     /// The in-game panel's size: "small", "medium", "regular", "large" or "xlarge" (as wide as
     /// the game). Text and everything else scale together.
     pub overlay_size: String,
@@ -80,6 +84,8 @@ impl Default for Settings {
             capture_augments: false,
             card_reader: true,
             match_view: "overview".into(),
+            match_text: "medium".into(),
+            match_density: "detailed".into(),
             overlay_size: "regular".into(),
             admin: false,
             auto_accept: "off".into(),
@@ -137,6 +143,7 @@ mod tests {
         assert_eq!(s.theme, "graphite");
         assert_eq!(s.ui_scale, 1.0);
         assert_eq!(s.match_view, "overview");
+        assert_eq!((s.match_text.as_str(), s.match_density.as_str()), ("medium", "detailed"));
         assert_eq!(s.overlay_size, "regular");
         assert_eq!(s.auto_accept, "off", "never accepts a game unless asked");
         assert!(s.gold_diff && !s.lock_spells);

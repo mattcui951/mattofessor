@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from '../components/Icon.svelte';
   import Img from '../components/Img.svelte';
+  import MatchLayout from '../components/MatchLayout.svelte';
   import TagChip from '../components/TagChip.svelte';
   import ThemeCard from '../components/ThemeCard.svelte';
   import Toggle from '../components/Toggle.svelte';
@@ -106,7 +107,7 @@
   }
 
   function resetAll() {
-    updateSettings({ theme: DEFAULT_THEME, uiScale: 1 });
+    updateSettings({ theme: DEFAULT_THEME, uiScale: 1, matchText: 'medium', matchDensity: 'detailed' });
   }
 
   // Reapply on leaving in case a debounced save is still pending.
@@ -297,6 +298,12 @@
       </div>
       <p class="note">{t('zoom.note')}</p>
       <p class="note">{t(isMac ? 'appearance.zoomKeysMac' : 'appearance.zoomKeys')}</p>
+    </section>
+
+    <section>
+      <h3>{t('matchLayout.title')}</h3>
+      <MatchLayout />
+      <p class="note">{t('matchLayout.note')}</p>
     </section>
 
     <section>

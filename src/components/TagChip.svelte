@@ -10,19 +10,19 @@
   .tag {
     display: inline-flex;
     align-items: center;
-    height: 20px;
+    height: calc(20px * var(--mt, 1));
     padding: 0 7px;
     border-radius: var(--r-sm);
-    font-size: 11.5px;
+    font-size: max(var(--mt-min, 0px), calc(11.5px * var(--mt, 1)));
     font-weight: 600;
     white-space: nowrap;
     background: var(--panel-3);
     color: var(--text-2);
   }
   .tag.sm {
-    height: 18px;
+    height: calc(18px * var(--mt, 1));
     padding: 0 6px;
-    font-size: 11px;
+    font-size: max(var(--mt-min, 0px), calc(11px * var(--mt, 1)));
   }
   .pos {
     color: var(--win);

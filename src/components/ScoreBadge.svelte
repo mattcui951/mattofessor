@@ -29,11 +29,11 @@
     white-space: nowrap;
   }
   .value {
-    font-size: 15px;
+    font-size: max(var(--mt-min, 0px), calc(15px * var(--mt, 1)));
     color: var(--text);
   }
   .sm .value {
-    font-size: 12.5px;
+    font-size: max(var(--mt-min, 0px), calc(12.5px * var(--mt, 1)));
   }
   .value.high {
     color: var(--win);
@@ -44,7 +44,7 @@
   .badge {
     font-family: var(--font-score);
     font-weight: 700;
-    font-size: 10.5px;
+    font-size: max(var(--mt-min, 0px), calc(10.5px * var(--mt, 1)));
     letter-spacing: 0.06em;
     padding: 1px 6px;
     border-radius: var(--r-sm);
@@ -60,7 +60,7 @@
   .badge.place {
     background: var(--panel-3);
     color: var(--text-2);
-    min-width: 34px;
+    min-width: calc(34px * var(--mt, 1));
     text-align: center;
   }
   .badge.place.top {
@@ -68,7 +68,7 @@
     box-shadow: inset 0 0 0 1px var(--seam-strong);
   }
   .sm .badge {
-    font-size: 9.5px;
+    font-size: max(var(--mt-min, 0px), calc(9.5px * var(--mt, 1)));
     padding: 0 5px;
   }
 </style>
