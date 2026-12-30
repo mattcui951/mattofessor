@@ -165,7 +165,8 @@ Version: 1.0.47
   (the card shows when the game window is first found, or after 15 s), Full screen (held back like
   the panel).
   The last recorded Development key expiry was 2026-12-14 17:35 UTC. The user reports that
-  "Mattofessor TFT stats" (app 922755) is pending review. After approval, verify the collector
+  "Mattofessor TFT stats" request 922755 was deleted on 2026-12-29; the current request is the
+  Production application 932696, Pending Review. After approval, verify the collector
   with a TFT-enabled `RIOT_API_KEY`. Keep public rollout separate from collection.
   Collect (R1): `tools/tft/riot.mjs`, `probe-riot.mjs`, `riot-ingest.mjs` +
   `.github/workflows/tft-riot.yml` (hourly, Master+ ladders of KR/EUW1/NA1, 1,500 new
@@ -272,6 +273,12 @@ Version: 1.0.47
 
 ## Recently done
 
+- Match layout preview (2026-12-30, not released): Settings > Appearance > Match layout shows a
+  made-up history row and live row (the real components) in the current choice ("Now") and, while
+  it differs, in the one the page opened with ("Before"), up to 1560 px wide. Checked by
+  `tools/check-match-layout.cjs` and headless pictures. Not verified: the desktop app, macOS.
+  The real pages can give a row less width than the preview (the Profile side column; two teams
+  side by side on the Live page).
 - Match layout (2026-12-30, not released; after the zoom change): text size (small to extra large,
   default medium) and density (compact, detailed, spacious) for the match history, the opened match
   and the Live rows, from Settings > Appearance or the "Aa" button. Rows without augments show a

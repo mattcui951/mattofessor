@@ -342,3 +342,9 @@ p {
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+/* Live rows (the Live page and the Match layout preview): a zoomed-out window, the teams stop
+   growing. */
+.teams-limit {
+  max-width: calc(2300px * var(--mt));
+}

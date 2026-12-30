@@ -2,6 +2,7 @@
   import Icon from '../components/Icon.svelte';
   import Img from '../components/Img.svelte';
   import MatchLayout from '../components/MatchLayout.svelte';
+  import MatchLayoutPreview from '../components/MatchLayoutPreview.svelte';
   import TagChip from '../components/TagChip.svelte';
   import ThemeCard from '../components/ThemeCard.svelte';
   import Toggle from '../components/Toggle.svelte';
@@ -303,6 +304,7 @@
     <section>
       <h3>{t('matchLayout.title')}</h3>
       <MatchLayout />
+      <MatchLayoutPreview />
       <p class="note">{t('matchLayout.note')}</p>
     </section>
 
@@ -319,11 +321,14 @@
   .page {
     height: 100%;
     overflow-y: auto;
+    /* The match layout preview measures the page's free width (100cqw). */
+    container-type: inline-size;
   }
   .col {
     max-width: 980px;
     padding: 18px 28px 48px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 26px;
   }
   .top {
@@ -339,6 +344,7 @@
   }
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   h3 {
