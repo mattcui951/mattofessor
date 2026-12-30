@@ -576,7 +576,6 @@ export const ru: Dict = {
   'appearance.dark': "Темная тема",
   'appearance.readable': "Сохранять текст читаемым",
   'appearance.readableHint': "Затемняет или осветляет бледный текст и акценты ровно настолько, чтобы их можно было прочитать на этом фоне.",
-  'appearance.textSize': "Размер текста",
   'appearance.zoomKeys': "Сочетания: Ctrl + и Ctrl - (или Ctrl + колесо мыши) для масштаба, Ctrl 0 для сброса.",
   'appearance.zoomKeysMac': "Сочетания: ⌘ + и ⌘ - для масштаба, ⌘ 0 для сброса.",
   'appearance.import': "Импорт темы",

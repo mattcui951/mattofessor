@@ -577,7 +577,6 @@ export const en = {
   'appearance.dark': 'Dark theme',
   'appearance.readable': 'Keep text readable',
   'appearance.readableHint': 'Darkens or lightens faint text and accents just enough to read on this background.',
-  'appearance.textSize': 'Text size',
   'appearance.zoomKeys': 'Shortcuts: Ctrl + and Ctrl - (or Ctrl + mouse wheel) to zoom, Ctrl 0 to reset.',
   'appearance.zoomKeysMac': 'Shortcuts: ⌘ + and ⌘ - to zoom, ⌘ 0 to reset.',
   'appearance.import': 'Import a theme',
