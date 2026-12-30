@@ -165,7 +165,8 @@ Version: 1.0.47
   (the card shows when the game window is first found, or after 15 s), Full screen (held back like
   the panel).
   The last recorded Development key expiry was 2026-12-14 17:35 UTC. The user reports that
-  "Mattofessor TFT stats" (app 922755) is pending review. After approval, verify the collector
+  "Mattofessor TFT stats" request 922755 was deleted on 2026-12-29; the current request is the
+  Production application 932696, Pending Review. After approval, verify the collector
   with a TFT-enabled `RIOT_API_KEY`. Keep public rollout separate from collection.
   Collect (R1): `tools/tft/riot.mjs`, `probe-riot.mjs`, `riot-ingest.mjs` +
   `.github/workflows/tft-riot.yml` (hourly, Master+ ladders of KR/EUW1/NA1, 1,500 new
@@ -272,6 +273,13 @@ Version: 1.0.47
 
 ## Recently done
 
+- Match layout preview (2026-12-30, not released): Settings > Appearance > Match layout shows a
+  made-up history row and live row (the real components) in the current choice ("Now") and, while
+  it differs, in the one the page opened with ("Before"). Each row is as wide as on its own page in
+  the same window (width rules shared in `src/app.css`). Checked by `tools/check-match-layout.cjs`
+  (scroll bars shown, as in the app) and headless pictures. Not verified: the desktop app, macOS.
+  The preview assumes the real page scrolls: a Live page with the teams side by side and no scroll
+  bar has rows 5 px wider; a history too short to scroll, 10 px wider.
 - Settings regrouped (2026-12-30, not released): the 13 loose sections are now seven panels (General,
   Appearance, Champion select, In game, Augment reader, Data and privacy, About); the list on the left
   shows those seven. No setting added, removed or renamed. At high zoom the page now reflows instead

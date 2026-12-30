@@ -1,4 +1,5 @@
 // Run with Vite on localhost:1431 and Playwright on NODE_PATH. The debug app's bridge is stubbed; no League client needed.
+// The Appearance page's preview follows the two controls and draws its sample as the real pages do.
 // History rows, the opened match and the live rows at every text size and density: nothing may leave its cell
 // or overlap a neighbour, a mixed Rift / Mayhem list keeps its columns, no text under 12px from medium up.
 const assert = require('node:assert/strict');
@@ -96,12 +97,13 @@ function faults({ row, floor }) {
   return [...out];
 }
 
-async function open(browser, settings, augs, phase) {
+async function open(browser, settings, augs, phase, { hash = '', data = {}, calls } = {}) {
   const page = await browser.newPage({ viewport: { width: 1320, height: 900 } });
   page.setDefaultTimeout(10000);
   await page.route('https://**/*', (route) => route.abort());
   await page.route('http://127.0.0.1:17431/**', (route) => {
     const path = new URL(route.request().url()).pathname.slice(1);
+    calls?.push(path);
     const all = { language: process.env.UI_LANG ?? 'en', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', autoAccept: 'off', overlayOpacity: 0, ...settings };
     const state = phase ? live : { phase: 'None', connected: true, queueId: 0, mode: '', mapId: 0, teams: [], bench: [] };
     const profile = { card, history, rankHistory: [], masteries: [], isMe: true, updatedAt: Date.now(), historySaved: false };
@@ -109,11 +111,12 @@ async function open(browser, settings, augs, phase) {
       bootstrap: { version: '0.0.0', connected: true, me: summoner, language: all.language, riotStatus: 'ok', update: { phase: 'idle' }, updatedFrom: null, ingame: null, live: state, settings: all },
       live_state: { live: state, ingame: null },
       profile, profile_saved: profile, profile_quick: profile,
-      game: full(augs), scores, player_scores: history.map((g) => ({ gameId: g.gameId, score: 8.4, badge: 'mvp', place: 10, players: 10 })),
+      save_settings: {}, game: full(augs), scores, player_scores: history.map((g) => ({ gameId: g.gameId, score: 8.4, badge: 'mvp', place: 10, players: 10 })),
+      ...data,
     }[path];
     return route.fulfill({ status: body ? 200 : 500, headers: { 'access-control-allow-origin': '*' }, json: body ?? { error: 'stub' } });
   });
-  await page.goto(`${BASE}/`);
+  await page.goto(`${BASE}/${hash}`);
   return page;
 }
 
@@ -190,10 +193,139 @@ async function popover(browser) {
   console.log('popover passed');
 }
 
+/** Text size and height of the history row and the live row under `root`. */
+const rows = (root) => root.evaluate((el) => {
+  const px = (s) => parseFloat(getComputedStyle(el.querySelector(s)).fontSize);
+  const box = (s) => el.querySelector(s).getBoundingClientRect();
+  return { line: px('.line'), main: px('.row .main'), match: box('.match').height, row: box('.row').height, width: box('.match').width, live: box('.row').width };
+});
+
+/** The Appearance page: "Now" follows every click, "Before" keeps the layout the page opened with. */
+async function preview(browser) {
+  const calls = [];
+  const opened = { matchText: 'large', matchDensity: 'detailed' };
+  const page = await open(browser, opened, 0, false, { hash: '#/appearance', calls });
+  const now = page.locator('[data-state="now"]');
+  const before = page.locator('[data-state="before"]');
+  await now.waitFor();
+  const click = (name) => page.getByRole('button', { name, exact: true }).click();
+  const names = { small: 'Small', medium: 'Medium', large: 'Large', xlarge: 'Extra large', compact: 'Compact', detailed: 'Detailed', spacious: 'Spacious' };
+  const first = await rows(now);
+  assert.equal(await before.count(), 0, '"Before" shows before anything changed');
+  await page.waitForTimeout(500);
+  calls.length = 0;
+
+  let last = first;
+  for (const text of ['xlarge', 'small', 'medium', 'large']) {
+    await click(names[text]);
+    const m = await rows(now);
+    assert.ok(m.line !== last.line && m.main !== last.main, `text size ${text}: "Now" did not change`);
+    assert.equal(await now.locator('h4').textContent(), `Now: ${names[text]}, Detailed`);
+    last = m;
+  }
+  for (const density of ['compact', 'spacious', 'detailed']) {
+    await click(names[density]);
+    const m = await rows(now);
+    assert.ok(m.match !== last.match && m.row !== last.row, `density ${density}: "Now" rows kept their height`);
+    assert.equal(await now.locator('h4').textContent(), `Now: Large, ${names[density]}`);
+    last = m;
+  }
+  assert.equal(await before.count(), 0, '"Before" stayed after returning');
+
+  const top = (await now.boundingBox()).y;
+  await click('Extra large');
+  assert.equal(await before.locator('h4').textContent(), 'Before: Large, Detailed');
+  assert.deepEqual(await rows(before), first, '"Before" does not show the old layout');
+  await click('Compact');
+  assert.equal(await before.locator('h4').textContent(), 'Before: Large, Detailed');
+  assert.deepEqual(await rows(before), first, '"Before" moved on a second click');
+  assert.ok((await before.boundingBox()).y > (await now.boundingBox()).y, '"Before" is not under "Now"');
+  await click('Large');
+  await click('Detailed');
+  await before.waitFor({ state: 'detached' });
+  assert.equal((await now.boundingBox()).y, top, '"Now" jumped');
+  // The app itself reloads static data and the live state; no match or player is asked for.
+  assert.deepEqual(calls.filter((c) => /^(profile|game|player_scores|search)/.test(c)), [], 'the preview asked for a match or player');
+
+  // Only for looking, and never a horizontal scroll bar.
+  assert.equal(await page.locator('.match-preview button').first().evaluate((el) => (el.focus(), el === document.activeElement)), false, 'the preview takes focus');
+  await click('Extra large');
+  for (const width of [660, 1040, 1280, 2293, 2752]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sideways = await page.evaluate(() => {
+      const view = document.querySelector('.match-preview').closest('.page');
+      return view.scrollWidth - view.clientWidth;
+    });
+    assert.ok(sideways <= 0, `the page scrolls sideways at ${width}px`);
+  }
+  await page.close();
+  console.log('preview follows the controls');
+  await samePages(browser);
+}
+
+/** A row's width, height and where everything in it sits, so a different wrap shows. */
+const layout = (row) => row.evaluate((el) => {
+  const o = el.getBoundingClientRect();
+  return [o, ...[...el.querySelectorAll('*')].map((c) => c.getBoundingClientRect())]
+    .map((r, i) => (r.width ? [i ? r.left - o.left : 0, i ? r.top - o.top : 0, r.width, r.height] : null));
+});
+
+/** What differs by more than 2px between two rows. */
+function differs(look, real) {
+  if (Math.abs(look[0][2] - real[0][2]) > 2) return `preview ${Math.round(look[0][2])}px wide, the page ${Math.round(real[0][2])}px`;
+  if (look.length !== real.length) return `${look.length} parts, the page has ${real.length}`;
+  const n = look.findIndex((a, i) => !a !== !real[i] || a?.some((v, k) => Math.abs(v - real[i][k]) > 2));
+  return n < 0 ? '' : `wraps differently (part ${n}: ${look[n]?.map(Math.round)} against ${real[n]?.map(Math.round)})`;
+}
+
+// Window sizes in CSS px; 2293x917 is 2752x1100 at 120% zoom. 1040 is where the Profile side column stacks.
+const WINDOWS = [[1040, 860], [1041, 860], [1280, 860], [1920, 1080], [2752, 1100], [2293, 917]];
+
+/** The preview's rows are the real pages' rows in the same window: same width, same wrapping. */
+async function samePages(browser) {
+  const bare = await browser.newPage();
+  await bare.goto(`${BASE}/`);
+  const sample = await bare.evaluate(() => import('/src/lib/matchSample.ts').then((m) => ({ ...m })));
+  await bare.close();
+  const { sampleGame, samplePerf, sampleSlot } = sample;
+  const games = Array.from({ length: 30 }, (_, i) => i + 1); // enough to scroll, as a real history does
+  const profile = { card: sampleSlot.card, history: games.map((gameId) => ({ ...sampleGame, gameId })), rankHistory: [], masteries: [], isMe: true, updatedAt: Date.now(), historySaved: false };
+  const team = (id) => ({ id, ally: id === 0, players: Array.from({ length: 5 }, (_, j) => ({ ...sampleSlot, puuid: `s${id}${j}` })) });
+  const state = { ...live, teams: [team(0), team(1)] };
+  const bad = [];
+  for (const matchText of TEXTS) {
+    for (const matchDensity of DENSITIES) {
+      const settings = { matchText, matchDensity };
+      const look = await open(browser, settings, 0, false, { hash: '#/appearance' });
+      const history = await open(browser, settings, 0, false, { data: { profile, profile_saved: profile, profile_quick: profile, player_scores: games.map((gameId) => ({ ...samplePerf, gameId })) } });
+      // The page's bootstrap carries the live state.
+      const boot = { version: '0.0.0', connected: true, me: summoner, language: 'en', riotStatus: 'ok', update: { phase: 'idle' }, updatedFrom: null, ingame: null, live: state, settings: { language: 'en', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', autoAccept: 'off', overlayOpacity: 0, ...settings } };
+      const game = await open(browser, settings, 0, true, { data: { bootstrap: boot, live_state: { live: state, ingame: null } } });
+      await game.locator('nav button:has(.dot)').click();
+      await history.locator('.match .score').first().waitFor();
+      await game.locator('.team .row').nth(9).waitFor();
+      // The preview stands for pages that scroll; ten short rows in a tall window may not.
+      await game.addStyleTag({ content: '.body:has(> .teams-limit) { overflow-y: scroll !important; }' });
+      for (const [width, height] of WINDOWS) {
+        for (const page of [look, history, game]) await page.setViewportSize({ width, height });
+        for (const [name, row, page, real] of [['history', '.match', history, '.match'], ['live', '.row', game, '.team .row']]) {
+          const why = differs(await layout(look.locator(`[data-state="now"] ${row}`)), await layout(page.locator(real).first()));
+          if (why) bad.push(`${name} ${matchText} ${matchDensity}, ${width}px window: ${why}`);
+        }
+      }
+      await Promise.all([look.close(), history.close(), game.close()]);
+    }
+  }
+  assert.equal(bad.length, 0, `${bad.length} rows differ from their pages\n${bad.join('\n')}`);
+  console.log('preview rows match the real pages');
+}
+
 async function check() {
-  const browser = await chromium.launch();
+  // Headless hides scroll bars; the app shows them, and they take width from the pages.
+  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
   const bad = [];
   try {
+    await preview(browser);
     await popover(browser);
     const combos = TEXTS.flatMap((matchText) => DENSITIES.map((matchDensity) => ({ matchText, matchDensity })));
     const measure = async (settings) => {

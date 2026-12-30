@@ -13,11 +13,11 @@
   }
 </script>
 
-<div class="teams" class:many>
+<div class="teams live-columns" class:many>
   {#each live.teams as team, i (team.id)}
     <!-- A header track, then two tracks per player (the row, its details). Teams side by side
          share the tracks, so the players line up across them whatever each row holds. -->
-    <section class="team" style:--tracks={1 + 2 * team.players.length}>
+    <section class="team live-column" style:--tracks={1 + 2 * team.players.length}>
       <header>
         <span class="label" class:ally={team.ally} class:enemy={!team.ally}>{title(i, team.ally)}</span>
       </header>
@@ -29,15 +29,6 @@
 </div>
 
 <style>
-  /* auto-fill: a team alone (the others not known yet) keeps its share instead of stretching.
-     50%: two columns at most, however wide the window. */
-  .teams {
-    display: grid;
-    /* 12px times the text factor: the em limits below grow with the text. 58.34em = 700px. */
-    font-size: calc(12px * var(--mt, 1));
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(58.3333em, 50%)), 1fr));
-    container-type: inline-size;
-  }
   .teams.many {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 36.6667em), 1fr));
   }
@@ -46,8 +37,7 @@
     grid-row: span var(--tracks);
     grid-template-rows: subgrid;
     row-gap: 0;
-    padding: 6px 10px 10px;
-    min-width: 0;
+    padding-block: 6px 10px;
   }
   .team :global(.row + .row) {
     margin-top: 2px;

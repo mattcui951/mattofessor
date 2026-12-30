@@ -110,10 +110,6 @@
 {/if}
 
 <style>
-  /* A zoomed-out window: the teams stop growing. */
-  .teams-limit {
-    max-width: calc(2300px * var(--mt));
-  }
   .tftpin {
     width: min(640px, 100%);
     margin-top: 12px;
@@ -169,7 +165,7 @@
   }
   .body {
     overflow-y: auto;
-    padding: 6px 10px 20px;
+    padding: 6px var(--live-pad) 20px;
   }
   .body.past {
     opacity: 0.92;
