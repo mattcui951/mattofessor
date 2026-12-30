@@ -3,12 +3,10 @@
  * mouse wheel (or a touchpad pinch). They step the saved text size (`uiScale`), so the zoom is remembered and the
  * Appearance slider follows.
  */
-import { appearance } from './appearance.svelte';
+import { appearance, MAX_SCALE, MIN_SCALE } from './appearance.svelte';
 import { modKey } from './platform';
 import { updateSettings } from './state.svelte';
 
-export const MIN_SCALE = 0.8;
-export const MAX_SCALE = 1.4;
 const STEP = 0.1;
 
 /** The next size one step up (dir 1) or down (dir -1), on the 10% grid, within the range. */
@@ -51,7 +49,8 @@ export function setScale(scale: number) {
   if (scale !== appearance.scale) void updateSettings({ uiScale: scale }, { debounce: true });
 }
 
-function zoom(dir: 1 | -1 | 0) {
+/** One step bigger or smaller, or back to 100% (0): the shortcuts and the Settings buttons. */
+export function zoom(dir: 1 | -1 | 0) {
   setScale(dir === 0 ? 1 : stepScale(appearance.scale, dir));
 }
 

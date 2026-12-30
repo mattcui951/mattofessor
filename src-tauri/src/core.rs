@@ -126,8 +126,9 @@ impl Core {
         self.client_locale.read().as_deref().map(crate::lang::from_client).unwrap_or_else(crate::lang::english).id.to_string()
     }
 
-    /// The UI's text size; the in-game windows grow with it.
+    /// The zoom setting for the in-game windows (the panel has its own size).
     fn ui_scale(&self) -> f64 {
+        // Narrower than the main window's 50-200%: these sit over the game.
         self.settings.read().ui_scale.clamp(0.8, 1.4)
     }
 

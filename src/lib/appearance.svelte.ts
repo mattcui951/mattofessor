@@ -12,6 +12,16 @@ export const appearance = $state({
   scale: 1,
 });
 
+/** The main window's zoom range (`uiScale`); the in-game windows follow it in a narrower one. */
+export const MIN_SCALE = 0.5;
+export const MAX_SCALE = 2;
+
+/** The zoom a window takes from the saved `uiScale`. In-game windows keep 80-140% (as core.rs). */
+export function windowScale(uiScale: number, inGame: boolean): number {
+  const [min, max] = inGame ? [0.8, 1.4] : [MIN_SCALE, MAX_SCALE];
+  return Math.max(min, Math.min(max, uiScale || 1));
+}
+
 let lastZoom = 0;
 
 /** Apply a theme's tokens to this document (also used for live editing before saving). */
@@ -39,7 +49,7 @@ export function applySettings(s: Settings) {
   // The in-game windows' opacity setting goes over the theme's own (0: the theme's).
   const opacity = overlayOpacity(s.overlayOpacity);
   if (opacity !== null) document.documentElement.style.setProperty('--overlay-alpha', `${Math.round(opacity * 100)}%`);
-  const scale = Math.max(0.8, Math.min(1.4, s.uiScale || 1));
+  const scale = windowScale(s.uiScale, document.documentElement.classList.contains('overlay'));
   appearance.scale = scale;
   // The in-game panel has its own size setting; the app zooms that window itself.
   if (location.hash === '#overlay') return;

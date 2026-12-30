@@ -4,7 +4,7 @@
   import TagChip from '../components/TagChip.svelte';
   import ThemeCard from '../components/ThemeCard.svelte';
   import Toggle from '../components/Toggle.svelte';
-  import { appearance, applySettings } from '../lib/appearance.svelte';
+  import { appearance, applySettings, MAX_SCALE, MIN_SCALE } from '../lib/appearance.svelte';
   import { champIcon, tierColor, tierText } from '../lib/dd.svelte';
   import { hasKey, t } from '../lib/i18n.svelte';
   import { isMac } from '../lib/platform';
@@ -113,6 +113,8 @@
   $effect(() => () => {
     if (app.settings) applySettings(app.settings);
   });
+  /** The zoom slider's value while it is being dragged. */
+  let sliding = $state<number | null>(null);
 </script>
 
 {#snippet colorRow(k: keyof ThemeColors, min: number)}
@@ -289,9 +291,10 @@
     <section>
       <h3>{t('appearance.textSize')}</h3>
       <div class="srow">
-        <span class="cname">{t('appearance.textSizeHint')}</span>
-        <input type="range" min="80" max="140" step="5" value={Math.round(appearance.scale * 100)} oninput={(e) => updateSettings({ uiScale: Number(e.currentTarget.value) / 100 }, { debounce: true })} />
-        <span class="num val">{Math.round(appearance.scale * 100)}%</span>
+        <span class="cname">{t('zoom.note')}</span>
+        <!-- Zoom on release: zooming while dragging resizes the slider under the pointer, which then jumps between the ends. -->
+        <input type="range" min={MIN_SCALE * 100} max={MAX_SCALE * 100} step="5" value={Math.round(appearance.scale * 100)} oninput={(e) => (sliding = Number(e.currentTarget.value))} onchange={(e) => { sliding = null; updateSettings({ uiScale: Number(e.currentTarget.value) / 100 }, { debounce: true }); }} />
+        <span class="num val">{sliding ?? Math.round(appearance.scale * 100)}%</span>
       </div>
       <p class="note">{t(isMac ? 'appearance.zoomKeysMac' : 'appearance.zoomKeys')}</p>
     </section>

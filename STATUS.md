@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-28
+Updated: 2026-12-30
 Version: 1.0.47
 
 ## In progress
@@ -272,6 +272,13 @@ Version: 1.0.47
 
 ## Recently done
 
+- Zoom 50-200% (2026-12-30, not released): the main window's range was 80-140%; Settings >
+  Appearance has a Zoom row. In-game windows stay within 80-140%. At high zoom the page under the
+  title bar scrolls (740x440 CSS px minimum), and the Appearance slider zooms on release (live, it
+  jumped between the ends). Verified in the debug build (keys, wheel, buttons, slider, restart)
+  and in the browser preview at emulated zoom. Not verified: macOS (the title bar keeps room for
+  the system's buttons below 100%), the in-game windows in a game. Open: at 140% and up, tall TFT
+  hover cards are cut off at the bottom in a small window.
 - Vite 8.3.8 (2026-12-28, released in 1.0.47): development dependency update for GHSA-p4f5-76q4-ffq7.
 - New licence (2026-12-28, released in 1.0.47): LICENSE is now the Mattofessor licence (free to use, code not
   for reuse) for every version after 1.0.46; 1.0.46 and older stay MIT. package.json, Cargo.toml (no

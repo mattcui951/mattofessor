@@ -156,8 +156,7 @@ Macchiato / Frappé / Latte, Tokyo Night / Storm / Day, Dracula, Nord, Gruvbox D
 One Dark, Kanagawa, Everforest Dark / Light, Solarized Dark / Light, GitHub Dark / Light,
 High Contrast Dark / Light), plus your own: copy any theme and edit every color, the two
 fonts, corner roundness, in-game window opacity and light/dark; export / import themes as
-text. Text size (80-140%) applies to every window, in-game panel included; in the main window
-Ctrl + / Ctrl - / Ctrl + mouse wheel step it by 10% and Ctrl 0 resets it. "Keep text readable"
+text. Zoom (50-200%) sizes the main window: use Settings > Appearance, or Ctrl + / Ctrl - / Ctrl + mouse wheel for 10% steps and Ctrl 0 to reset. The small in-game windows follow it between 80% and 140%; the in-game panel has its own size setting. "Keep text readable"
 nudges faint text and accents to WCAG contrast.
 
 ## Optional Riot API key
