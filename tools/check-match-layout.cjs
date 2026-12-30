@@ -252,70 +252,77 @@ async function preview(browser) {
   await click('Extra large');
   for (const width of [660, 1040, 1280, 2293, 2752]) {
     await page.setViewportSize({ width, height: 900 });
-    const at = await page.evaluate(() => {
+    const sideways = await page.evaluate(() => {
       const view = document.querySelector('.match-preview').closest('.page');
-      const box = document.querySelector('.match-preview').getBoundingClientRect();
-      return { sideways: view.scrollWidth - view.clientWidth, width: box.width, right: view.getBoundingClientRect().left + view.clientWidth - box.right };
+      return view.scrollWidth - view.clientWidth;
     });
-    assert.ok(at.sideways <= 0, `the page scrolls sideways at ${width}px`);
-    assert.ok(at.width <= 1560 && at.right >= 27.5 && (at.width > 1559 || at.right <= 28.5), `preview at ${width}px: ${JSON.stringify(at)}`);
+    assert.ok(sideways <= 0, `the page scrolls sideways at ${width}px`);
   }
   await page.close();
   console.log('preview follows the controls');
   await samePages(browser);
 }
 
-/** The preview's rows are the real pages' rows: same sample, same width, same text size and height. */
+/** A row's width, height and where everything in it sits, so a different wrap shows. */
+const layout = (row) => row.evaluate((el) => {
+  const o = el.getBoundingClientRect();
+  return [o, ...[...el.querySelectorAll('*')].map((c) => c.getBoundingClientRect())]
+    .map((r, i) => (r.width ? [i ? r.left - o.left : 0, i ? r.top - o.top : 0, r.width, r.height] : null));
+});
+
+/** What differs by more than 2px between two rows. */
+function differs(look, real) {
+  if (Math.abs(look[0][2] - real[0][2]) > 2) return `preview ${Math.round(look[0][2])}px wide, the page ${Math.round(real[0][2])}px`;
+  if (look.length !== real.length) return `${look.length} parts, the page has ${real.length}`;
+  const n = look.findIndex((a, i) => !a !== !real[i] || a?.some((v, k) => Math.abs(v - real[i][k]) > 2));
+  return n < 0 ? '' : `wraps differently (part ${n}: ${look[n]?.map(Math.round)} against ${real[n]?.map(Math.round)})`;
+}
+
+// Window sizes in CSS px; 2293x917 is 2752x1100 at 120% zoom. 1040 is where the Profile side column stacks.
+const WINDOWS = [[1040, 860], [1041, 860], [1280, 860], [1920, 1080], [2752, 1100], [2293, 917]];
+
+/** The preview's rows are the real pages' rows in the same window: same width, same wrapping. */
 async function samePages(browser) {
   const bare = await browser.newPage();
   await bare.goto(`${BASE}/`);
   const sample = await bare.evaluate(() => import('/src/lib/matchSample.ts').then((m) => ({ ...m })));
   await bare.close();
   const { sampleGame, samplePerf, sampleSlot } = sample;
-  const profile = { card: sampleSlot.card, history: [sampleGame], rankHistory: [], masteries: [], isMe: true, updatedAt: Date.now(), historySaved: false };
-  const state = { ...live, teams: [{ id: 0, ally: true, players: [sampleSlot] }] };
-  const data = { profile, profile_saved: profile, profile_quick: profile, player_scores: [samplePerf], live_state: { live: state, ingame: null } };
+  const games = Array.from({ length: 30 }, (_, i) => i + 1); // enough to scroll, as a real history does
+  const profile = { card: sampleSlot.card, history: games.map((gameId) => ({ ...sampleGame, gameId })), rankHistory: [], masteries: [], isMe: true, updatedAt: Date.now(), historySaved: false };
+  const team = (id) => ({ id, ally: id === 0, players: Array.from({ length: 5 }, (_, j) => ({ ...sampleSlot, puuid: `s${id}${j}` })) });
+  const state = { ...live, teams: [team(0), team(1)] };
+  const bad = [];
   for (const matchText of TEXTS) {
     for (const matchDensity of DENSITIES) {
       const settings = { matchText, matchDensity };
-      for (const width of [1040, 1320, 2293]) {
-        const at = `${matchText} ${matchDensity}, ${width}px window`;
-        const look = await open(browser, settings, 0, false, { hash: '#/appearance' });
-        await look.setViewportSize({ width, height: 900 });
-        const want = await rows(look.locator('[data-state="now"]'));
-        await look.close();
-
-        const history = await open(browser, settings, 0, false, { data });
-        await history.locator('.match .score').waitFor();
-        const h = await history.evaluate((w) => {
-          document.querySelector('.list').style.width = `${w}px`;
-          const match = document.querySelector('.match');
-          return { line: parseFloat(getComputedStyle(match.querySelector('.line')).fontSize), match: match.getBoundingClientRect().height, width: match.getBoundingClientRect().width };
-        }, want.width);
-        assert.deepEqual(h, { line: want.line, match: want.match, width: want.width }, `history ${at}`);
-        await history.close();
-
-        // The page's bootstrap carries the live state: the same one-player team.
-        const boot = { version: '0.0.0', connected: true, me: summoner, language: 'en', riotStatus: 'ok', update: { phase: 'idle' }, updatedFrom: null, ingame: null, live: state, settings: { language: 'en', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', autoAccept: 'off', overlayOpacity: 0, ...settings } };
-        const game = await open(browser, settings, 0, true, { data: { ...data, bootstrap: boot } });
-        await game.locator('nav button:has(.dot)').click();
-        await game.locator('.team .row').waitFor();
-        const l = await game.evaluate((w) => {
-          document.querySelector('.teams').style.display = 'block';
-          document.querySelector('.team').style.width = `${w + 20}px`; // the team's side padding
-          const row = document.querySelector('.team .row');
-          return { main: parseFloat(getComputedStyle(row.querySelector('.main')).fontSize), row: row.getBoundingClientRect().height, live: row.getBoundingClientRect().width };
-        }, want.live);
-        assert.deepEqual(l, { main: want.main, row: want.row, live: want.live }, `live ${at}`);
-        await game.close();
+      const look = await open(browser, settings, 0, false, { hash: '#/appearance' });
+      const history = await open(browser, settings, 0, false, { data: { profile, profile_saved: profile, profile_quick: profile, player_scores: games.map((gameId) => ({ ...samplePerf, gameId })) } });
+      // The page's bootstrap carries the live state.
+      const boot = { version: '0.0.0', connected: true, me: summoner, language: 'en', riotStatus: 'ok', update: { phase: 'idle' }, updatedFrom: null, ingame: null, live: state, settings: { language: 'en', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', autoAccept: 'off', overlayOpacity: 0, ...settings } };
+      const game = await open(browser, settings, 0, true, { data: { bootstrap: boot, live_state: { live: state, ingame: null } } });
+      await game.locator('nav button:has(.dot)').click();
+      await history.locator('.match .score').first().waitFor();
+      await game.locator('.team .row').nth(9).waitFor();
+      // The preview stands for pages that scroll; ten short rows in a tall window may not.
+      await game.addStyleTag({ content: '.body:has(> .teams-limit) { overflow-y: scroll !important; }' });
+      for (const [width, height] of WINDOWS) {
+        for (const page of [look, history, game]) await page.setViewportSize({ width, height });
+        for (const [name, row, page, real] of [['history', '.match', history, '.match'], ['live', '.row', game, '.team .row']]) {
+          const why = differs(await layout(look.locator(`[data-state="now"] ${row}`)), await layout(page.locator(real).first()));
+          if (why) bad.push(`${name} ${matchText} ${matchDensity}, ${width}px window: ${why}`);
+        }
       }
+      await Promise.all([look.close(), history.close(), game.close()]);
     }
   }
+  assert.equal(bad.length, 0, `${bad.length} rows differ from their pages\n${bad.join('\n')}`);
   console.log('preview rows match the real pages');
 }
 
 async function check() {
-  const browser = await chromium.launch();
+  // Headless hides scroll bars; the app shows them, and they take width from the pages.
+  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
   const bad = [];
   try {
     await preview(browser);

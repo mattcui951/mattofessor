@@ -275,10 +275,11 @@ Version: 1.0.47
 
 - Match layout preview (2026-12-30, not released): Settings > Appearance > Match layout shows a
   made-up history row and live row (the real components) in the current choice ("Now") and, while
-  it differs, in the one the page opened with ("Before"), up to 1560 px wide. Checked by
-  `tools/check-match-layout.cjs` and headless pictures. Not verified: the desktop app, macOS.
-  The real pages can give a row less width than the preview (the Profile side column; two teams
-  side by side on the Live page).
+  it differs, in the one the page opened with ("Before"). Each row is as wide as on its own page in
+  the same window (width rules shared in `src/app.css`). Checked by `tools/check-match-layout.cjs`
+  (scroll bars shown, as in the app) and headless pictures. Not verified: the desktop app, macOS.
+  The preview assumes the real page scrolls: a Live page with the teams side by side and no scroll
+  bar has rows 5 px wider; a history too short to scroll, 10 px wider.
 - Settings regrouped (2026-12-30, not released): the 13 loose sections are now seven panels (General,
   Appearance, Champion select, In game, Augment reader, Data and privacy, About); the list on the left
   shows those seven. No setting added, removed or renamed. At high zoom the page now reflows instead

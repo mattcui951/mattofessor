@@ -165,7 +165,7 @@
   }
   .body {
     overflow-y: auto;
-    padding: 6px 10px 20px;
+    padding: 6px var(--live-pad) 20px;
   }
   .body.past {
     opacity: 0.92;

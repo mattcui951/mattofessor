@@ -175,6 +175,9 @@
 {/snippet}
 
 <div class="page">
+  <!-- The match layout preview measures the page's free width here (100cqw). On .page itself
+       100cqw would count the scrollbar too. -->
+  <div class="free">
   <div class="col">
     <div class="top">
       <button class="btn ghost sm" onclick={back}><Icon name="chevron-left" size={15} />{t('nav.settings')}</button>
@@ -315,13 +318,15 @@
       <button class="btn sm" disabled={!importText.trim()} onclick={importTheme}><Icon name="download" size={15} />{t('appearance.importButton')}</button>
     </section>
   </div>
+  </div>
 </div>
 
 <style>
   .page {
     height: 100%;
     overflow-y: auto;
-    /* The match layout preview measures the page's free width (100cqw). */
+  }
+  .free {
     container-type: inline-size;
   }
   .col {

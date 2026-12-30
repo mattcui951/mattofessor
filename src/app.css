@@ -343,8 +343,36 @@ p {
   -webkit-text-fill-color: transparent;
 }
 
-/* Live rows (the Live page and the Match layout preview): a zoomed-out window, the teams stop
-   growing. */
+/* What decides how wide a history row and a live row get. The Match layout preview sizes its rows
+   from these, so it shows what the Profile and Live pages show. */
+:root {
+  --profile-side: 300px;
+  --profile-pad: 20px;
+  --live-pad: 10px;
+  --team-pad: 10px;
+}
+/* The Profile page stacks its side column here (its own @media in Profile.svelte). */
+@media (max-width: 1040px) {
+  :root {
+    --profile-side: 0px;
+  }
+}
+
+/* auto-fill: a team alone (the others not known yet) keeps its share instead of stretching.
+   50%: two columns at most, however wide the window. */
+.live-columns {
+  display: grid;
+  /* 12px times the text factor: the em limits grow with the text. 58.34em = 700px. */
+  font-size: calc(12px * var(--mt, 1));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(58.3333em, 50%)), 1fr));
+  container-type: inline-size;
+}
+.live-column {
+  padding-inline: var(--team-pad);
+  min-width: 0;
+}
+
+/* Live rows: a zoomed-out window, the teams stop growing. */
 .teams-limit {
   max-width: calc(2300px * var(--mt));
 }

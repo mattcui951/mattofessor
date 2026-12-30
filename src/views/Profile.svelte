@@ -309,7 +309,7 @@
   .page {
     height: 100%;
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: var(--profile-side) minmax(0, 1fr);
     overflow: hidden;
   }
   .page > .empty {
@@ -493,7 +493,7 @@
   }
   .main {
     overflow-y: auto;
-    padding: 16px 20px 24px;
+    padding: 16px var(--profile-pad) 24px;
     display: grid;
     gap: 12px;
     align-content: start;
