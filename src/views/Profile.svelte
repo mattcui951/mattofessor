@@ -3,6 +3,7 @@
   import { untrack } from 'svelte';
   import Img from '../components/Img.svelte';
   import Icon from '../components/Icon.svelte';
+  import MatchLayoutButton from '../components/MatchLayoutButton.svelte';
   import MatchRow from '../components/MatchRow.svelte';
   import ScoreBadge from '../components/ScoreBadge.svelte';
   import SearchBox from '../components/SearchBox.svelte';
@@ -10,6 +11,7 @@
   import { champIcon, champName, profileIcon, tierColor, tierText } from '../lib/dd.svelte';
   import { ago, compact, countText, dec, gamesText, one, pct, roleName } from '../lib/format';
   import { i18n, t } from '../lib/i18n.svelte';
+  import { matchDensity, matchStyle } from '../lib/matchLayout';
   import { findMe, meId, openProfile, profiles, refresh, scoreOf } from '../lib/profiles.svelte';
   import { app, go } from '../lib/state.svelte';
   import type { GameRow, Rank, RankPoint } from '../lib/types';
@@ -284,8 +286,9 @@
         {#if played.length}
           <span class="summary num">{countText('profile.recent', played.length)} · {t('row.recentWr', fWins, played.length - fWins)} · <b style="color:{pct(fWins, played.length) >= 50 ? 'var(--win)' : 'var(--death)'}">{t('common.wr', pct(fWins, played.length))}</b></span>
         {/if}
+        <MatchLayoutButton />
       </div>
-      <div class="list">
+      <div class="list" style={matchStyle(app.settings)} data-density={matchDensity(app.settings?.matchDensity)}>
         {#each days as d (d.key)}
           <div class="day">
             <h4>{d.label}</h4>
@@ -560,7 +563,7 @@
   }
   .list {
     display: grid;
-    gap: 6px;
+    gap: var(--h-gap, 6px);
   }
   .day {
     display: flex;
@@ -573,11 +576,11 @@
     margin-top: 0;
   }
   .day h4 {
-    font-size: 12.5px;
+    font-size: max(var(--mt-min, 0px), calc(12.5px * var(--mt, 1)));
     color: var(--text-2);
   }
   .day .num {
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
     color: var(--text-3);
   }
   .unranked {

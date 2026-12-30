@@ -19,6 +19,8 @@ export type Settings = {
   captureAugments: boolean;
   cardReader: boolean;
   matchView: 'overview' | 'combat';
+  matchText: MatchText;
+  matchDensity: MatchDensity;
   overlaySize: OverlaySize;
   admin: boolean;
   /** Accept the ready check by itself. */
@@ -32,6 +34,9 @@ export type Settings = {
   tftCardOnStart: boolean;
   tftCardPos: [number, number] | null;
 };
+
+export type MatchText = 'small' | 'medium' | 'large' | 'xlarge';
+export type MatchDensity = 'compact' | 'detailed' | 'spacious';
 
 export type AutoAccept = 'off' | 'hextech' | 'all';
 

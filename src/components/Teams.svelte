@@ -33,11 +33,13 @@
      50%: two columns at most, however wide the window. */
   .teams {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(700px, 50%)), 1fr));
+    /* 12px times the text factor: the em limits below grow with the text. 58.34em = 700px. */
+    font-size: calc(12px * var(--mt, 1));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(58.3333em, 50%)), 1fr));
     container-type: inline-size;
   }
   .teams.many {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 36.6667em), 1fr));
   }
   .team {
     display: grid;
@@ -53,7 +55,7 @@
   .team + .team {
     border-left: 1px solid var(--seam);
   }
-  @container (max-width: 1399px) {
+  @container (max-width: 116.5833em) {
     .teams:not(.many) .team + .team {
       border-left: 0;
       border-top: 1px solid var(--seam);
@@ -61,10 +63,12 @@
   }
   header {
     padding: 4px 8px 6px;
+    /* Its own size, so the line does not take the 12px the container has for its em limits. */
+    font-size: max(var(--mt-min, 0px), calc(13.5px * var(--mt, 1)));
   }
   .label {
     font-family: var(--font-score);
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;

@@ -7,6 +7,7 @@
   import { champIcon, champName, itemIcon, itemName, runeIcon, spellIcon } from '../lib/dd.svelte';
   import { ago, compact, dec, duration, kdaRatio, num, queueName } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
+  import { matchDensity } from '../lib/matchLayout';
   import { augment, loadAugments } from '../lib/meta.svelte';
   import { app, errorText, updateSettings } from '../lib/state.svelte';
   import type { FullGame, GameRow, MyScore, PlayerScore } from '../lib/types';
@@ -20,6 +21,7 @@
 
   const arena = $derived(g.placement > 0);
   const result = $derived(g.remake ? t('common.remake') : arena ? t('common.place', g.placement) : g.win ? t('common.victory') : t('common.defeat'));
+  const tight = $derived(matchDensity(app.settings?.matchDensity) === 'compact');
   const tone = $derived(g.remake ? 'remake' : g.win ? 'win' : 'loss');
 
   // Hextech ARAM and Arena: the augments picked, in pick order.
@@ -96,10 +98,10 @@
 <div class="match {tone}" class:open>
   <button class="line" onclick={toggle} aria-expanded={open}>
     <i class="bar"></i>
-    <div class="res">
+    <div class="res" title={tight ? `${result} · ${ago(g.created)} · ${duration(g.duration)}\n${queueName(g.queueId)}` : undefined}>
       <b>{result}</b>
-      <span>{queueName(g.queueId)}</span>
-      <span>{ago(g.created)} · {duration(g.duration)}</span>
+      <span class="queue">{queueName(g.queueId)}</span>
+      <span class="when">{ago(g.created)} · {duration(g.duration)}</span>
     </div>
     <div class="loadout">
       <Img src={champIcon(g.championId)} size={44} alt={champName(g.championId)} title={champName(g.championId)} />
@@ -112,8 +114,8 @@
           {#each g.augments as a, i (i)}<AugIcon id={a} size={19} />{/each}
         </div>
       {:else if g.perks[0] > 0}
-        <div class="ss">
-          <Img src={runeIcon(g.perks[0])} size={21} round />
+        <div class="runes">
+          <span class="key"><Img src={runeIcon(g.perks[0])} size={34} round /></span>
           <Img src={runeIcon(g.perkSub)} size={21} round />
         </div>
       {/if}
@@ -211,27 +213,41 @@
 <style>
   .match {
     container-type: inline-size;
+    /* 12px times the text factor, so the em limits below follow the text. */
+    font-size: calc(12px * var(--mt, 1));
     background: var(--panel);
     border: 1px solid var(--seam);
     border-radius: var(--r-md);
     overflow: hidden;
   }
+  /* Columns are fixed (they line up from row to row); the free width goes evenly between them. */
   .line {
+    position: relative;
     width: 100%;
     display: grid;
-    grid-template-columns: 4px 120px 136px 110px 82px 120px minmax(0, 1fr);
+    /* The champion, the spells and three augments (or the two runes, which are narrower). */
+    --loadout: calc(var(--h-champ, 44px) + var(--h-spell, 21px) + 3 * var(--h-aug, 19px) + 19px); /* 2px for the last augment's ring */
+    --items: calc(7 * var(--h-item, 26px) + 18px);
+    --res: calc(120px * var(--mt, 1));
+    grid-template-columns: var(--res) var(--loadout) calc(110px * var(--mt, 1)) calc(82px * var(--mt, 1)) calc(120px * var(--mt, 1)) minmax(0, var(--items));
+    justify-content: space-between;
     align-items: center;
-    gap: 14px;
-    padding: 8px 12px 8px 0;
+    column-gap: 14px;
+    padding: var(--h-pad, 8px) 12px var(--h-pad, 8px) 18px;
+    font-size: max(var(--mt-min, 0px), calc(13.5px * var(--mt, 1)));
     text-align: left;
     color: var(--text);
+  }
+  :global([data-density='compact']) .line {
+    --res: calc(190px * var(--mt, 1));
   }
   .line:hover {
     background: var(--panel-2);
   }
   .bar {
-    align-self: stretch;
-    margin: -8px 0;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
     background: var(--death);
   }
   .win .bar {
@@ -243,14 +259,39 @@
   .res {
     display: grid;
     gap: 1px;
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
     color: var(--text-3);
     white-space: nowrap;
     min-width: 0;
   }
+  /* A longer language takes a second line: detailed and spacious cut nothing off. */
+  .res > * {
+    white-space: normal;
+  }
+  /* Compact keeps its two lines; the full text is in the title. */
+  :global([data-density='compact']) .res > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Compact: the result and the time share the first line. */
+  :global([data-density='compact']) .res {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+  }
+  :global([data-density='compact']) .res .when {
+    flex: 1;
+    min-width: 0;
+  }
+  :global([data-density='compact']) .res .queue {
+    order: 1;
+    flex-basis: 100%;
+  }
   .res b {
     font-family: var(--font-score);
-    font-size: 14px;
+    font-size: max(var(--mt-min, 0px), calc(14px * var(--mt, 1)));
     color: var(--death);
   }
   .win .res b {
@@ -260,19 +301,33 @@
     color: var(--text-3);
   }
   .loadout {
+    --game-icon-size: var(--h-champ, 44px);
     display: flex;
     gap: 3px;
     align-items: center;
   }
   .ss {
+    --game-icon-size: var(--h-spell, 21px);
     display: grid;
     gap: 2px;
+  }
+  .runes {
+    --game-icon-size: var(--h-spell, 21px);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 3px;
+  }
+  .key {
+    display: flex;
+    --game-icon-size: var(--h-key, 34px);
   }
   /* Up to six augments: two rows of three, as tall as the champion icon. */
   .augs {
     display: grid;
-    grid-template-columns: repeat(3, 19px);
-    grid-auto-rows: 19px;
+    --game-icon-size: var(--h-aug, 19px);
+    grid-template-columns: repeat(3, var(--h-aug, 19px));
+    grid-auto-rows: var(--h-aug, 19px);
     gap: 5px 4px;
     align-content: center;
     margin-left: 3px;
@@ -285,7 +340,7 @@
   }
   .picked .lbl {
     font-family: var(--font-score);
-    font-size: 11.5px;
+    font-size: max(var(--mt-min, 0px), calc(11.5px * var(--mt, 1)));
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -296,22 +351,22 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 26px;
+    height: calc(26px * var(--mt, 1));
     padding: 0 9px 0 5px;
     background: var(--panel);
     border: 1px solid var(--seam);
     border-radius: var(--r-md);
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
     color: var(--text);
   }
   .kda {
     display: grid;
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
     color: var(--text-3);
     white-space: nowrap;
   }
   .big {
-    font-size: 16px;
+    font-size: max(var(--mt-min, 0px), calc(16px * var(--mt, 1)));
     color: var(--text);
   }
   .k {
@@ -325,7 +380,7 @@
   }
   .stats {
     display: grid;
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
     color: var(--text-2);
     white-space: nowrap;
   }
@@ -333,31 +388,40 @@
     font-style: normal;
     color: var(--text-3);
   }
-  /* Narrow windows: drop the CS / damage column and let items wrap. */
-  @container (max-width: 860px) {
+  /* Narrow windows: drop the CS / damage column and let items wrap. 78em = 936px at factor 1. */
+  @container (max-width: 78em) {
     .line {
-      grid-template-columns: 4px 108px 136px 100px 82px minmax(0, 1fr);
-      gap: 10px;
+      grid-template-columns: var(--res) var(--loadout) calc(100px * var(--mt, 1)) calc(82px * var(--mt, 1)) minmax(0, var(--items));
+      column-gap: 10px;
+      padding-left: 14px;
+    }
+    .line {
+      --res: calc(108px * var(--mt, 1));
+    }
+    :global([data-density='compact']) .line {
+      --res: calc(190px * var(--mt, 1));
     }
     .stats {
       display: none;
     }
     .items {
-      flex-wrap: wrap;
       justify-content: flex-start;
     }
   }
   /* Narrower still (a small window at a large text size): the items go under the rest. */
-  @container (max-width: 620px) {
+  @container (max-width: 54em) {
     .line {
-      grid-template-columns: 4px 108px 136px 100px minmax(0, 1fr);
+      grid-template-columns: var(--res) var(--loadout) calc(100px * var(--mt, 1)) minmax(0, 1fr);
       row-gap: 6px;
     }
-    .bar {
-      grid-row: 1 / span 2;
-    }
     .items {
-      grid-column: 2 / -1;
+      grid-column: 1 / -1;
+    }
+  }
+  /* A small window at 200% with the largest text: two columns. */
+  @container (max-width: 40em) {
+    .line {
+      grid-template-columns: var(--res) var(--loadout);
     }
   }
   .perf {
@@ -369,13 +433,16 @@
     justify-content: flex-end;
   }
   .items {
+    --game-icon-size: var(--h-item, 26px);
     display: flex;
+    flex-wrap: wrap;
     gap: 3px;
     justify-content: flex-end;
   }
   .detail {
     border-top: 1px solid var(--seam);
     padding: 10px 12px 12px;
+    font-size: max(var(--mt-min, 0px), calc(13.5px * var(--mt, 1)));
     display: grid;
     gap: 10px;
     background: var(--bg-sunk);
@@ -387,12 +454,11 @@
   .tm-h {
     grid-column: 1 / span 3;
     font-family: var(--font-score);
-    font-size: 11.5px;
+    font-size: max(var(--mt-min, 0px), calc(11.5px * var(--mt, 1)));
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.07em;
     color: var(--death);
-    white-space: nowrap;
   }
   /* The team's name and, on the same grid as the players below, what each column is. */
   .pl.head {
@@ -401,7 +467,7 @@
   }
   .h {
     font-family: var(--font-score);
-    font-size: 11.5px;
+    font-size: max(var(--mt-min, 0px), calc(11.5px * var(--mt, 1)));
     font-weight: 600;
     color: var(--text-3);
     white-space: nowrap;
@@ -429,11 +495,11 @@
     padding: 2px;
   }
   .view button {
-    height: 24px;
+    height: calc(24px * var(--mt, 1));
     padding: 0 10px;
     border-radius: var(--r-sm);
     color: var(--text-2);
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
     font-weight: 600;
   }
   .view button.on {
@@ -451,22 +517,27 @@
     color: var(--win);
   }
   .pl {
+    --game-icon-size: var(--o-champ, 28px);
+    --cols: var(--o-champ, 28px) var(--o-spell, 13px) minmax(0, 1.4fr) calc(76px * var(--mt, 1)) calc(70px * var(--mt, 1));
+    --farm: calc(40px * var(--mt, 1)) calc(56px * var(--mt, 1)); /* gold: room for Russian's "24,0 тыс." */
+    --its: calc(7 * var(--o-item, 20px) + 12px);
     display: grid;
-    grid-template-columns: 28px 13px minmax(0, 1.4fr) 76px 70px minmax(0, 1fr) 40px 44px 152px;
+    grid-template-columns: var(--cols) minmax(0, 1fr) var(--farm) var(--its);
     gap: 8px;
     align-items: center;
-    font-size: 12.5px;
-    padding: 2px 4px;
+    font-size: max(var(--mt-min, 0px), calc(12.5px * var(--mt, 1)));
+    padding: var(--o-pad, 2px) 4px;
     border-radius: var(--r-sm);
   }
   .pl.with-augs {
-    grid-template-columns: 28px 13px minmax(0, 1.4fr) 76px 70px minmax(0, 1fr) 40px 44px 112px 152px;
+    grid-template-columns: var(--cols) minmax(0, 1fr) var(--farm) calc(6 * var(--o-aug, 16px) + 16px) var(--its);
   }
   /* Damage and healing: four bars in place of farm, gold and items. */
   .pl.combat {
-    grid-template-columns: 28px 13px minmax(0, 1.4fr) 76px 70px repeat(4, minmax(0, 1fr));
+    grid-template-columns: var(--cols) repeat(4, minmax(0, 1fr));
   }
   .pa {
+    --game-icon-size: var(--o-aug, 16px);
     display: flex;
     gap: 3px;
   }
@@ -474,6 +545,7 @@
     background: color-mix(in oklab, var(--you) 10%, transparent);
   }
   .ss2 {
+    --game-icon-size: var(--o-spell, 13px);
     display: grid;
     gap: 2px;
   }
@@ -490,11 +562,11 @@
   }
   .pname span {
     color: var(--text-3);
-    font-size: 11px;
+    font-size: max(var(--mt-min, 0px), calc(11px * var(--mt, 1)));
   }
   .dmg {
     position: relative;
-    height: 16px;
+    height: calc(16px * var(--mt, 1));
     background: var(--panel-2);
     border-radius: 2px;
     overflow: hidden;
@@ -516,10 +588,11 @@
   .dmg span {
     position: relative;
     padding-left: 5px;
-    font-size: 11px;
-    line-height: 16px;
+    font-size: max(var(--mt-min, 0px), calc(11px * var(--mt, 1)));
+    line-height: calc(16px * var(--mt, 1));
   }
   .its {
+    --game-icon-size: var(--o-item, 20px);
     display: flex;
     gap: 2px;
   }
@@ -531,36 +604,57 @@
   }
   .err span {
     color: var(--text-3);
-    font-size: 12px;
+    font-size: max(var(--mt-min, 0px), calc(12px * var(--mt, 1)));
   }
-  /* Narrow windows, overview: augments and items move to a second line under each player. */
-  @container (max-width: 860px) {
-    .pl,
+  /* Narrow, overview: augments and items take a second line under each player (71.67em = 860px).
+     Without augments the items fit beside the rest down to 58.33em. */
+  @container (max-width: 71.6667em) {
     .pl.with-augs {
-      grid-template-columns: 28px 13px minmax(0, 1.4fr) 76px 70px minmax(0, 1fr) 40px 44px;
+      grid-template-columns: var(--cols) minmax(0, 1fr) var(--farm);
       row-gap: 3px;
     }
-    .pl:not(.head, .combat) {
-      padding-block: 4px;
+    .pl.with-augs:not(.head) {
+      padding-block: max(4px, var(--o-pad, 2px));
     }
     .pa {
       grid-column: 3 / span 3;
     }
-    .its {
+    .with-augs .its {
       grid-column: 6 / span 3;
       justify-content: flex-end;
+    }
+    .with-augs .h.wide {
+      display: none;
+    }
+  }
+  @container (max-width: 58.3333em) {
+    .pa {
+      grid-column: 3 / span 2;
+    }
+    .with-augs .its {
+      grid-column: 5 / -1;
+    }
+    .pl:not(.with-augs, .combat) {
+      grid-template-columns: var(--cols) minmax(0, 1fr) var(--farm);
+      row-gap: 3px;
+    }
+    .pl:not(.with-augs, .combat, .head) {
+      padding-block: max(4px, var(--o-pad, 2px));
+    }
+    .pl:not(.with-augs) .its {
+      grid-column: 3 / -1;
     }
     .h.wide {
       display: none;
     }
   }
   /* Narrower, damage and healing: the four bars (and their names) take the second line. */
-  @container (max-width: 600px) {
+  @container (max-width: 50em) {
     .pl.combat {
-      grid-template-columns: 28px 13px repeat(4, minmax(0, 1fr));
+      grid-template-columns: var(--o-champ, 28px) var(--o-spell, 13px) repeat(4, minmax(0, 1fr));
     }
     .pl.combat:not(.head) {
-      padding-block: 4px;
+      padding-block: max(4px, var(--o-pad, 2px));
     }
     .combat .pname {
       grid-column: 3 / span 2;
@@ -573,17 +667,16 @@
     }
   }
   /* Narrowest (a small window at a large text size): no farm or gold, items under the augments. */
-  @container (max-width: 480px) {
-    .pl,
-    .pl.with-augs {
-      grid-template-columns: 28px 13px minmax(0, 1.4fr) 76px 70px minmax(0, 1fr);
+  @container (max-width: 40em) {
+    .pl:not(.combat) {
+      grid-template-columns: var(--cols) minmax(0, 1fr);
     }
     .cs,
     .gold {
       display: none;
     }
-    .pa,
-    .its {
+    .pl:not(.combat) .pa,
+    .pl:not(.combat) .its {
       grid-column: 3 / -1;
       justify-content: flex-start;
     }

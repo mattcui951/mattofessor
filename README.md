@@ -157,7 +157,9 @@ One Dark, Kanagawa, Everforest Dark / Light, Solarized Dark / Light, GitHub Dark
 High Contrast Dark / Light), plus your own: copy any theme and edit every color, the two
 fonts, corner roundness, in-game window opacity and light/dark; export / import themes as
 text. Zoom (50-200%) sizes the main window: use Settings > Appearance, or Ctrl + / Ctrl - / Ctrl + mouse wheel for 10% steps and Ctrl 0 to reset. The small in-game windows follow it between 80% and 140%; the in-game panel has its own size setting. "Keep text readable"
-nudges faint text and accents to WCAG contrast.
+nudges faint text and accents to WCAG contrast. Match layout sets the text size (small
+to extra large) and the density (compact, detailed or spacious) of the match history and live
+match pages.
 
 ## Optional Riot API key
 

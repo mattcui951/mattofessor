@@ -272,6 +272,12 @@ Version: 1.0.47
 
 ## Recently done
 
+- Match layout (2026-12-30, not released; after the zoom change): text size (small to extra large,
+  default medium) and density (compact, detailed, spacious) for the match history, the opened match
+  and the Live rows, from Settings > Appearance or the "Aa" button. Rows without augments show a
+  larger keystone and keep items on the player's line; the in-game panel is pixel-identical.
+  Checked in the browser preview only (`tools/check-match-layout.cjs`). Not verified: the installed
+  or debug app, macOS, a real client. Open: the Appearance zoom row's note sits in a narrow column.
 - Zoom 50-200% (2026-12-30, not released): the main window's range was 80-140%; Settings >
   Appearance has a Zoom row. In-game windows stay within 80-140%. At high zoom the page under the
   title bar scrolls (740x440 CSS px minimum), and the Appearance slider zooms on release (live, it

@@ -29,7 +29,7 @@ async function check() {
       await page.route('https://**/*', (route) => route.abort());
       await page.route('http://127.0.0.1:17431/**', (route) => {
         const path = new URL(route.request().url()).pathname.slice(1);
-        const settings = { language: process.env.UI_LANG ?? 'en', hotkeyOverlay: '', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', autoAccept: 'off', overlayOpacity: 0 };
+        const settings = { language: process.env.UI_LANG ?? 'en', hotkeyOverlay: '', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', matchText: process.env.MATCH_TEXT ?? 'medium', matchDensity: process.env.MATCH_DENSITY ?? 'detailed', autoAccept: 'off', overlayOpacity: 0 };
         const boot = { version: '0.0.0', connected: true, me: null, language: 'en', riotStatus: 'ok', update: { phase: 'idle' }, updatedFrom: null, ingame: null, live, settings };
         const body = { bootstrap: boot, live_state: { live, ingame: null } }[path];
         return route.fulfill({ status: body ? 200 : 500, headers: { 'access-control-allow-origin': '*' }, json: body ?? { error: 'stub' } });

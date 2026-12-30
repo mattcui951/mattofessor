@@ -3,6 +3,7 @@
   import AramPicks from '../components/AramPicks.svelte';
   import AugmentPicks from '../components/AugmentPicks.svelte';
   import FullscreenNotice from '../components/FullscreenNotice.svelte';
+  import MatchLayoutButton from '../components/MatchLayoutButton.svelte';
   import MayhemBuild from '../components/MayhemBuild.svelte';
   import { content, loadContent } from '../lib/content.svelte';
   import Teams from '../components/Teams.svelte';
@@ -10,6 +11,7 @@
   import { champName } from '../lib/dd.svelte';
   import { positionRole, queueName } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
+  import { matchDensity, matchStyle } from '../lib/matchLayout';
   import TftPinBar from '../components/tft/TftPinBar.svelte';
   import { loadPin } from '../lib/tft-pin.svelte';
   import { isAramMode } from '../lib/meta.svelte';
@@ -62,6 +64,7 @@
       <h2>{hasTeams ? queueName(app.live.queueId) : t('live.idle')}</h2>
     </div>
     <div class="actions">
+      <MatchLayoutButton />
       {#if champSelect && me && me.championId > 0}
         <button class="btn" onclick={importBuild} disabled={importing}><Icon name="download" size={16} />{t('live.importBuild')} · {champName(me.championId)}</button>
         <button class="btn ghost" onclick={() => go({ name: 'builds', championId: me.championId, role: positionRole(me.position), mode: buildMode })}>{t('nav.builds')}</button>
@@ -89,7 +92,9 @@
         <AugmentPicks championId={me.championId} />
         {#if content.data.builds[me.championId]}<div class="mine"><MayhemBuild build={content.data.builds[me.championId]} /></div>{/if}
       {/if}
-      <Teams live={app.live} onprofile={(puuid) => go({ name: 'profile', puuid })} />
+      <div style={matchStyle(app.settings)} data-density={matchDensity(app.settings?.matchDensity)}>
+        <Teams live={app.live} onprofile={(puuid) => go({ name: 'profile', puuid })} />
+      </div>
       {#if champSelect && app.live.teams.some((tm) => !tm.ally && tm.players.every((p) => p.status === 'hidden'))}
         <p class="note">{t('live.hiddenHint')}</p>
       {/if}
