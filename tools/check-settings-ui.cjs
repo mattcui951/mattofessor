@@ -100,14 +100,31 @@ async function check(browser) {
   await settle();
   assert.equal(await marked(), text['settings.aboutTitle']);
 
-  // From outside: the Riot guide's button opens this page, and the list reaches the Riot key.
+  // The key guide's button opens the page at the Riot key, ready to paste into.
   await page.evaluate(async () => (await import('/src/lib/state.svelte.ts')).go({ name: 'riotGuide' }));
   await page.getByRole('button', { name: text['guide.toSettings'] }).click();
   await page.locator('.page .toc').waitFor();
-  assert.equal(await marked(), text['settings.general'], 'arrives at the top');
-  await page.locator('.toc button').nth(5).click();
   await settle();
+  const head = page.locator('#s-data h4').first();
+  assert.equal(await head.textContent(), text['riot.title']);
+  assert.ok(await inView('#s-data h4 >> nth=0'), 'the Riot key subheading is in view');
   assert.ok(await inView('.key-row'), 'the Riot key is in view');
+  const scrolled = () => page.locator('.page').evaluate((p) => p.scrollTop);
+  assert.ok((await scrolled()) > 0);
+  assert.equal(await marked(), text['settings.privacy']);
+  assert.ok(await page.locator('.key-row .field').evaluate((el) => el === document.activeElement), 'the key field has the focus');
+
+  // Asked once: every other way in opens at the top, going back to the page included.
+  const rail = page.locator('.rail .item');
+  for (const way of ['rail', 'back']) {
+    await rail.first().click();
+    if (way === 'rail') await rail.last().click();
+    else await page.keyboard.press('Alt+ArrowLeft');
+    await page.locator('.page .toc').waitFor();
+    await settle();
+    assert.equal(await scrolled(), 0, `${way}: at the top`);
+    assert.equal(await marked(), text['settings.general'], way);
+  }
 
   assert.deepEqual(page.errors, []);
   await page.close();

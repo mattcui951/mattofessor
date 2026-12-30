@@ -277,7 +277,8 @@ Version: 1.0.47
   shows those seven. No setting added, removed or renamed. At high zoom the page now reflows instead
   of scrolling sideways. Checked in the browser preview (`tools/check-settings-ui.cjs`, same setup as
   the other UI checks). Not verified: the installed app (real zoom, Windows and macOS), a real key.
-  Open: the Riot guide's "Go to Settings" lands at the top of the page, as before, not on the key.
+  The Riot guide's "Go to Settings" opens at the Riot key with the field focused; other ways open at
+  the top.
 - Match layout (2026-12-30, not released; after the zoom change): text size (small to extra large,
   default medium) and density (compact, detailed, spacious) for the match history, the opened match
   and the Live rows, from Settings > Appearance or the "Aa" button. Rows without augments show a

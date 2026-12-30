@@ -57,6 +57,18 @@
     inView = (top ?? all[0]).id.slice(2);
   }
 
+  // The key guide asks for the Riot key. Asked once: coming back to the page opens it at the top.
+  let riotHead = $state<HTMLElement>();
+  let keyField = $state<HTMLInputElement>();
+  $effect(() => {
+    if (!keyField || app.route.name !== 'settings' || !app.route.section) return;
+    delete app.route.section;
+    jumped = true;
+    inView = 'data';
+    riotHead?.scrollIntoView({ block: 'start' });
+    keyField.focus({ preventScroll: true });
+  });
+
   const u = $derived(app.update);
   const updateLine = $derived.by(() => {
     if (u.phase === 'checking') return { color: 'var(--objective)', text: t('update.checking') };
@@ -370,12 +382,12 @@
       <section id="s-data">
         <h3>{t('settings.privacy')}</h3>
         <div class="panel">
-          <h4>{t('riot.title')}</h4>
+          <h4 bind:this={riotHead}>{t('riot.title')}</h4>
           <div class="item loose">
             <p class="note">{t('riot.why')}</p>
             <div class="status"><i style="background:{riotColor}"></i>{t(`riot.status.${app.riotStatus}`)}</div>
             <form class="key-row" onsubmit={(e) => { e.preventDefault(); if (riotKey.trim()) saveKey(riotKey); }}>
-              <input class="field" type="password" bind:value={riotKey} placeholder={t('riot.placeholder')} autocomplete="off" spellcheck="false" aria-label={t('riot.title')} />
+              <input class="field" type="password" bind:this={keyField} bind:value={riotKey} placeholder={t('riot.placeholder')} autocomplete="off" spellcheck="false" aria-label={t('riot.title')} />
               <button class="btn primary" disabled={savingKey || !riotKey.trim()}>{savingKey ? t('riot.saving') : t('riot.save')}</button>
               {#if app.riotStatus !== 'none'}<button type="button" class="btn ghost" disabled={savingKey} onclick={() => saveKey('')}>{t('riot.remove')}</button>{/if}
             </form>
