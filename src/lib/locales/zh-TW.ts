@@ -582,7 +582,6 @@ export const zhTW: Dict = {
   'appearance.dark': '深色主題',
   'appearance.readable': '保持文字清晰',
   'appearance.readableHint': '自動加深或調亮過淡的文字和強調色，使其在當前背景上清晰可讀。',
-  'appearance.textSize': '文字大小',
   'appearance.zoomKeys': '快捷鍵：Ctrl + 和 Ctrl -（或 Ctrl + 滑鼠滾輪）縮放，Ctrl 0 還原。',
   'appearance.zoomKeysMac': '快捷鍵：⌘ + 和 ⌘ - 縮放，⌘ 0 還原。',
   'appearance.import': '匯入主題',

@@ -5,8 +5,30 @@
   import TftRefCard from './tft/TftRefCard.svelte';
   import { hideHover, hover } from '../lib/hover.svelte';
 
+  // The card's natural size, and the zoom that makes a card taller than the window fit it.
   let w = $state(0);
   let h = $state(0);
+  let k = $state(1);
+
+  /**
+   * Measured with the zoom off, so the result never depends on the zoom it sets (no loop). Run
+   * again when the content changes (another target, texts that load late), before the next paint.
+   * Not a ResizeObserver: the zoom itself moves the size by a fraction, which it reports as a loop.
+   */
+  function fit(card: HTMLElement) {
+    const measure = () => {
+      card.style.zoom = '';
+      w = card.offsetWidth;
+      h = card.offsetHeight;
+      const zoom = Math.min(1, (window.innerHeight - 16) / h);
+      k = zoom;
+      if (zoom < 1) card.style.zoom = String(zoom);
+    };
+    measure();
+    const mo = new MutationObserver(measure);
+    mo.observe(card, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
+  }
 
   const pos = $derived.by(() => {
     const r = hover.rect;
@@ -14,10 +36,12 @@
     const gap = 8;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), vw - w - 8);
-    const below = r.bottom + gap + h <= vh - 8 || r.top - gap - h < 8;
-    const top = below ? r.bottom + gap : r.top - gap - h;
-    return { left, top: Math.max(8, Math.min(top, vh - h - 8)) };
+    const [sw, sh] = [w * k, h * k];
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - sw / 2), vw - sw - 8);
+    const below = r.bottom + gap + sh <= vh - 8 || r.top - gap - sh < 8;
+    const top = below ? r.bottom + gap : r.top - gap - sh;
+    // The card's zoom scales its offsets too.
+    return { left: left / k, top: Math.max(8, Math.min(top, vh - sh - 8)) / k };
   });
 </script>
 
@@ -25,7 +49,7 @@
 
 {#if hover.info && pos}
   {@const i = hover.info}
-  <div class="hc" class:wide={Boolean(i.body)} class:refc={Boolean(i.ref)} role="tooltip" bind:offsetWidth={w} bind:offsetHeight={h} style="left:{pos.left}px;top:{pos.top}px">
+  <div class="hc" class:wide={Boolean(i.body)} class:refc={Boolean(i.ref)} role="tooltip" {@attach fit} style:left="{pos.left}px" style:top="{pos.top}px">
     {#if i.ref}
       <TftRefCard target={i.ref} note={i.note} />
     {:else}
@@ -72,7 +96,6 @@
   .hc.refc {
     width: 340px;
     max-width: calc(100vw - 16px);
-    max-height: calc(100vh - 16px);
     overflow: hidden;
   }
   .body {

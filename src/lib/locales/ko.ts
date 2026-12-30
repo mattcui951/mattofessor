@@ -587,7 +587,6 @@ export const ko: Dict = {
   'appearance.dark': "어두운 테마",
   'appearance.readable': "글자를 읽기 쉽게 유지",
   'appearance.readableHint': "흐린 글자와 강조색을 이 배경에서 읽을 수 있을 만큼만 어둡게/밝게 합니다.",
-  'appearance.textSize': "글자 크기",
   'appearance.zoomKeys': "단축키: Ctrl + / Ctrl - (또는 Ctrl + 마우스 휠)로 확대/축소, Ctrl 0으로 초기화.",
   'appearance.zoomKeysMac': "단축키: ⌘ + / ⌘ -로 확대/축소, ⌘ 0으로 초기화.",
   'appearance.import': "테마 가져오기",

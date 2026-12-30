@@ -587,7 +587,6 @@ export const ja: Dict = {
   'appearance.dark': "ダークテーマ",
   'appearance.readable': "文字を読みやすく保つ",
   'appearance.readableHint': "薄い文字やアクセントを、この背景で読める程度に暗く/明るくします。",
-  'appearance.textSize': "文字サイズ",
   'appearance.zoomKeys': "ショートカット: Ctrl + / Ctrl - (または Ctrl + マウスホイール) でズーム、Ctrl 0 でリセット。",
   'appearance.zoomKeysMac': "ショートカット: ⌘ + / ⌘ - でズーム、⌘ 0 でリセット。",
   'appearance.import': "テーマをインポート",

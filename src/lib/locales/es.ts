@@ -587,7 +587,6 @@ export const es: Dict = {
   'appearance.dark': "Tema oscuro",
   'appearance.readable': "Mantener el texto legible",
   'appearance.readableHint': "Oscurece o aclara el texto tenue y los acentos lo justo para leerlos sobre este fondo.",
-  'appearance.textSize': "Tamaño del texto",
   'appearance.zoomKeys': "Atajos: Ctrl + y Ctrl - (o Ctrl + rueda del ratón) para el zoom, Ctrl 0 para restablecer.",
   'appearance.zoomKeysMac': "Atajos: ⌘ + y ⌘ - para el zoom, ⌘ 0 para restablecer.",
   'appearance.import': "Importar un tema",

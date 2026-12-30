@@ -2,8 +2,9 @@
   /**
    * A notice: an icon in a tinted circle, a title with lines under it, then buttons. `banner` spans
    * the page's width under the title bar; otherwise it is a card. Lines are <span>s in `children`;
-   * `extra` is drawn last (the download's progress bar). `slim` (with `banner`) is one short line: the
-   * title, then the lines cut to fit, all of them in the tooltip (`hint`).
+   * `extra` is drawn last (the download's progress bar). `slim` (with `banner`) is a low banner: the
+   * title, then the lines beside it, wrapping when the window is narrow; all of them also in the
+   * tooltip (`hint`).
    */
   import type { Snippet } from 'svelte';
   import Icon from './Icon.svelte';
@@ -28,9 +29,9 @@
     banner?: boolean;
     /** A louder card (something the player tried did not work). */
     strong?: boolean;
-    /** One short line (a banner that repeats on several pages). */
+    /** A low banner (one that repeats on several pages). */
     slim?: boolean;
-    /** Tooltip: the whole text when `slim` cuts it. */
+    /** Tooltip: the whole text. */
     hint?: string;
     children?: Snippet;
     actions?: Snippet;
@@ -85,7 +86,6 @@
     border-bottom: 1px solid color-mix(in oklab, var(--tone) 35%, var(--seam));
   }
   .slim {
-    flex-wrap: nowrap;
     padding: 5px 12px 5px 14px;
   }
   .slim .mark {
@@ -96,17 +96,14 @@
     display: flex;
     align-items: baseline;
     gap: 10px;
-    flex: 1 1 auto;
-    white-space: nowrap;
-    overflow: hidden;
+    flex-wrap: wrap;
+    row-gap: 0;
   }
   .slim .text b {
-    flex: none;
     font-size: 13px;
   }
   .slim .text :global(span) {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex: 1 1 240px;
   }
   .mark {
     flex: none;

@@ -290,13 +290,13 @@
     </section>
 
     <section>
-      <h3>{t('appearance.textSize')}</h3>
-      <div class="srow">
-        <span class="cname">{t('zoom.note')}</span>
+      <h3>{t('zoom.label')}</h3>
+      <div class="srow zoom-row">
         <!-- Zoom on release: zooming while dragging resizes the slider under the pointer, which then jumps between the ends. -->
-        <input type="range" min={MIN_SCALE * 100} max={MAX_SCALE * 100} step="5" value={Math.round(appearance.scale * 100)} oninput={(e) => (sliding = Number(e.currentTarget.value))} onchange={(e) => { sliding = null; updateSettings({ uiScale: Number(e.currentTarget.value) / 100 }, { debounce: true }); }} />
+        <input type="range" aria-label={t('zoom.label')} min={MIN_SCALE * 100} max={MAX_SCALE * 100} step="5" value={Math.round(appearance.scale * 100)} oninput={(e) => (sliding = Number(e.currentTarget.value))} onchange={(e) => { sliding = null; updateSettings({ uiScale: Number(e.currentTarget.value) / 100 }, { debounce: true }); }} />
         <span class="num val">{sliding ?? Math.round(appearance.scale * 100)}%</span>
       </div>
+      <p class="note">{t('zoom.note')}</p>
       <p class="note">{t(isMac ? 'appearance.zoomKeysMac' : 'appearance.zoomKeys')}</p>
     </section>
 
@@ -527,6 +527,9 @@
     grid-template-columns: 170px minmax(0, 320px) 56px;
     gap: 12px;
     align-items: center;
+  }
+  .zoom-row {
+    grid-template-columns: minmax(0, 320px) 56px;
   }
   input[type='range'] {
     accent-color: var(--you);
