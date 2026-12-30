@@ -17,7 +17,7 @@
   /** Keep the popover inside the window and the column that would clip it. */
   function inside(node: HTMLElement) {
     const pop = node.parentElement!;
-    const box = pop.closest('.main')?.getBoundingClientRect();
+    const box = pop.closest('.main, .view')?.getBoundingClientRect(); // Profile's column, else the page
     const r = pop.getBoundingClientRect();
     const left = Math.max(box?.left ?? 0, 0) + 4;
     const right = Math.min(box?.right ?? innerWidth, innerWidth) - 4;
@@ -28,7 +28,7 @@
 
 <Popover bind:open width={360}>
   {#snippet anchor(toggle)}
-    <button bind:this={button} type="button" class="btn sm ghost" aria-expanded={open} title={t('matchLayout.title')} aria-label={t('matchLayout.title')} onclick={toggle}>Aa</button>
+    <button bind:this={button} type="button" class="btn sm" aria-expanded={open} title={t('matchLayout.title')} aria-label={t('matchLayout.title')} onclick={toggle}>Aa</button>
   {/snippet}
   {#snippet children()}
     <div use:inside><MatchLayout /></div>

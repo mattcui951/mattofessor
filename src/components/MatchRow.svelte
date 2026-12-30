@@ -7,7 +7,6 @@
   import { champIcon, champName, itemIcon, itemName, runeIcon, spellIcon } from '../lib/dd.svelte';
   import { ago, compact, dec, duration, kdaRatio, num, queueName } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
-  import { matchDensity } from '../lib/matchLayout';
   import { augment, loadAugments } from '../lib/meta.svelte';
   import { app, errorText, updateSettings } from '../lib/state.svelte';
   import type { FullGame, GameRow, MyScore, PlayerScore } from '../lib/types';
@@ -21,7 +20,6 @@
 
   const arena = $derived(g.placement > 0);
   const result = $derived(g.remake ? t('common.remake') : arena ? t('common.place', g.placement) : g.win ? t('common.victory') : t('common.defeat'));
-  const tight = $derived(matchDensity(app.settings?.matchDensity) === 'compact');
   const tone = $derived(g.remake ? 'remake' : g.win ? 'win' : 'loss');
 
   // Hextech ARAM and Arena: the augments picked, in pick order.
@@ -98,7 +96,7 @@
 <div class="match {tone}" class:open>
   <button class="line" onclick={toggle} aria-expanded={open}>
     <i class="bar"></i>
-    <div class="res" title={tight ? `${result} · ${ago(g.created)} · ${duration(g.duration)}\n${queueName(g.queueId)}` : undefined}>
+    <div class="res" title={`${result} · ${ago(g.created)} · ${duration(g.duration)}\n${queueName(g.queueId)}`}>
       <b>{result}</b>
       <span class="queue">{queueName(g.queueId)}</span>
       <span class="when">{ago(g.created)} · {duration(g.duration)}</span>
@@ -264,15 +262,10 @@
     white-space: nowrap;
     min-width: 0;
   }
-  /* A longer language takes a second line: detailed and spacious cut nothing off. */
+  /* One line each (a long queue name ends in an ellipsis); the full text is in the title. */
   .res > * {
-    white-space: normal;
-  }
-  /* Compact keeps its two lines; the full text is in the title. */
-  :global([data-density='compact']) .res > * {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
   /* Compact: the result and the time share the first line. */
   :global([data-density='compact']) .res {
@@ -416,6 +409,16 @@
     }
     .items {
       grid-column: 1 / -1;
+    }
+  }
+  /* The result beside both lines, the items under the rest of the first one. */
+  @container (40em < width <= 54em) {
+    .res {
+      grid-row: span 2;
+    }
+    .line .items {
+      grid-column: 2 / -1;
+      justify-content: flex-start;
     }
   }
   /* A small window at 200% with the largest text: two columns. */

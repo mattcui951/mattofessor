@@ -211,6 +211,12 @@
       grid-template-columns: var(--pic) calc(150px * var(--mt, 1)) calc(104px * var(--mt, 1)) minmax(calc(138px * var(--mt, 1) + 4px), 1fr) calc(124px * var(--mt, 1));
     }
   }
+  /* Live page only: the name column stops growing early and the recent games take the rest. */
+  @container (width > 55em) {
+    :global([data-density]) .main {
+      grid-template-columns: var(--pic) minmax(calc(150px * var(--mt, 1)), calc(205px * var(--mt, 1))) calc(104px * var(--mt, 1)) minmax(calc(138px * var(--mt, 1) + 4px), 1fr) calc(124px * var(--mt, 1));
+    }
+  }
   @container (max-width: 55em) {
     .main {
       grid-template-columns: var(--pic) minmax(0, 1fr) calc(96px * var(--mt, 1)) calc(116px * var(--mt, 1));
@@ -364,10 +370,12 @@
   .recent {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 2px;
+    --strip: calc(var(--l-recent, 20px) + 24px * var(--mt, 1));
+    /* A row gap larger than the strip: no part of a wrapped line can show. */
+    gap: calc(var(--strip) + 1px) 2px;
     justify-content: flex-start;
     /* One line of games: the ones that do not fit wrap out of sight. */
-    height: calc(var(--l-recent, 20px) + 24px * var(--mt, 1));
+    height: var(--strip);
     overflow: hidden;
   }
   .g {

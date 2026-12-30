@@ -86,6 +86,11 @@ function faults({ row, floor }) {
     const right = tags.getBoundingClientRect().right;
     if ([...tags.children].some((t) => t.getBoundingClientRect().right > right + 0.6)) out.add('a tag is cut off');
   }
+  // The recent games show one line: nothing of a wrapped one may reach into the strip.
+  for (const strip of document.querySelectorAll('.team .recent')) {
+    const games = [...strip.querySelectorAll('.g')].map((g) => g.getBoundingClientRect());
+    if (games.some((g) => g.top > games[0].top + 1 && g.top < strip.getBoundingClientRect().bottom)) out.add('a wrapped line of games shows');
+  }
   const main = document.querySelector('.page .main, .page .body');
   if (main && main.scrollWidth > main.clientWidth + 1) out.add('the page scrolls sideways');
   return [...out];
@@ -144,13 +149,15 @@ async function popover(browser) {
     await page.keyboard.press('Space');
     assert.equal(await xl.getAttribute('aria-pressed'), 'true');
     assert.match(await page.locator('[data-density]').getAttribute('style'), /--mt: ?1\.5;/);
-    for (const width of [740, 1320]) {
+    for (const width of [660, 740, 1320]) {
       await page.keyboard.press('Escape');
       await pop.waitFor({ state: 'detached' });
       await page.setViewportSize({ width, height: 900 });
       await button.click();
       const box = await pop.boundingBox();
-      assert.ok(box.x >= 0 && box.x + box.width <= width, `popover outside the window at ${width}px`);
+      // Left of the page column is the sidebar, which would cover it.
+      const column = await page.locator('.content > .view').boundingBox();
+      assert.ok(box.x >= column.x && box.x + box.width <= width, `popover outside the page at ${width}px (${phase ? 'live' : 'history'})`);
     }
     await page.keyboard.press('Escape');
     await pop.waitFor({ state: 'detached' });

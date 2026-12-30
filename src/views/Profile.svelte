@@ -283,10 +283,10 @@
             <button role="tab" aria-selected={filter === f} class:on={filter === f} onclick={() => (filter = f as typeof filter)}>{t(`filter.${f}`)}</button>
           {/each}
         </div>
+        <MatchLayoutButton />
         {#if played.length}
           <span class="summary num">{countText('profile.recent', played.length)} · {t('row.recentWr', fWins, played.length - fWins)} · <b style="color:{pct(fWins, played.length) >= 50 ? 'var(--win)' : 'var(--death)'}">{t('common.wr', pct(fWins, played.length))}</b></span>
         {/if}
-        <MatchLayoutButton />
       </div>
       <div class="list" style={matchStyle(app.settings)} data-density={matchDensity(app.settings?.matchDensity)}>
         {#each days as d (d.key)}
