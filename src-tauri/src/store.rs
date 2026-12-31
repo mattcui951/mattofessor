@@ -280,8 +280,9 @@ impl Store {
         self.db.lock().query_row("SELECT value FROM kv WHERE key = ?1", params![key], |r| r.get(0)).optional().ok()?
     }
 
-    pub fn kv_set(&self, key: &str, value: &str) {
-        let _ = self.db.lock().execute("INSERT OR REPLACE INTO kv (key, value) VALUES (?1, ?2)", params![key, value]);
+    pub fn kv_set(&self, key: &str, value: &str) -> Result<()> {
+        self.db.lock().execute("INSERT OR REPLACE INTO kv (key, value) VALUES (?1, ?2)", params![key, value])?;
+        Ok(())
     }
 
     fn clear_players(&self, dir: &Path) -> Result<()> {
@@ -371,7 +372,7 @@ where
 
 fn save(st: &Store, key: &str, at: i64, v: Value) -> Value {
     if let Ok(t) = serde_json::to_string(&(at, &v)) {
-        st.kv_set(key, &t);
+        let _ = st.kv_set(key, &t);
     }
     v
 }
@@ -415,7 +416,7 @@ mod tests {
             let s = Store::open(&path).unwrap();
             let rows: Vec<GameRow> = (0..400).map(|i| GameRow { game_id: i, created: i as i64, ..Default::default() }).collect();
             s.save_rows("p", &rows).unwrap();
-            s.kv_set("last_me", "p");
+            s.kv_set("last_me", "p").unwrap();
             s.db.lock().execute_batch("PRAGMA wal_checkpoint(TRUNCATE);").unwrap();
         }
         // Overwrite a page in the middle of the game rows with garbage.
@@ -444,7 +445,7 @@ mod tests {
         let st: &'static Store = Box::leak(Box::new(Store::open_memory().unwrap()));
         let ttl = Ttl { fresh_ms: 1000, stale_ms: 10_000 };
         let now = crate::players::now_ms();
-        let put = |age: i64, v: &str| st.kv_set("k", &serde_json::to_string(&(now - age, v)).unwrap());
+        let put = |age: i64, v: &str| st.kv_set("k", &serde_json::to_string(&(now - age, v)).unwrap()).unwrap();
         let fetch = |v: &'static str| async move { Ok(Value::from(v)) };
         let failed = || async { anyhow::bail!("offline") };
 
@@ -509,9 +510,9 @@ mod tests {
             st.snapshot_rank(puuid, "2026-10-01", &rank).unwrap();
         }
         st.save_game(7, &serde_json::json!({"participants": [NAME]})).unwrap();
-        st.kv_set("last_me", "a");
-        st.kv_set(crate::tftcard::PIN_KEY, "pinned");
-        st.kv_set("dd_version", "16.24.1");
+        st.kv_set("last_me", "a").unwrap();
+        st.kv_set(crate::tftcard::PIN_KEY, "pinned").unwrap();
+        st.kv_set("dd_version", "16.24.1").unwrap();
         for f in ["cache.db.damaged-20261001-000000", "cache.db.damaged-20261001-000000-wal", "app.log", "app.log.old"] {
             std::fs::write(dir.join(f), NAME).unwrap();
         }
@@ -552,6 +553,17 @@ mod tests {
         std::fs::write(dir.join("cache.db"), "x").unwrap();
         assert!(clear_player_data(&Store::open_memory().unwrap(), &dir).is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_pin_that_could_not_be_written_is_an_error() {
+        let st = Store::open_memory().unwrap();
+        let pin = |name: &str| serde_json::json!({ "v": 1, "name": name });
+        crate::tftcard::pin_set(&st, Some(&pin("A"))).unwrap();
+        st.db.lock().execute_batch("PRAGMA query_only = ON").unwrap();
+        assert!(crate::tftcard::pin_set(&st, Some(&pin("B"))).is_err());
+        assert!(crate::tftcard::pin_set(&st, None).is_err());
+        assert_eq!(crate::tftcard::pin_get(&st), Some(pin("A")));
     }
 
     #[test]

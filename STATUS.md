@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-30
+Updated: 2026-12-31
 Version: 1.0.48
 
 ## In progress
@@ -273,6 +273,16 @@ Version: 1.0.48
 
 ## Recently done
 
+- Honest save and pin results (2026-12-31, not released): "Board saved" shows only after the board is
+  stored; a failed write leaves boards and comp lists as they were, saved boards or lists that cannot
+  be read say so and are read again before the next save, and stored text that is no board or list
+  collection, or has damaged entries, is kept under the key's `.bak`. Failed renames,
+  deletes and list changes show an error.
+  Deleting a saved board works again (its confirm button closed at once in Chromium 159)
+  and can be cancelled.
+  Pinning reports a failed database write and the earlier pin stays. Checked by unit tests and
+  `tools/check-save-ui.cjs` (browser preview, same setup as the other UI checks). Not verified: the
+  installed app with a real full or locked disk.
 - Match layout preview (2026-12-30, released in 1.0.48): Settings > Appearance > Match layout shows a
   made-up history row and live row (the real components) in the current choice ("Now") and, while
   it differs, in the one the page opened with ("Before"). Each row is as wide as on its own page in

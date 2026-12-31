@@ -20,7 +20,7 @@
   import { i18n } from '../../lib/i18n.svelte';
   import { pinFromComp } from '../../lib/tft-pin';
   import { loadPin, pinned, setPin } from '../../lib/tft-pin.svelte';
-  import { errorText, toast } from '../../lib/state.svelte';
+  import { toast } from '../../lib/state.svelte';
   import { content } from '../../lib/content.svelte';
   import { go } from '../../lib/state.svelte';
   import { boardFromComp, encodeBoard } from '../../lib/tft-tools';
@@ -52,8 +52,8 @@
       const snap = pinFromComp({ comp, patch, region: currentRegion(), tier, ddVersion, lang: i18n.lang, nameOf, costOf, text: (k) => t(k), guide: content.data.tftGuides?.[comp.id], set: setState(patch)?.data });
       await setPin(snap);
       toast(t('tft.pin.done', snap.name), 'good');
-    } catch (e) {
-      toast(errorText(e), 'error');
+    } catch {
+      toast(t('tft.pin.failed'), 'error');
     } finally {
       pinning = false;
     }
@@ -61,8 +61,8 @@
   async function unpin() {
     try {
       await setPin(null);
-    } catch (e) {
-      toast(errorText(e), 'error');
+    } catch {
+      toast(t('tft.pin.unpinFailed'), 'error');
     }
   }
   const openBuilder = () => go({ name: 'tftBuilder', code: encodeBoard(boardFromComp(comp, data.set)) });

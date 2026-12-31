@@ -43,9 +43,12 @@
   }
   const carryOf = (id: string) => byId.get(id)?.carry ?? parseCompId(id).carry;
 
-  function edit(next: CompList) {
-    putList(next);
+  /** Passes on whether a change was stored, and says so when it was not. */
+  function kept(ok: boolean) {
+    if (!ok) toast(t('tft.changeFailed'), 'error');
+    return ok;
   }
+  const edit = (next: CompList) => kept(putList(next));
 
   // ---- lists -----------------------------------------------------------------------
   let naming = $state<string | null>(null);
@@ -59,13 +62,16 @@
   }
   function create() {
     const l = newList(t('tft.lDefaultName', saved.lists.length + 1));
-    putList(l);
+    if (!edit(l)) return;
     selectList(l.id);
     naming = l.name;
   }
+  function rename() {
+    if (list && edit({ ...list, name: naming?.trim() || list.name })) naming = null;
+  }
   function removeList() {
     if (!list) return;
-    deleteList(list.id);
+    if (!kept(deleteList(list.id))) return;
     selectList(saved.lists[0]?.id ?? null);
   }
 
@@ -133,7 +139,8 @@
       notice = { warn: true, text: t(`tft.lCode.${r.error}`) };
       return;
     }
-    putList(r.list);
+    notice = null;
+    if (!edit(r.list)) return;
     selectList(r.list.id);
     paste = '';
     const n = r.list.tiers.reduce((s, x) => s + x.comps.length, 0);
@@ -233,8 +240,8 @@
   </div>
   {#if naming != null && list}
     <div class="namer">
-      <input class="field" bind:value={naming} maxlength="60" aria-label={t('tft.lNameLabel')} onkeydown={(e) => { if (e.key === 'Enter') { edit({ ...list, name: naming?.trim() || list.name }); naming = null; } else if (e.key === 'Escape') naming = null; }} />
-      <button class="btn sm primary" onclick={() => { edit({ ...list, name: naming?.trim() || list.name }); naming = null; }}>{t('tft.bRenameSave')}</button>
+      <input class="field" bind:value={naming} maxlength="60" aria-label={t('tft.lNameLabel')} onkeydown={(e) => { if (e.key === 'Enter') rename(); else if (e.key === 'Escape') naming = null; }} />
+      <button class="btn sm primary" onclick={rename}>{t('tft.bRenameSave')}</button>
       <button class="btn sm ghost" onclick={() => (naming = null)}>{t('tft.bCancel')}</button>
     </div>
   {/if}
@@ -245,7 +252,7 @@
   </div>
 
   {#if !list}
-    <div class="empty"><Icon name="rows" size={30} /><h3>{t('tft.lNone')}</h3><p>{t('tft.lNoneHint')}</p><button class="btn primary" onclick={create}><Icon name="plus" size={15} />{t('tft.lNew')}</button></div>
+    <div class="empty"><Icon name="rows" size={30} /><h3>{t(saved.unread.lists ? 'tft.lReadFailed' : 'tft.lNone')}</h3><p>{t('tft.lNoneHint')}</p><button class="btn primary" onclick={create}><Icon name="plus" size={15} />{t('tft.lNew')}</button></div>
   {:else}
     <div class="editor">
       <div class="tiers">
