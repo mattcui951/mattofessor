@@ -59,13 +59,13 @@
   }
   function create() {
     const l = newList(t('tft.lDefaultName', saved.lists.length + 1));
-    putList(l);
+    if (!putList(l)) return;
     selectList(l.id);
     naming = l.name;
   }
   function removeList() {
     if (!list) return;
-    deleteList(list.id);
+    if (!deleteList(list.id)) return;
     selectList(saved.lists[0]?.id ?? null);
   }
 
@@ -133,7 +133,8 @@
       notice = { warn: true, text: t(`tft.lCode.${r.error}`) };
       return;
     }
-    putList(r.list);
+    notice = null;
+    if (!putList(r.list)) return;
     selectList(r.list.id);
     paste = '';
     const n = r.list.tiers.reduce((s, x) => s + x.comps.length, 0);

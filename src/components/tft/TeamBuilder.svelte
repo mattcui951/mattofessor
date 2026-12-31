@@ -218,12 +218,13 @@
 
   function save(asNew: boolean) {
     if (loadedId && !asNew) {
-      updateBoard(loadedId, { board, name: name || undefined });
-      toast(t('tft.bSaved'), 'good');
+      if (updateBoard(loadedId, { board, name: name || undefined })) toast(t('tft.bSaved'), 'good');
+      else toast(t('tft.bSaveFailed'), 'error');
       return;
     }
     if (!board.units.length) return;
     const b = saveBoard(name || t('tft.bDefaultName', saved.boards.length + 1), board);
+    if (!b) return toast(t('tft.bSaveFailed'), 'error');
     loadedId = b.id;
     name = '';
     toast(t('tft.bSaved'), 'good');
@@ -419,7 +420,7 @@
     </div>
 
     <div class="panel">
-      <h4 class="tft-h">{t('tft.bSavedTitle')}<small>{saved.boards.length}</small></h4>
+      <h4 class="tft-h">{t('tft.bSavedTitle')}{#if !saved.unread.boards}<small>{saved.boards.length}</small>{/if}</h4>
       <div class="row">
         <input class="field" bind:value={name} placeholder={loadedId ? (saved.boards.find((b) => b.id === loadedId)?.name ?? '') : t('tft.bNamePlaceholder')} aria-label={t('tft.bNameLabel')} maxlength="60" spellcheck="false" autocomplete="off" onkeydown={(e) => e.key === 'Enter' && save(!loadedId)} />
         {#if loadedId}<button class="btn sm primary" onclick={() => save(false)}><Icon name="disk" size={14} />{t('tft.bUpdate')}</button>{/if}
@@ -439,7 +440,7 @@
                 </button>
                 <button class="icon-btn" aria-label={t('tft.bRename')} title={t('tft.bRename')} onclick={() => (renaming = { id: b.id, name: b.name })}><Icon name="edit" size={15} /></button>
                 {#if confirmDelete === b.id}
-                  <button class="btn sm danger solid" onclick={() => { deleteBoard(b.id); if (loadedId === b.id) loadedId = null; confirmDelete = null; }}>{t('tft.bDeleteSure')}</button>
+                  <button class="btn sm danger solid" onclick={() => { if (deleteBoard(b.id) && loadedId === b.id) loadedId = null; confirmDelete = null; }}>{t('tft.bDeleteSure')}</button>
                 {:else}
                   <button class="icon-btn" aria-label={t('tft.bDelete')} title={t('tft.bDelete')} onclick={() => (confirmDelete = b.id)} onblur={() => (confirmDelete = null)}><Icon name="trash" size={15} /></button>
                 {/if}
@@ -448,7 +449,7 @@
           {/each}
         </ul>
       {:else}
-        <p class="dim">{t('tft.bNoSaved')}</p>
+        <p class="dim">{t(saved.unread.boards ? 'tft.bReadFailed' : 'tft.bNoSaved')}</p>
       {/if}
     </div>
   </section>

@@ -514,7 +514,7 @@ async fn learn_me(core: &Core, lcu: &lcu::Lcu) -> bool {
     match players::me(lcu).await {
         Ok(me) => {
             log::info!("signed in as {}#{}", me.game_name, me.tag_line);
-            crate::store::get().kv_set("last_me", &me.puuid);
+            let _ = crate::store::get().kv_set("last_me", &me.puuid);
             *core.me.write() = Some(me);
             true
         }

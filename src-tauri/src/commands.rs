@@ -117,7 +117,7 @@ pub async fn load_profile(core: &Core, puuid: Option<String>) -> anyhow::Result<
             m
         }
     };
-    store::get().kv_set("last_me", &me.puuid);
+    let _ = store::get().kv_set("last_me", &me.puuid);
     let puuid = puuid.filter(|p| !p.is_empty()).unwrap_or_else(|| me.puuid.clone());
     let inputs = players::inputs(&lcu, &puuid).await?;
     Ok(profile_of(inputs, &puuid, puuid == me.puuid, players::now_ms()))
@@ -375,7 +375,7 @@ pub fn tft_pin_get() -> Option<Value> {
 /// pin applies to the next game. Every window is told (`tft-pin`).
 #[tauri::command]
 pub fn tft_pin_set(core: State<'_, Arc<Core>>, pin: Option<Value>) -> Res<()> {
-    crate::tftcard::pin_set(store::get(), pin.as_ref())?;
+    crate::tftcard::pin_set(store::get(), pin.as_ref()).inspect_err(|e| log::warn!("pin: {e}"))?;
     let _ = core.app.emit("tft-pin", pin);
     Ok(())
 }
