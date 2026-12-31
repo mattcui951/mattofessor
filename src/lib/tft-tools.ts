@@ -341,11 +341,16 @@ export function cleanList(v: unknown): CompList | null {
   return { id: str(o.id, 24) || newId(), name: str(o.name) || 'List', tiers, notes, updated: typeof o.updated === 'number' ? o.updated : Date.now() };
 }
 
+/** The entries of a stored collection in either form (`{v:1, <kind>: [...]}` or a bare array); null when it is neither. */
+export function storedItems(raw: unknown, kind: 'boards' | 'lists'): unknown[] | null {
+  const items = Array.isArray(raw) ? raw : (raw as Record<string, unknown> | null | undefined)?.[kind];
+  return Array.isArray(items) ? items : null;
+}
+
 /** What storage holds, whatever version: `{v:1, lists}` now, a bare array of lists before. Garbage gives no lists. */
 export function migrateLists(raw: unknown): CompList[] {
-  const arr = Array.isArray(raw) ? raw : raw && typeof raw === 'object' && Array.isArray((raw as { lists?: unknown }).lists) ? (raw as { lists: unknown[] }).lists : [];
   const out: CompList[] = [];
-  for (const l of arr) {
+  for (const l of storedItems(raw, 'lists') ?? []) {
     const c = cleanList(l);
     if (c && !out.some((x) => x.id === c.id)) out.push(c);
   }
@@ -356,9 +361,8 @@ export type SavedBoard = { id: string; name: string; board: Board; saved: number
 
 /** Saved boards from storage, repaired the same way (units re-validated for position and star). */
 export function migrateBoards(raw: unknown): SavedBoard[] {
-  const arr = Array.isArray(raw) ? raw : raw && typeof raw === 'object' && Array.isArray((raw as { boards?: unknown }).boards) ? (raw as { boards: unknown[] }).boards : [];
   const out: SavedBoard[] = [];
-  for (const e of arr) {
+  for (const e of storedItems(raw, 'boards') ?? []) {
     if (!e || typeof e !== 'object') continue;
     const o = e as Record<string, unknown>;
     const b = o.board as Partial<Board> | undefined;

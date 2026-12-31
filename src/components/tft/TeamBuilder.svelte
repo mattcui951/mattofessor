@@ -229,6 +229,16 @@
     name = '';
     toast(t('tft.bSaved'), 'good');
   }
+  function rename() {
+    if (!renaming) return;
+    if (updateBoard(renaming.id, { name: renaming.name })) renaming = null;
+    else toast(t('tft.changeFailed'), 'error');
+  }
+  function remove(id: string) {
+    if (!deleteBoard(id)) toast(t('tft.changeFailed'), 'error');
+    else if (loadedId === id) loadedId = null;
+    confirmDelete = null;
+  }
   function load(id: string) {
     const b = saved.boards.find((x) => x.id === id);
     if (!b) return;
@@ -431,8 +441,8 @@
           {#each saved.boards as b (b.id)}
             <li class:on={b.id === loadedId}>
               {#if renaming?.id === b.id}
-                <input class="field" bind:value={renaming.name} aria-label={t('tft.bRenameLabel')} maxlength="60" onkeydown={(e) => { if (e.key === 'Enter') { updateBoard(b.id, { name: renaming?.name }); renaming = null; } else if (e.key === 'Escape') renaming = null; }} />
-                <button class="icon-btn" aria-label={t('tft.bRenameSave')} onclick={() => { updateBoard(b.id, { name: renaming?.name }); renaming = null; }}><Icon name="check" size={15} /></button>
+                <input class="field" bind:value={renaming.name} aria-label={t('tft.bRenameLabel')} maxlength="60" onkeydown={(e) => { if (e.key === 'Enter') rename(); else if (e.key === 'Escape') renaming = null; }} />
+                <button class="icon-btn" aria-label={t('tft.bRenameSave')} onclick={rename}><Icon name="check" size={15} /></button>
               {:else}
                 <button class="open" onclick={() => load(b.id)} title={t('tft.bLoad')}>
                   <b>{b.name}</b>
@@ -440,9 +450,9 @@
                 </button>
                 <button class="icon-btn" aria-label={t('tft.bRename')} title={t('tft.bRename')} onclick={() => (renaming = { id: b.id, name: b.name })}><Icon name="edit" size={15} /></button>
                 {#if confirmDelete === b.id}
-                  <button class="btn sm danger solid" onclick={() => { if (deleteBoard(b.id) && loadedId === b.id) loadedId = null; confirmDelete = null; }}>{t('tft.bDeleteSure')}</button>
+                  <button class="btn sm danger solid" onclick={() => remove(b.id)}>{t('tft.bDeleteSure')}</button>
                 {:else}
-                  <button class="icon-btn" aria-label={t('tft.bDelete')} title={t('tft.bDelete')} onclick={() => (confirmDelete = b.id)} onblur={() => (confirmDelete = null)}><Icon name="trash" size={15} /></button>
+                  <button class="icon-btn" aria-label={t('tft.bDelete')} title={t('tft.bDelete')} onclick={() => (confirmDelete = b.id)}><Icon name="trash" size={15} /></button>
                 {/if}
               {/if}
             </li>

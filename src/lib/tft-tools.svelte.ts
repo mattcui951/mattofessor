@@ -4,7 +4,7 @@
  * migrations in `tft-tools.ts`, so a newer app can read what an older one wrote and bad data
  * never breaks a page. Nothing here needs a sign-in.
  */
-import { BOARDS_KEY, LISTS_KEY, migrateBoards, migrateLists, newId, type Board, type CompList, type SavedBoard } from './tft-tools';
+import { BOARDS_KEY, LISTS_KEY, migrateBoards, migrateLists, newId, storedItems, type Board, type CompList, type SavedBoard } from './tft-tools';
 import type { Route } from './state.svelte';
 
 type Kept = { boards: SavedBoard[]; lists: CompList[] };
@@ -45,8 +45,9 @@ function keep<K extends keyof Kept>(kind: K, change: (now: Kept[K]) => Kept[K]):
   const key = KEYS[kind];
   try {
     const raw = localStorage.getItem(key);
-    // Damaged text is kept aside before it is written over.
-    if (raw !== null && parse(raw) === undefined && localStorage.getItem(`${key}.bak`) === null) localStorage.setItem(`${key}.bak`, raw);
+    const old = parse(raw);
+    // Text that is no such collection is kept aside before it is written over.
+    if (raw && old !== null && !storedItems(old, kind) && localStorage.getItem(`${key}.bak`) === null) localStorage.setItem(`${key}.bak`, raw);
     localStorage.setItem(key, JSON.stringify({ v: 1, [kind]: next }));
   } catch {
     return false;

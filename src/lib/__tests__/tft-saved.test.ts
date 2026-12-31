@@ -83,4 +83,23 @@ describe('saved boards and lists', () => {
     (await open()).saveBoard('B', emptyBoard(16));
     expect(disk.get(`${BOARDS_KEY}.bak`)).toBe('{broken');
   });
+
+  it.each(['{"v":9,"items":[1]}', '{"v":1,"boards":{"a":1}}', '"text"', '7'])('JSON in no known form is copied to .bak too: %s', async (raw) => {
+    disk.set(BOARDS_KEY, raw);
+    disk.set(LISTS_KEY, raw);
+    const s = await open();
+    expect(s.saveBoard('A', emptyBoard(16))).toBeTruthy();
+    expect(s.putList(newList('L'))).toBe(true);
+    expect(disk.get(`${BOARDS_KEY}.bak`)).toBe(raw);
+    expect(disk.get(`${LISTS_KEY}.bak`)).toBe(raw);
+  });
+
+  it.each(['', 'null', '[]', '{"v":1,"boards":[],"lists":[]}'])('nothing to lose, so no .bak: %j', async (raw) => {
+    disk.set(BOARDS_KEY, raw);
+    disk.set(LISTS_KEY, raw);
+    const s = await open();
+    expect(s.saveBoard('A', emptyBoard(16))).toBeTruthy();
+    expect(s.putList(newList('L'))).toBe(true);
+    expect([...disk.keys()].filter((k) => k.endsWith('.bak'))).toEqual([]);
+  });
 });
