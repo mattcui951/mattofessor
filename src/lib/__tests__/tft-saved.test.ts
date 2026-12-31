@@ -102,4 +102,27 @@ describe('saved boards and lists', () => {
     expect(s.putList(newList('L'))).toBe(true);
     expect([...disk.keys()].filter((k) => k.endsWith('.bak'))).toEqual([]);
   });
+
+  it('a board that reading drops is kept in .bak before the next write', async () => {
+    (await open()).saveBoard('A', emptyBoard(16));
+    const raw = disk.get(BOARDS_KEY)!.replace('"boards":[', '"boards":[{"name":"damaged"},');
+    disk.set(BOARDS_KEY, raw);
+    const s = await open();
+    expect(s.saved.boards.map((x) => x.name)).toEqual(['A']);
+    s.saveBoard('B', emptyBoard(16));
+    expect(disk.get(`${BOARDS_KEY}.bak`)).toBe(raw);
+    expect(names(BOARDS_KEY, 'boards')).toEqual(['B', 'A']);
+  });
+
+  it('a list that reading drops is kept in .bak, a sound collection is not', async () => {
+    const s = await open();
+    s.putList(newList('L'));
+    s.putList(newList('M'));
+    expect(disk.has(`${LISTS_KEY}.bak`)).toBe(false);
+    const raw = disk.get(LISTS_KEY)!.replace('"lists":[', '"lists":[{"name":"damaged"},');
+    disk.set(LISTS_KEY, raw);
+    (await open()).putList(newList('N'));
+    expect(disk.get(`${LISTS_KEY}.bak`)).toBe(raw);
+    expect(names(LISTS_KEY, 'lists')).toEqual(['L', 'M', 'N']);
+  });
 });

@@ -101,6 +101,14 @@ async function check() {
       await page.locator('.saved .danger').click();
       await text(page, 'No saved boards yet.');
     });
+    await step('board delete cancel', async (page) => {
+      await builder(page);
+      await save(page);
+      await page.locator('.saved').getByRole('button', { name: 'Delete' }).click();
+      await page.locator('.saved').getByRole('button', { name: 'Cancel' }).click();
+      assert.equal(await page.locator('.saved .danger').count(), 0);
+      assert.equal(await page.locator('.saved li').count(), 1);
+    });
     await step('list change failures', async (page) => {
       const button = (name) => page.getByRole('button', { name, exact: true }).first();
       await page.goto(`${base}#/tft/lists`);

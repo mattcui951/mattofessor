@@ -46,8 +46,8 @@ function keep<K extends keyof Kept>(kind: K, change: (now: Kept[K]) => Kept[K]):
   try {
     const raw = localStorage.getItem(key);
     const old = parse(raw);
-    // Text that is no such collection is kept aside before it is written over.
-    if (raw && old !== null && !storedItems(old, kind) && localStorage.getItem(`${key}.bak`) === null) localStorage.setItem(`${key}.bak`, raw);
+    // Text that is no such collection, or has entries that reading drops, is kept aside before it is written over.
+    if (raw && old !== null && storedItems(old, kind)?.length !== MIGRATE[kind](old).length && localStorage.getItem(`${key}.bak`) === null) localStorage.setItem(`${key}.bak`, raw);
     localStorage.setItem(key, JSON.stringify({ v: 1, [kind]: next }));
   } catch {
     return false;

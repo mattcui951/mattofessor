@@ -451,6 +451,7 @@
                 <button class="icon-btn" aria-label={t('tft.bRename')} title={t('tft.bRename')} onclick={() => (renaming = { id: b.id, name: b.name })}><Icon name="edit" size={15} /></button>
                 {#if confirmDelete === b.id}
                   <button class="btn sm danger solid" onclick={() => remove(b.id)}>{t('tft.bDeleteSure')}</button>
+                  <button class="btn sm ghost" onclick={() => (confirmDelete = null)}>{t('tft.bCancel')}</button>
                 {:else}
                   <button class="icon-btn" aria-label={t('tft.bDelete')} title={t('tft.bDelete')} onclick={() => (confirmDelete = b.id)}><Icon name="trash" size={15} /></button>
                 {/if}
