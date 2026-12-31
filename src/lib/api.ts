@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import type { coachFacts, Provider, Timeline, Turn } from './coach';
 import type { GameData } from './gamedata.svelte';
 import type { LangId } from './locales';
 import type { TftPin } from './tft-pin';
@@ -30,6 +31,10 @@ export const api = {
   profileQuick: (puuid: string) => invoke<Profile>('profile_quick', { puuid }),
   search: (riotId: string) => invoke<string>('search', { riotId }),
   game: (gameId: number) => invoke<FullGame>('game', { gameId }),
+  gameTimeline: (gameId: number) => invoke<Timeline>('game_timeline', { gameId }),
+  coachProvider: () => invoke<Provider | null>('coach_provider'),
+  coachReview: (provider: Provider, lang: LangId, facts: ReturnType<typeof coachFacts>, history: Turn[], question: string) =>
+    invoke<Turn['answer']>('coach_review', { provider, lang, facts, history, question }),
   gameScores: (gameId: number) => invoke<PlayerScore[]>('game_scores', { gameId }),
   playerScores: (puuid: string, gameIds: number[]) => invoke<MyScore[]>('player_scores', { puuid, gameIds }),
   build: (championId: number, role: string, mode: BuildMode) => invoke<Build | null>('build', { championId, role, mode }),

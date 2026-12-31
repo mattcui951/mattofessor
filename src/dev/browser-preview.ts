@@ -360,6 +360,10 @@ mockIPC(
         return call(cmd, { riotId: a.riotId });
       case 'game':
         return call(cmd, { gameId: a.gameId });
+      case 'game_timeline':
+        throw new Error('Timeline unavailable in the browser preview');
+      case 'coach_provider':
+        return null; // Timeline and model calls are desktop-only.
       case 'game_scores':
         return call('scores', { gameId: a.gameId });
       case 'player_scores':

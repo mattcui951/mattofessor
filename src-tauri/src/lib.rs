@@ -5,6 +5,7 @@ pub mod branch;
 pub mod builds;
 pub mod capture;
 pub mod cards;
+mod coach;
 mod commands;
 pub mod content;
 pub mod core;
@@ -172,7 +173,10 @@ pub fn run() {
                 .build(app)?;
 
             #[cfg(debug_assertions)]
-            dev::start(core.clone());
+            if tauri::is_dev() {
+                // Only the Vite preview needs the HTTP bridge. A packaged debug app uses IPC.
+                dev::start(core.clone());
+            }
             // Champion data for the tags (champion kinds), even when no window has opened yet.
             tauri::async_runtime::spawn(async {
                 if let Err(e) = dd::get("en").await {
@@ -201,6 +205,9 @@ pub fn run() {
             commands::search,
             commands::game,
             commands::game_scores,
+            coach::game_timeline,
+            coach::coach_provider,
+            coach::coach_review,
             commands::player_scores,
             commands::build,
             commands::rift_tiers,

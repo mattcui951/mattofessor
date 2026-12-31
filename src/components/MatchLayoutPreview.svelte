@@ -22,7 +22,7 @@
     <h4>{t(`matchLayout.${id}`, t(`matchLayout.${layout.matchText}`), t(`matchLayout.${layout.matchDensity}`))}</h4>
     <span class="label">{t('profile.history')}</span>
     <div class="history" style={matchStyle(layout)} data-density={layout.matchDensity}>
-      <MatchRow g={sampleGame} puuid="sample" perf={samplePerf} onprofile={() => {}} />
+      <MatchRow g={sampleGame} puuid="sample" own perf={samplePerf} onprofile={() => {}} />
     </div>
     <span class="label">{t('live.title')}</span>
     <div class="live">

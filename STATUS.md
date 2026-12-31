@@ -273,6 +273,11 @@ Version: 1.0.48
 
 ## Recently done
 
+- Post-game review (2026-12-30). Personal Rift history now shows gold differences, death events,
+  runes, builds and a practice goal. Optional Ollama and OpenAI reviews support follow-up questions.
+  See `docs/DEVELOPMENT.md` for setup. Checked on Windows with the mock client, eight UI languages
+  and an OpenAI review of a de-identified match. Still to check with a local Ollama model and on macOS.
+
 - Match layout preview (2026-12-30, released in 1.0.48): Settings > Appearance > Match layout shows a
   made-up history row and live row (the real components) in the current choice ("Now") and, while
   it differs, in the one the page opened with ("Before"). Each row is as wide as on its own page in

@@ -9,6 +9,7 @@ For contributors: how the app is laid out, where its data comes from in detail, 
 | `src-tauri/src/lcu.rs` | League client API: lockfile discovery, requests |
 | `src-tauri/src/game.rs` | Game flow watcher, champ select / in-game rosters, scouting |
 | `src-tauri/src/analysis.rs` | Player summary and tag rules (unit tested) |
+| `src/lib/coach.ts`, `src-tauri/src/coach.rs` | Post-game timeline analysis, evidence selection and opt-in model requests |
 | `src-tauri/src/positions.rs` | Role inference |
 | `src-tauri/src/builds.rs` | Builds from OP.GG, rune page and item set import |
 | `src-tauri/src/opgg.rs` | OP.GG public endpoint client, its text format parser, tier lists |
@@ -44,7 +45,7 @@ Debug builds keep their data in `%APPDATA%\Mattofessor-dev` (macOS:
 `~/Library/Application Support/Mattofessor-dev`; their own WebView data and keychain item too),
 so a dev run never opens the installed app's database.
 
-Debug builds serve a JSON bridge on `http://127.0.0.1:17431`; with the dev server running,
+During `tauri dev`, the app serves a JSON bridge on `http://127.0.0.1:17431`. With the dev server running,
 `http://localhost:1431/` (`#overlay`, `#spells`) renders the real UI in a browser with live data.
 The TFT pages (`#/tft/comps`, `units`, `items`, `traits`, `augments`, `trends`, `builder`, `lists`,
 `tables`, `recipes`) read the `tft` branch through the bridge; `?standalone` (no debug app needed)
@@ -71,6 +72,43 @@ lookups are in `src/lib/tft-ref.ts`, the card is `src/components/tft/TftRefCard.
 `src/dev/tft-ref-sample.json` (zh: the whole set from Tencent; en: hand-written for the top comps only, so other ids show the
 plain name tooltip; ko leaves three abilities in Chinese); `?lang=zh|zh-TW|ko|fr|ru` switches the language, `?tftnoref` drops
 the ref files from the index and `?tftrefoff` sets the kill switch. The pinned card window has no hover cards.
+
+### Test the post-game review
+
+On your own profile, choose **AI review** beside a completed Summoner's Rift normal or ranked
+game. The League client supplies the full match and `/lol-match-history/v1/game-timelines/{gameId}`.
+Only the minute gold samples, kills and major monster events are kept in the timeline cache for
+this session. Incomplete results have a retry button. Gold markers show the nearest available
+sample. The lead change highlights the largest sign change of at least 500 gold over approximately
+two minutes. Lane labels can be ambiguous, so the player can select any enemy for comparison.
+Check both rosters, your rune paths and final items against the scoreboard. The damage split covers
+all sources over the full game. It appears only with all three damage categories and a positive total.
+The coach has no purchase history, replay footage or information about player intent.
+
+The desktop app reads the following environment variables at runtime. Restart it after changing them.
+
+- `MATTOFESSOR_OLLAMA_MODEL` chooses an installed model served at `http://127.0.0.1:11434/api/chat`.
+  This takes priority. Use a locally hosted model for offline inference. A failed call never falls
+  back to OpenAI.
+- `OPENAI_API_KEY` enables the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/text).
+  `MATTOFESSOR_COACH_MODEL` overrides the default `gpt-5.4-mini`. Calls can incur charges on that account.
+- With neither variable set, the charts, death review and practice goal work independently.
+  Both providers must support structured output for the initial review.
+
+The provider is shown before generation. Only a click to generate or send a question invokes a model.
+The request includes both teams' champions, your runes and damage split, your and the opponents'
+final inventories (slots 0–5), enemy damage to champions, involvement in your recorded deaths,
+selected match statistics, time-stamped facts, the language, the question and at most three previous
+exchanges. When the game and local data patches match, the app supplies alternative keystones from
+the same path and alternative secondary runes from the same rows. The first response requires four
+nonempty fields for team interactions, runes, item choices and practice. The app reports incomplete
+responses without retrying. Follow-ups accept plain text and use the current selection. The summary
+excludes player identifiers, game IDs, raw client data and credentials. The provider receives free
+text as entered. Answers stay in the mounted match row. Timeline and model requests use desktop IPC
+only. The browser preview shows the scoreboard fallback. Packaged debug builds keep the HTTP bridge off.
+
+Run `npm test` and `cargo test --manifest-path src-tauri/Cargo.toml --lib coach::tests` without an API key.
+To test the standalone desktop app locally, run `npm run tauri -- build --debug --no-bundle`.
 
 ### Test a game without playing
 

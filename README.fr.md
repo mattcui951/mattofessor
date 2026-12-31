@@ -19,6 +19,8 @@ Un assistant local pour League of Legends sous Windows et macOS qui remplace Por
 
 Votre rang en solo/duo et en flexible (ou celui de n'importe quel Riot ID), vos rangs passés, vos étiquettes, champions les plus joués, rôles, maîtrise et historique des parties, avec le détail complet des 10 joueurs de chaque partie (objets et or, ou dégâts infligés, subis, atténués et soins).
 
+Ouvrez **Analyse IA** sur vos parties normales ou classées de la Faille pour consulter localement les écarts d’or, les morts, les runes et les objets. Le [coach facultatif](docs/DEVELOPMENT.md#test-the-post-game-review) envoie le résumé et les échanges récents à Ollama ou OpenAI uniquement lorsque vous demandez une analyse ou posez une question. OpenAI peut facturer ces requêtes.
+
 <p align="center"><img src="docs/screenshots/profile.png" alt="Profil et historique" width="900"></p>
 
 ### Partie en cours

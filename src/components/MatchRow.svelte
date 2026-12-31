@@ -1,9 +1,11 @@
 <script lang="ts">
   import AugIcon from './AugIcon.svelte';
   import Img from './Img.svelte';
+  import MatchReview from './MatchReview.svelte';
   import ScoreBadge from './ScoreBadge.svelte';
   import { api } from '../lib/api';
   import { cached, FOREVER } from '../lib/cache';
+  import { canReviewMatch } from '../lib/coach';
   import { champIcon, champName, itemIcon, itemName, runeIcon, spellIcon } from '../lib/dd.svelte';
   import { ago, compact, dec, duration, kdaRatio, num, queueName } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
@@ -11,8 +13,11 @@
   import { app, errorText, updateSettings } from '../lib/state.svelte';
   import type { FullGame, GameRow, MyScore, PlayerScore } from '../lib/types';
 
-  let { g, puuid, perf, onprofile }: { g: GameRow; puuid: string; perf?: MyScore; onprofile: (puuid: string) => void } = $props();
+  let { g, puuid, own, perf, onprofile }: { g: GameRow; puuid: string; own: boolean; perf?: MyScore; onprofile: (puuid: string) => void } = $props();
   let open = $state(false);
+  let reviewing = $state(false);
+  let reviewed = $state(false);
+  const canReview = $derived(canReviewMatch(g, own));
   let full = $state<FullGame | null>(null);
   let error = $state<string | null>(null);
   let scores = $state<PlayerScore[]>([]);
@@ -27,8 +32,10 @@
     if (g.augments.length) loadAugments();
   });
 
-  async function toggle() {
-    open = !open;
+  async function toggle(coach = false) {
+    open = !open || reviewing !== coach;
+    reviewing = coach;
+    if (coach) reviewed = true;
     if (open && !full) {
       error = null;
       try {
@@ -94,47 +101,68 @@
 {/snippet}
 
 <div class="match {tone}" class:open>
-  <button class="line" onclick={toggle} aria-expanded={open}>
-    <i class="bar"></i>
-    <div class="res" title={`${result} · ${ago(g.created)} · ${duration(g.duration)}\n${queueName(g.queueId)}`}>
-      <b>{result}</b>
-      <span class="queue">{queueName(g.queueId)}</span>
-      <span class="when">{ago(g.created)} · {duration(g.duration)}</span>
-    </div>
-    <div class="loadout">
-      <Img src={champIcon(g.championId)} size={44} alt={champName(g.championId)} title={champName(g.championId)} />
-      <div class="ss">
-        <Img src={spellIcon(g.spells[0])} size={21} />
-        <Img src={spellIcon(g.spells[1])} size={21} />
-      </div>
-      {#if g.augments.length}
-        <div class="augs">
-          {#each g.augments as a, i (i)}<AugIcon id={a} size={19} />{/each}
+  <div class="summary">
+    <div class="line-wrap">
+      <button class="line" onclick={() => toggle()} aria-expanded={open && !reviewing}>
+        <i class="bar"></i>
+        <div class="res" title={`${result} · ${ago(g.created)} · ${duration(g.duration)}\n${queueName(g.queueId)}`}>
+          <b>{result}</b>
+          <span class="queue">{queueName(g.queueId)}</span>
+          <span class="when">{ago(g.created)} · {duration(g.duration)}</span>
         </div>
-      {:else if g.perks[0] > 0}
-        <div class="runes">
-          <span class="key"><Img src={runeIcon(g.perks[0])} size={34} round /></span>
-          <Img src={runeIcon(g.perkSub)} size={21} round />
+        <div class="loadout">
+          <Img src={champIcon(g.championId)} size={44} alt={champName(g.championId)} title={champName(g.championId)} />
+          <div class="ss">
+            <Img src={spellIcon(g.spells[0])} size={21} />
+            <Img src={spellIcon(g.spells[1])} size={21} />
+          </div>
+          {#if g.augments.length}
+            <div class="augs">
+              {#each g.augments as a, i (i)}<AugIcon id={a} size={19} />{/each}
+            </div>
+          {:else if g.perks[0] > 0}
+            <div class="runes">
+              <span class="key"><Img src={runeIcon(g.perks[0])} size={34} round /></span>
+              <Img src={runeIcon(g.perkSub)} size={21} round />
+            </div>
+          {/if}
         </div>
-      {/if}
+        <div class="kda">
+          <div class="num big"><span class="k">{g.kills}</span> / <span class="d">{g.deaths}</span> / <span class="a">{g.assists}</span></div>
+          <span class="num">{kdaRatio(g.kills, g.deaths, g.assists)} {t('profile.kda')}</span>
+        </div>
+        <div class="perf">
+          {#if perf}<ScoreBadge score={perf.score} badge={perf.badge} place={perf.place} players={perf.players} />{/if}
+        </div>
+        <div class="stats">
+          <span class="num">{t('match.cs', g.cs)} <em>({dec(g.cs / Math.max(1, g.duration / 60))})</em></span>
+          <span class="num">{compact(g.damage)} {t('match.dmg')}</span>
+        </div>
+        <div class="items">
+          {#each g.items as it, i (i)}<Img src={itemIcon(it)} size={26} title={itemName(it)} />{/each}
+        </div>
+      </button>
     </div>
-    <div class="kda">
-      <div class="num big"><span class="k">{g.kills}</span> / <span class="d">{g.deaths}</span> / <span class="a">{g.assists}</span></div>
-      <span class="num">{kdaRatio(g.kills, g.deaths, g.assists)} {t('profile.kda')}</span>
-    </div>
-    <div class="perf">
-      {#if perf}<ScoreBadge score={perf.score} badge={perf.badge} place={perf.place} players={perf.players} />{/if}
-    </div>
-    <div class="stats">
-      <span class="num">{t('match.cs', g.cs)} <em>({dec(g.cs / Math.max(1, g.duration / 60))})</em></span>
-      <span class="num">{compact(g.damage)} {t('match.dmg')}</span>
-    </div>
-    <div class="items">
-      {#each g.items as it, i (i)}<Img src={itemIcon(it)} size={26} title={itemName(it)} />{/each}
-    </div>
-  </button>
+    {#if canReview}
+      <button class="review-btn" onclick={() => toggle(true)} aria-expanded={open && reviewing} title={t('coach.open')} aria-label={t('coach.open')}>
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M2 2v12h12M4 10l3-4 3 2 4-6" />
+        </svg>
+        <span>{t('coach.open')}</span><b>AI</b>
+      </button>
+    {/if}
+  </div>
 
-  {#if open}
+  {#if reviewed && full && canReview}
+    <div hidden={!open || !reviewing}>
+      <div class="detail">
+        {#key puuid}
+          <MatchReview game={full} {puuid} />
+        {/key}
+      </div>
+    </div>
+  {/if}
+  {#if open && (!reviewing || !full)}
     <div class="detail">
       {#if error}
         <p class="err">{t('match.loadFailed')} <span>{error}</span></p>
@@ -224,10 +252,10 @@
     /* A very wide window: the card stops where the gaps between the columns reach --h-maxgap (32px is
        the row's padding and the card's border), never so early that CS and damage would go.
        Without a density (no wrapper) there is no limit. */
-    max-width: max(
+    max-width: calc(var(--review-space, 0px) + max(
       78.5em,
       calc(var(--res) + (110px + 82px + 120px) * var(--mt, 1) + var(--loadout) + var(--items) + 5 * var(--h-maxgap, 100000px) + 32px)
-    );
+    ));
   }
   :global([data-density='compact']) .match {
     --res: calc(190px * var(--mt, 1));
@@ -245,6 +273,43 @@
     font-size: max(var(--mt-min, 0px), calc(13.5px * var(--mt, 1)));
     text-align: left;
     color: var(--text);
+  }
+  /* Keep columns aligned across mixed queues. Measure the history row in the space
+     left after the review button, so it uses the same density and wrap rules as the preview. */
+  :global([data-density]:has(.review-btn)) .match {
+    --review-space: 9em;
+  }
+  .summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--review-space, 0px);
+    align-items: center;
+  }
+  .line-wrap {
+    container-type: inline-size;
+  }
+  .review-btn {
+    margin-right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0.45em 0.25em;
+    font-size: 1em;
+    font-weight: 600;
+    border-radius: var(--r-md);
+    background: color-mix(in oklab, var(--you) 9%, transparent);
+    color: var(--you);
+    border: 1px solid color-mix(in oklab, var(--you) 32%, transparent);
+  }
+  .review-btn b { display: none; }
+  .review-btn:hover, .review-btn[aria-expanded="true"] {
+    background: var(--you);
+    color: var(--you-ink);
+  }
+  @container (max-width: 54em) {
+    .summary { grid-template-columns: minmax(0, 1fr) min(3.6em, var(--review-space, 0px)); }
+    .review-btn span, .review-btn svg { display: none; }
+    .review-btn b { display: block; }
   }
   .line:hover {
     background: var(--panel-2);
@@ -411,7 +476,8 @@
   /* Narrower still (a small window at a large text size): the items go under the rest. */
   @container (max-width: 54em) {
     .line {
-      grid-template-columns: var(--res) var(--loadout) calc(100px * var(--mt, 1)) minmax(0, 1fr);
+      /* Let a long queue name shrink before the score loses its column beside the review button. */
+      grid-template-columns: minmax(0, var(--res)) var(--loadout) calc(100px * var(--mt, 1)) minmax(calc(82px * var(--mt, 1)), 1fr);
       row-gap: 6px;
     }
     .items {

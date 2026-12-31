@@ -295,7 +295,8 @@
             <span class="num">{t('row.recentWr', d.wins, d.losses)}</span>
           </div>
           {#each d.games as g (g.gameId)}
-            <MatchRow {g} puuid={card.summoner.puuid} perf={scoreOf(entry, g.gameId)} onprofile={(id) => go({ name: 'profile', puuid: id })} />
+            <MatchRow {g} puuid={card.summoner.puuid} own={profile.isMe && card.summoner.puuid === meId()}
+              perf={scoreOf(entry, g.gameId)} onprofile={(id) => go({ name: 'profile', puuid: id })} />
           {/each}
         {:else}
           <p class="dim pad">{entry?.partial ? t('profile.loadingGames') : t('profile.empty')}</p>
