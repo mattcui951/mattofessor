@@ -74,11 +74,11 @@ Every player in every game gets a 0.0-10.0 performance score and a place (1st to
 
 Switch the rail from League to TFT for the current patch's comps, from millions of ranked TFT games on the CN servers: tier letters, average place, top 4 and win rates, and how many games each number comes from. Open a comp for its boards at each level, where each unit stands, its units' items and star levels, how it does in each rank bracket and over the last days, and its augments by pick (average place only). Pick a rank bracket, search for a unit, trait, item or augment, and star the comps you like. Comps with too few games are hidden unless you ask for them.
 
-Units, Items, Traits and Augments have their own pages: each unit's best items and full builds, with an item assistant that narrows them to the components you hold, the comps it is in, and how it has done day by day; each item's best holders and recipe; each trait by breakpoint. Trends shows which comps and units are rising or falling. Each comp has a guide: when to level and roll, example early boards, difficulty and tips, written by us and kept apart from the numbers.
+Units, Items, Traits and Augments have their own pages: each unit's best items and full builds, with an item assistant that narrows them to the components you hold, the comps it is in, and how it has done day by day; each item's best holders and recipe; each trait by breakpoint. Trends shows which comps and units are rising or falling. A few comps have a written guide: when to level and roll, example early boards, difficulty and tips, written by us and kept apart from the numbers. The others have a standard plan.
 
 The tools work without an account: a team builder with traits, items and augments that saves boards and shares them as a code, your own tier lists of comps (saved here, shared as a code or a picture), the set's shop odds, pool, XP, gold and augment tables with their sources, and the item recipe grid.
 
-During a TFT game Mattofessor shows nothing: Riot's TFT rules allow no scouting or live help.
+During a TFT game the reference card of the comp you pinned can open; apart from that Mattofessor shows nothing: Riot's TFT rules allow no scouting or live help.
 
 ### Small things
 
