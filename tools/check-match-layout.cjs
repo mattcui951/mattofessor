@@ -2,6 +2,7 @@
 // The Appearance page's preview follows the two controls and draws its sample as the real pages do.
 // History rows, the opened match and the live rows at every text size and density: nothing may leave its cell
 // or overlap a neighbour, a mixed Rift / Mayhem list keeps its columns, no text under 12px from medium up.
+// The post-game review: only on the player's own Rift games, one timeline request and only after a click, retry works.
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
@@ -27,6 +28,15 @@ const history = [[0, [8008]], [4, [8008]], [0, [8008]], [6, [8008]], [0, [0]]].m
   win: n % 2 === 0, remake: false, kills: 22, deaths: 13, assists: 35, cs: 312, gold: 24000, damage: 128400, taken: 24000, vision: 20, champLevel: 18,
   items: ITEMS, spells: [4, 14], perks, perkPrimary: 8000, perkSub: 8200, lane: '', placement: 0, augments: Array.from({ length: augs }, (_, i) => i + 1), largestMultikill: 2,
 }));
+// Two deaths, one of them beside a dragon.
+const timeline = { frames: Array.from({ length: 41 }, (_, m) => ({
+  timestamp: m * 60_000,
+  participantFrames: Object.fromEntries(Array.from({ length: 10 }, (_, n) => [n + 1, { totalGold: 500 + m * (n < 5 ? 400 : 380) }])),
+  events: m === 12 ? [
+    { type: 'CHAMPION_KILL', timestamp: 700_000, killerId: 7, victimId: 1, assistingParticipantIds: [6, 8] },
+    { type: 'ELITE_MONSTER_KILL', timestamp: 715_000, killerId: 8, monsterType: 'DRAGON' },
+  ] : m === 20 ? [{ type: 'CHAMPION_KILL', timestamp: 1_190_000, killerId: 9, victimId: 1, assistingParticipantIds: [] }] : [],
+})) };
 const full = (augs) => ({
   gameId: 1, gameDuration: 2399, queueId: augs ? 2400 : 440, gameMode: augs ? 'KIWI' : 'CLASSIC',
   participantIdentities: Array.from({ length: 10 }, (_, n) => ({ participantId: n + 1, player: { puuid: `p${n}`, gameName: 'A Rather Long Name', tagLine: 'EUW' } })),
@@ -111,7 +121,7 @@ async function open(browser, settings, augs, phase, { hash = '', data = {}, call
       bootstrap: { version: '0.0.0', connected: true, me: summoner, language: all.language, riotStatus: 'ok', update: { phase: 'idle' }, updatedFrom: null, ingame: null, live: state, settings: all },
       live_state: { live: state, ingame: null },
       profile, profile_saved: profile, profile_quick: profile,
-      save_settings: {}, game: full(augs), scores, player_scores: history.map((g) => ({ gameId: g.gameId, score: 8.4, badge: 'mvp', place: 10, players: 10 })),
+      save_settings: {}, game: full(augs), timeline, scores, player_scores: history.map((g) => ({ gameId: g.gameId, score: 8.4, badge: 'mvp', place: 10, players: 10 })),
       ...data,
     }[path];
     return route.fulfill({ status: body ? 200 : 500, headers: { 'access-control-allow-origin': '*' }, json: body ?? { error: 'stub' } });
@@ -297,9 +307,11 @@ async function samePages(browser) {
     for (const matchDensity of DENSITIES) {
       const settings = { matchText, matchDensity };
       const look = await open(browser, settings, 0, false, { hash: '#/appearance' });
-      const history = await open(browser, settings, 0, false, { data: { profile, profile_saved: profile, profile_quick: profile, player_scores: games.map((gameId) => ({ ...samplePerf, gameId })) } });
-      // The page's bootstrap carries the live state.
+      // The sample is the signed-in player's own game, so the page shows the review button too.
       const boot = { version: '0.0.0', connected: true, me: summoner, language: 'en', riotStatus: 'ok', update: { phase: 'idle' }, updatedFrom: null, ingame: null, live: state, settings: { language: 'en', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', overlayOpacity: 0, ...settings } };
+      const idle = { phase: 'None', connected: true, queueId: 0, mode: '', mapId: 0, teams: [], bench: [] };
+      const history = await open(browser, settings, 0, false, { data: { bootstrap: { ...boot, me: sampleSlot.card.summoner, live: idle }, profile, profile_saved: profile, profile_quick: profile, player_scores: games.map((gameId) => ({ ...samplePerf, gameId })) } });
+      // The page's bootstrap carries the live state.
       const game = await open(browser, settings, 0, true, { data: { bootstrap: boot, live_state: { live: state, ingame: null } } });
       await game.locator('nav button:has(.dot)').click();
       await history.locator('.match .score').first().waitFor();
@@ -320,6 +332,100 @@ async function samePages(browser) {
   console.log('preview rows match the real pages');
 }
 
+/** The post-game review: only on your own Rift games, asks for a timeline on a click only, keeps the scoreboard. */
+async function review(browser) {
+  const calls = [];
+  const page = await open(browser, {}, 0, false, { calls });
+  await page.locator('.match .score').first().waitFor();
+  // Rows 1, 3 and 5 are Rift games, the other two Mayhem.
+  assert.deepEqual(await page.locator('.match').evaluateAll((all) => all.map((m) => !!m.querySelector('.review-btn'))), [true, false, true, false, true]);
+  assert.ok(!calls.includes('timeline'), 'a timeline was asked for before a click');
+  const button = page.locator('.review-btn').first();
+  await button.click();
+  const panel = page.locator('section.review');
+  await panel.locator('.times button').nth(1).waitFor();
+  assert.equal(await page.locator('.detail .pl').count(), 0, 'the scoreboard shows under the review');
+  await panel.locator('.times button').nth(1).click();
+  assert.equal(await panel.locator('.times button').nth(1).getAttribute('aria-pressed'), 'true');
+  const gold = panel.locator('.value strong');
+  const team = await gold.textContent();
+  await panel.locator('select').selectOption({ index: 2 });
+  assert.notEqual(await gold.textContent(), team, 'comparing with an enemy left the team gold');
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    const spill = await panel.evaluate((el) => [...el.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).length);
+    assert.equal(spill, 0, `the review is wider than its card at ${width}px`);
+  }
+  await page.locator('.match .line').first().click();
+  await page.locator('.detail .pl').nth(3).waitFor();
+  assert.equal(await panel.isVisible(), false, 'the review stays beside the scoreboard');
+  await button.click();
+  assert.equal(await panel.locator('.times button').nth(1).getAttribute('aria-pressed'), 'true', 'the review lost its place');
+  assert.equal(calls.filter((c) => c === 'timeline').length, 1);
+  await page.close();
+
+  // Someone else's history has no button, and an unreachable timeline leaves the final numbers.
+  const other = { card: { ...card, summoner: { ...summoner, puuid: 'p3' } }, history, rankHistory: [], masteries: [], isMe: false, updatedAt: Date.now(), historySaved: false };
+  const theirs = await open(browser, {}, 0, false, { data: { profile: other, profile_saved: other, profile_quick: other } });
+  await theirs.locator('.match .line').nth(4).waitFor();
+  assert.equal(await theirs.locator('.review-btn').count(), 0, 'a review button on another player');
+  await theirs.close();
+  const offline = await open(browser, {}, 0, false, { data: { timeline: null } });
+  await offline.locator('.review-btn').first().click();
+  await offline.locator('section.review .notice button').waitFor();
+  assert.ok(await offline.locator('section.review .setup').isVisible());
+  await offline.close();
+
+  // Retry asks again (a finished game is otherwise kept for the session) and a failed retry keeps the chart.
+  const data = { timeline: { ...timeline, skipped: true } };
+  const asked = [];
+  const patchy = await open(browser, {}, 0, false, { data, calls: asked });
+  await patchy.locator('.review-btn').first().click();
+  const notice = patchy.locator('section.review .notice');
+  await notice.waitFor();
+  const incomplete = await notice.textContent();
+  data.timeline = null;
+  await notice.locator('button').click();
+  await patchy.waitForFunction((was) => { const n = document.querySelector('section.review .notice'); return n && n.textContent !== was; }, incomplete);
+  assert.equal(asked.filter((c) => c === 'timeline').length, 2, 'retry did not ask for the timeline again');
+  assert.ok(await patchy.locator('section.review .plot').isVisible(), 'a failed retry took the chart away');
+  assert.ok(await patchy.evaluate(() => !!document.activeElement.closest('section.review')), 'retry lost the keyboard focus');
+  await patchy.close();
+
+  // Deaths after the last gold sample keep their own place, and the cursor follows the pointer to the sample under it.
+  const late = [2_341_000, 2_395_000].map((timestamp) => ({ type: 'CHAMPION_KILL', timestamp, killerId: 7, victimId: 1, assistingParticipantIds: [] }));
+  const cut = { frames: timeline.frames.slice(0, 40).map((f, m) => (m === 39 ? { ...f, events: late } : f)) };
+  const ending = await open(browser, {}, 0, false, { data: { timeline: cut } });
+  await ending.locator('.review-btn').first().click();
+  await ending.locator('section.review .plot').waitFor();
+  const lines = await ending.locator('section.review .plot line[stroke="var(--death)"]').evaluateAll((all) => all.map((l) => Number(l.getAttribute('x1'))));
+  assert.deepEqual(lines.slice(-2).map(Math.round), late.map((e) => Math.round(e.timestamp / 2_399_000 * 600)), 'a late death is at the wrong time');
+  await ending.close();
+
+  // A real game's last sample comes at its end, not a full minute after the one before. The pointer, a click and the keys agree.
+  const short = { frames: [...timeline.frames.slice(0, 31), { ...timeline.frames[31], timestamp: 1_805_000 }] };
+  const clicked = await open(browser, {}, 0, false, { data: { timeline: short } });
+  await clicked.locator('.review-btn').first().click();
+  const range = clicked.locator('section.review .plot input');
+  const box = await range.boundingBox();
+  const time = async () => (await range.getAttribute('aria-valuetext')).slice(0, 5);
+  await clicked.mouse.move(box.x + box.width * 1200 / 1805, box.y + 20);
+  assert.equal(await time(), '20:00');
+  await clicked.mouse.down();
+  await clicked.mouse.up();
+  assert.equal(await time(), '20:00', 'a click shows another minute than the one under the pointer');
+  await clicked.keyboard.press('ArrowRight');
+  assert.equal(await time(), '21:00', 'the arrow key does not go on from the clicked minute');
+  await clicked.close();
+
+  // The game itself cannot be loaded: the opened row says so.
+  const lost = await open(browser, {}, 0, false, { data: { game: null } });
+  await lost.locator('.review-btn').first().click();
+  await lost.locator('.detail .err').waitFor();
+  await lost.close();
+  console.log('review passed');
+}
+
 async function check() {
   // Headless hides scroll bars; the app shows them, and they take width from the pages.
   const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
@@ -327,6 +433,7 @@ async function check() {
   try {
     await preview(browser);
     await popover(browser);
+    await review(browser);
     const combos = TEXTS.flatMap((matchText) => DENSITIES.map((matchDensity) => ({ matchText, matchDensity })));
     const measure = async (settings) => {
       const floor = settings.matchText !== 'small';
@@ -334,7 +441,7 @@ async function check() {
       for (const augs of [0, 4, 6]) {
         const page = await open(browser, settings, augs, false);
         await page.locator('.match .line').nth(4).waitFor();
-        if (augs === 0) bad.push(...(await sweep(page, `history ${at}`, '.line', floor, columns, wide)));
+        if (augs === 0) bad.push(...(await sweep(page, `history ${at}`, '.line', floor, columns, wide)), ...(await sweep(page, `summary ${at}`, '.summary', floor)));
         await page.locator('.match .line').first().click();
         await page.locator('.detail .pl').nth(3).waitFor();
         bad.push(...(await sweep(page, `opened ${at} ${augs} augments`, '.detail .pl', floor)));

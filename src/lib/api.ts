@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { GameData } from './gamedata.svelte';
 import type { LangId } from './locales';
+import type { Timeline } from './review';
 import type { TftPin } from './tft-pin';
 import type { TftBracket, TftHistory, TftIndex, TftSet, TftStats, TftTierData } from './tft';
 import type { AugBoard, Board, ChampionPage, Combos } from './types';
@@ -30,6 +31,7 @@ export const api = {
   profileQuick: (puuid: string) => invoke<Profile>('profile_quick', { puuid }),
   search: (riotId: string) => invoke<string>('search', { riotId }),
   game: (gameId: number) => invoke<FullGame>('game', { gameId }),
+  gameTimeline: (gameId: number) => invoke<Timeline>('game_timeline', { gameId }),
   gameScores: (gameId: number) => invoke<PlayerScore[]>('game_scores', { gameId }),
   playerScores: (puuid: string, gameIds: number[]) => invoke<MyScore[]>('player_scores', { puuid, gameIds }),
   build: (championId: number, role: string, mode: BuildMode) => invoke<Build | null>('build', { championId, role, mode }),

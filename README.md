@@ -19,6 +19,8 @@ Russian.
 
 Your (or any Riot ID's) solo and flex rank, past ranks, tags, most played champions, roles, mastery and match history with full 10-player game details (items and gold, or damage dealt, taken, mitigated and healing).
 
+Open **Review** on your own normal (Swiftplay and Quickplay included) or ranked Rift games to check gold swings, deaths, runes and final items. It uses only your League client's data.
+
 <p align="center"><img src="docs/screenshots/profile.png" alt="Profile and match history" width="900"></p>
 
 ### Live game

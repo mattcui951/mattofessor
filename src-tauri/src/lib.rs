@@ -37,6 +37,7 @@ pub mod settings;
 pub mod store;
 pub mod tft;
 pub mod tftcard;
+mod timeline;
 pub mod update;
 pub mod warm;
 
@@ -201,6 +202,7 @@ pub fn run() {
             commands::search,
             commands::game,
             commands::game_scores,
+            timeline::game_timeline,
             commands::player_scores,
             commands::build,
             commands::rift_tiers,

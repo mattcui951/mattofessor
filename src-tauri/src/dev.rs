@@ -59,6 +59,7 @@ async fn route(core: &Core, path: &str, p: &HashMap<String, String>) -> Result<V
             crate::players::lookup(&lcu, &arg("riotId")).await.map(|v| json!(v)).map_err(e)
         }
         "/game" => crate::players::game(num("gameId") as u64).await.map_err(e),
+        "/timeline" => crate::timeline::game_timeline(num("gameId") as u64).await,
         "/scores" => {
             let g = crate::players::game(num("gameId") as u64).await.map_err(e)?;
             Ok(json!(crate::score::score_game(&g)))

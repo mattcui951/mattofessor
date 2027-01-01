@@ -9,6 +9,7 @@ For contributors: how the app is laid out, where its data comes from in detail, 
 | `src-tauri/src/lcu.rs` | League client API: lockfile discovery, requests |
 | `src-tauri/src/game.rs` | Game flow watcher, champ select / in-game rosters, scouting |
 | `src-tauri/src/analysis.rs` | Player summary and tag rules (unit tested) |
+| `src/lib/review.ts`, `src-tauri/src/timeline.rs` | Post-game review: the game's timeline, gold differences, deaths and the events around them |
 | `src-tauri/src/positions.rs` | Role inference |
 | `src-tauri/src/builds.rs` | Builds from OP.GG, rune page and item set import |
 | `src-tauri/src/opgg.rs` | OP.GG public endpoint client, its text format parser, tier lists |
@@ -74,6 +75,22 @@ lookups are in `src/lib/tft-ref.ts`, the card is `src/components/tft/TftRefCard.
 `src/dev/tft-ref-sample.json` (zh: the whole set from Tencent; en: hand-written for the top comps only, so other ids show the
 plain name tooltip; ko leaves three abilities in Chinese); `?lang=zh|zh-TW|ko|fr|ru` switches the language, `?tftnoref` drops
 the ref files from the index and `?tftrefoff` sets the kill switch. The pinned card window has no hover cards.
+
+### Test the post-game review
+
+On your own profile, choose **Review** beside a completed Summoner's Rift normal (Swiftplay and Quickplay included) or ranked game. The
+League client supplies the full match and `/lol-match-history/v1/game-timelines/{gameId}`. Only the
+minute gold samples, kills, dragons and Barons are kept, for this session. A frame that cannot be
+read is skipped; an incomplete timeline, also one with an unreadable kill or objective, is labelled
+and has a retry button. A failed request logs our own error code and the HTTP status, never the
+client's text. The chart opens on team gold and runs to the end of the game, and any enemy can be
+picked to compare with. The cursor
+and the gold value snap to the nearest sample; the dashed lines are at the exact time of each death.
+A death lists allied deaths in the 15 s before it and the nearest enemy dragon or Baron within 30 s.
+The lead change is the largest change of sign of at least 500 gold over about two minutes. The
+damage split covers all sources over the full game and needs all three damage categories. Item slots
+are the final inventory, not a purchase history. `tools/check-match-layout.cjs` covers the button
+and the panel with made-up games.
 
 ### Test a game without playing
 

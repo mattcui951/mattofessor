@@ -360,6 +360,8 @@ mockIPC(
         return call(cmd, { riotId: a.riotId });
       case 'game':
         return call(cmd, { gameId: a.gameId });
+      case 'game_timeline':
+        return call('timeline', { gameId: a.gameId });
       case 'game_scores':
         return call('scores', { gameId: a.gameId });
       case 'player_scores':

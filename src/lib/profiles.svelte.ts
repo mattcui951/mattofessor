@@ -45,6 +45,7 @@ export function forgetPlayers() {
   profiles.viewing = '';
   profiles.meError = null;
   forget('game:');
+  forget('timeline:');
   forget('scores:');
   if (!inGame()) app.ingame = null;
 }
