@@ -940,11 +940,6 @@ export const es: Dict = {
   'panel.resetSpells': "Devolver los temporizadores a su sitio",
   'panel.goldDiff': "Oro de los equipos mientras mantienes Tab",
   'panel.goldDiffNote': "El valor de los objetos de cada equipo arriba en la partida, y cuánto va por delante o por detrás tu equipo. No sobre una partida en pantalla completa.",
-  'settings.autoAccept': "Aceptar la partida solo",
-  'settings.autoAccept.off': "No",
-  'settings.autoAccept.hextech': "ARAM: Caos",
-  'settings.autoAccept.all': "Todas las colas",
-  'settings.autoAcceptNote': "Acepta en cuanto se encuentra la partida. Una partida que rechazaste se deja como está.",
   'gold.label': "Valor de objetos del equipo",
   // TFT mode
   'rail.game': "Juego",

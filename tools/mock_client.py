@@ -136,9 +136,8 @@ class Script:
         self.deaths = False
         self.summoner_down = 0.0
         self.history_lag = 0.0
-        # Seconds of ready check after the lobby (--ready-check), and when the app accepted it.
+        # Seconds of ready check after the lobby (--ready-check).
         self.ready_check = 0.0
-        self.accepted_at = None
         # --tft: a Teamfight Tactics game (ranked queue 1100, map 22): no champ select, no ready
         # check, no Live Client API, and the client's session lists no players.
         self.tft = False
@@ -339,17 +338,9 @@ def client_handler(real, script, password):
             if path == "/lol-matchmaking/v1/ready-check":
                 if phase != "ReadyCheck":
                     return self.reply(404, {"message": "Not in a ready check"})
-                answer = "Accepted" if script.accepted_at is not None else "None"
-                return self.reply(200, {"state": "InProgress", "playerResponse": answer, "timer": script.t() - 4})
-            if path == "/lol-matchmaking/v1/ready-check/accept" and method == "POST":
-                # Never reaches the real client (it has no ready check to accept).
-                self.rfile.read(int(self.headers.get("Content-Length") or 0))
-                if phase != "ReadyCheck":
-                    return self.reply(404, {"message": "Not in a ready check"})
-                if script.accepted_at is None:
-                    script.accepted_at = script.t()
-                    print(f"{script.t():6.1f}s ready check accepted ({script.accepted_at - 4:.1f} s after it opened)", flush=True)
-                return self.reply(204, raw=b"")
+                return self.reply(200, {"state": "InProgress", "playerResponse": "None", "timer": script.t() - 4})
+            if method != "GET" and path.startswith("/lol-matchmaking/"):
+                return self.reply(403, {"message": "Mock matchmaking is read-only"})
             if path == "/lol-champ-select/v1/session":
                 return self.reply(200, script.champ_select()) if phase == "ChampSelect" else self.reply(404, {"message": "No active delegate"})
             length = int(self.headers.get("Content-Length") or 0)
@@ -440,7 +431,7 @@ def main():
     ap.add_argument("--at", default="0,0", help="where the stand-in game window opens with --screen (x,y; e.g. 3440,0 for a second monitor)")
     ap.add_argument("--screen", help="an image the stand-in game window shows at its own size from the top-left corner (e.g. a frame with augment cards), instead of a test pattern")
     ap.add_argument("--summoner-down", type=float, default=0, help="seconds the signed-in account is not answered yet (a client still starting)")
-    ap.add_argument("--ready-check", type=float, default=0, help="seconds of ready check between the lobby and champ select (the app's auto-accept answers it)")
+    ap.add_argument("--ready-check", type=float, default=0, help="seconds of ready check between the lobby and champ select")
     ap.add_argument("--history-lag", type=float, default=0, help="seconds after the game before your match history lists it, like the real client (500 errors for the first quarter, the full game readable from half way)")
     ap.add_argument("--no-client", action="store_true", help="with --tft: no real League client needed (a stand-in account and game; every request it would forward answers 404), to test the TFT flow on a PC without League running")
     ap.add_argument("--tft", action="store_true", help="act as a Teamfight Tactics game (queue 1100, map 22): Lobby, Matchmaking, InProgress, EndOfGame; no champ select and no Live Client API (the app must not scout)")

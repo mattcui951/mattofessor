@@ -23,8 +23,6 @@ export type Settings = {
   matchDensity: MatchDensity;
   overlaySize: OverlaySize;
   admin: boolean;
-  /** Accept the ready check by itself. */
-  autoAccept: AutoAccept;
   /** In-game windows' background opacity, 0.3-1; 0 is the theme's own. */
   overlayOpacity: number;
   lockSpells: boolean;
@@ -37,8 +35,6 @@ export type Settings = {
 
 export type MatchText = 'small' | 'medium' | 'large' | 'xlarge';
 export type MatchDensity = 'compact' | 'detailed' | 'spacious';
-
-export type AutoAccept = 'off' | 'hextech' | 'all';
 
 export type OverlaySize = 'small' | 'medium' | 'regular' | 'large' | 'xlarge';
 

@@ -940,11 +940,6 @@ export const ja: Dict = {
   'panel.resetSpells': "スペルタイマーを元の位置に戻す",
   'panel.goldDiff': "Tab を押している間チームゴールドを表示",
   'panel.goldDiffNote': "ゲーム上部に両チームのアイテム価値と、味方がどれだけリードまたはビハインドしているかを表示します。フルスクリーンでは表示されません。",
-  'settings.autoAccept': "マッチを自動で承諾",
-  'settings.autoAccept.off': "オフ",
-  'settings.autoAccept.hextech': "ARAM: メイヘム",
-  'settings.autoAccept.all': "すべてのキュー",
-  'settings.autoAcceptNote': "マッチが見つかるとすぐに承諾します。辞退したマッチはそのままにします。",
   'gold.label': "チームのアイテム価値",
   // TFT mode
   'rail.game': "ゲーム",

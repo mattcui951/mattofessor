@@ -931,11 +931,6 @@ export const zhTW: Dict = {
   'panel.resetSpells': "技能計時器回到原位",
   'panel.goldDiff': "按住 Tab 顯示團隊經濟",
   'panel.goldDiffNote': "在遊戲頂部顯示雙方道具價值，以及我方領先或落後多少。全螢幕模式下不顯示。",
-  'settings.autoAccept': "自動接受對戰",
-  'settings.autoAccept.off': "關閉",
-  'settings.autoAccept.hextech': "海克斯大混戰",
-  'settings.autoAccept.all': "所有佇列",
-  'settings.autoAcceptNote': "找到對戰後立即接受。你拒絕過的對戰不會再接受。",
   'gold.label': "團隊道具價值",
   // TFT mode
   'rail.game': '遊戲',

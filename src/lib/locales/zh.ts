@@ -928,11 +928,6 @@ export const zh: Dict = {
   'panel.resetSpells': "技能计时器回到原位",
   'panel.goldDiff': "按住 Tab 显示团队经济",
   'panel.goldDiffNote': "在游戏顶部显示双方装备价值，以及己方领先或落后多少。全屏模式下不显示。",
-  'settings.autoAccept': "自动接受对局",
-  'settings.autoAccept.off': "关闭",
-  'settings.autoAccept.hextech': "海克斯大乱斗",
-  'settings.autoAccept.all': "所有队列",
-  'settings.autoAcceptNote': "找到对局后立即接受。你拒绝过的对局不会再接受。",
   'gold.label': "团队装备价值",
   // TFT mode
   'rail.game': '游戏',

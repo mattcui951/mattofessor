@@ -13,7 +13,7 @@ const CONTROLS = [
   // Appearance
   'themeCard', 'appearance.open', 'zoom.out', 'zoom.in', 'zoom.reset',
   // Champion select
-  'settings.openInChampSelect', 'settings.autoAccept', 'settings.autoRunes', 'settings.autoItems',
+  'settings.openInChampSelect', 'settings.autoRunes', 'settings.autoItems',
   // In game
   'settings.hotkeyOverlay', 'settings.hotkeySpells', 'settings.showDuringLoading', 'panel.size', 'panel.opacity', 'panel.opacityTheme',
   'panel.goldDiff', 'settings.spellsOnStart', 'panel.lockSpells', 'panel.resetSpells', 'settings.tftCardOnStart',

@@ -941,11 +941,6 @@ export const en = {
   'panel.resetSpells': "Put the spell timers back",
   'panel.goldDiff': "Team gold while Tab is held",
   'panel.goldDiffNote': "Each team's item value at the top of the game, and how far ahead or behind your team is. Not over a Full screen game.",
-  'settings.autoAccept': "Accept the match by itself",
-  'settings.autoAccept.off': "Off",
-  'settings.autoAccept.hextech': "Hextech ARAM",
-  'settings.autoAccept.all': "Every queue",
-  'settings.autoAcceptNote': "Accepts as soon as the match is found. A match you declined is left alone.",
   'gold.label': "Team item value",
   // TFT mode
   'rail.game': "Game",

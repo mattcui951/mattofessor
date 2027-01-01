@@ -82,7 +82,7 @@ During a TFT game the reference card of the comp you pinned can open; apart from
 
 ### Small things
 
-Accepts the ready check by itself if you want (off, Hextech ARAM only, or every queue). Hold Tab in game to see each team's item value and the gap. Set the in-game windows' opacity, and lock the spell timers in place.
+Hold Tab in game to see each team's item value and the gap. Set the in-game windows' opacity, and lock the spell timers in place.
 
 ## Install
 

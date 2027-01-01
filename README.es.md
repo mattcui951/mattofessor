@@ -82,7 +82,7 @@ Durante una partida de TFT puede abrirse la tarjeta de referencia de la composic
 
 ### Pequeños detalles
 
-Acepta la partida encontrada por sí solo si quieres (desactivado, solo ARAM: Caos o todas las colas). Mantén Tab en partida para ver el valor en objetos de cada equipo y la diferencia. Ajusta la opacidad de las ventanas en partida y fija los temporizadores de hechizos en su sitio.
+Mantén Tab en partida para ver el valor en objetos de cada equipo y la diferencia. Ajusta la opacidad de las ventanas en partida y fija los temporizadores de hechizos en su sitio.
 
 ## Instalación
 

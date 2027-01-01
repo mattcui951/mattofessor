@@ -48,8 +48,6 @@ pub struct Settings {
     pub overlay_size: String,
     /// Shows the Hextech ARAM build editor on the Builds page.
     pub admin: bool,
-    /// Accept the ready check by itself: "off", "hextech" (Hextech ARAM queues only) or "all".
-    pub auto_accept: String,
     /// Opacity of the in-game windows' backgrounds, 0.3-1; 0 uses the theme's own.
     pub overlay_opacity: f64,
     /// The spell timers stay where they are (no dragging by their header).
@@ -88,7 +86,6 @@ impl Default for Settings {
             match_density: "detailed".into(),
             overlay_size: "regular".into(),
             admin: false,
-            auto_accept: "off".into(),
             overlay_opacity: 0.0,
             lock_spells: false,
             gold_diff: true,
@@ -135,6 +132,17 @@ mod tests {
     }
 
     #[test]
+    fn ignores_obsolete_match_settings_without_resetting_preferences() {
+        for value in [serde_json::json!("all"), serde_json::json!("hextech"), serde_json::json!(true)] {
+            let old = serde_json::json!({"autoAccept": value, "language": "fr", "autoImportItems": true});
+            let s = Settings::parse(&old.to_string()).unwrap();
+            assert_eq!(s.language, "fr");
+            assert!(s.auto_import_items);
+            assert!(serde_json::to_value(s).unwrap().get("autoAccept").is_none());
+        }
+    }
+
+    #[test]
     fn missing_fields_take_defaults() {
         let s: Settings = serde_json::from_str(r#"{"language":"zh"}"#).unwrap();
         assert_eq!(s.language, "zh");
@@ -145,7 +153,6 @@ mod tests {
         assert_eq!(s.match_view, "overview");
         assert_eq!((s.match_text.as_str(), s.match_density.as_str()), ("medium", "detailed"));
         assert_eq!(s.overlay_size, "regular");
-        assert_eq!(s.auto_accept, "off", "never accepts a game unless asked");
         assert!(s.gold_diff && !s.lock_spells);
         assert!(s.tft_card_on_start && s.tft_card_pos.is_none());
         assert_eq!(s.overlay_opacity, 0.0, "the theme's opacity");

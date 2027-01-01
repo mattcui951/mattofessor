@@ -82,7 +82,7 @@ Pendant une partie de TFT, la carte de référence de la compo que vous avez ép
 
 ### Petits plus
 
-Accepte la partie trouvée tout seul si vous le voulez (désactivé, ARAM du chaos seulement ou toutes les files). Maintenez Tab en partie pour voir la valeur des objets de chaque équipe et l'écart. Réglez l'opacité des fenêtres en jeu et verrouillez la place des minuteurs de sorts.
+Maintenez Tab en partie pour voir la valeur des objets de chaque équipe et l'écart. Réglez l'opacité des fenêtres en jeu et verrouillez la place des minuteurs de sorts.
 
 ## Installation
 

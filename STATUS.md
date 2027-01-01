@@ -273,6 +273,10 @@ Version: 1.0.48
 
 ## Recently done
 
+- Ready checks (2026-12-31, unreleased) are left to the player in every queue. Older settings
+  files keep the other preferences. After a debug build, run `python tools/check_ready_check.py`
+  to replay repeated checks against a local stand-in with both old options enabled in turn.
+
 - Honest save and pin results (2026-12-31, not released): "Board saved" shows only after the board is
   stored; a failed write leaves boards and comp lists as they were, saved boards or lists that cannot
   be read say so and are read again before the next save, and stored text that is no board or list
@@ -474,7 +478,6 @@ Version: 1.0.48
     builds by first item) import one set per other style; the main set names its own style; titles
     and blocks in the client's language (`words`, were English only); shares are each route's
     share of players. Re-import replaces this champion's sets only (`ours`).
-  - Auto-accept (Settings > Behavior: off / Hextech ARAM / every queue; default off).
   - Team gold while Tab is held (`gold.rs`, `overlay/Gold.svelte`, `core::gold_rect`): Tab read
     by polling (no hook), only while the game has focus; items x Data Dragon gold; placed beside
     Hextech ARAM's top timer per Huya's measurements.
@@ -485,8 +488,7 @@ Version: 1.0.48
   - In-game windows' opacity setting over the theme's; spell timers lock (header button too) and
     reset. Mock: `--ready-check`. Dev bridge: `/demo_pick`, `/demo_click`, `/demo_close`,
     `/show_gold`; `/demo_game` also sets the game's live data.
-  - Verified with the dev app: auto-accept against a stand-in client (accepted 0.5-1.2 s after
-    the check opened), item sets written to a stand-in zh_CN client (Jax: 2 sets, Chinese, re-import
+  - Verified with the dev app: item sets written to a stand-in zh_CN client (Jax: 2 sets, Chinese, re-import
     keeps 2), a demo pick taken from a click (a click under the card ignored), every view in the
     browser preview. Not verified: a real game (Tab polling and focus, the gold strip's place
     over the real HUD, a real click on real cards and the card face bounds `CARD_W` /

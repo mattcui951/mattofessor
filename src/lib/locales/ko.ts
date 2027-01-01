@@ -940,11 +940,6 @@ export const ko: Dict = {
   'panel.resetSpells': "스펠 타이머를 원래 위치로",
   'panel.goldDiff': "Tab을 누르는 동안 팀 골드 표시",
   'panel.goldDiffNote': "게임 상단에 양 팀의 아이템 가치와 우리 팀이 얼마나 앞서거나 뒤처졌는지 표시합니다. 전체 화면에서는 표시되지 않습니다.",
-  'settings.autoAccept': "매치 자동 수락",
-  'settings.autoAccept.off': "끔",
-  'settings.autoAccept.hextech': "무작위 총력전: 아수라장",
-  'settings.autoAccept.all': "모든 큐",
-  'settings.autoAcceptNote': "매치가 잡히면 바로 수락합니다. 거절한 매치는 그대로 둡니다.",
   'gold.label': "팀 아이템 가치",
   // TFT mode
   'rail.game': "게임",

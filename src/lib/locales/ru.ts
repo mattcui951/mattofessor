@@ -940,11 +940,6 @@ export const ru: Dict = {
   'panel.resetSpells': "Вернуть таймеры на место",
   'panel.goldDiff': "Золото команд, пока зажат Tab",
   'panel.goldDiffNote': "Стоимость предметов каждой команды вверху экрана и насколько ваша команда впереди или позади. Не поверх полноэкранной игры.",
-  'settings.autoAccept': "Принимать матч самому",
-  'settings.autoAccept.off': "Нет",
-  'settings.autoAccept.hextech': "ARAM: Хаос",
-  'settings.autoAccept.all': "Все очереди",
-  'settings.autoAcceptNote': "Принимает, как только матч найден. Отклонённый вами матч не трогает.",
   'gold.label': "Стоимость предметов команды",
   // TFT mode
   'rail.game': "Игра",

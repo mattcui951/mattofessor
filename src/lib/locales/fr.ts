@@ -940,11 +940,6 @@ export const fr: Dict = {
   'panel.resetSpells': "Remettre les minuteurs à leur place",
   'panel.goldDiff': "Or des équipes en maintenant Tab",
   'panel.goldDiffNote': "La valeur des objets de chaque équipe en haut du jeu, et l'avance ou le retard de votre équipe. Pas par-dessus une partie en plein écran.",
-  'settings.autoAccept': "Accepter la partie tout seul",
-  'settings.autoAccept.off': "Non",
-  'settings.autoAccept.hextech': "ARAM du chaos",
-  'settings.autoAccept.all': "Toutes les files",
-  'settings.autoAcceptNote': "Accepte dès que la partie est trouvée. Une partie que vous avez refusée n'est pas touchée.",
   'gold.label': "Valeur des objets de l'équipe",
   // TFT mode
   'rail.game': "Jeu",
