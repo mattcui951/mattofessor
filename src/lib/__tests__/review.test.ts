@@ -175,6 +175,25 @@ describe('post-game review', () => {
     expect(r.frequent).toBeUndefined();
   });
 
+  it('tells a death without a champion kill from one whose killer could not be read', () => {
+    const tl = timeline();
+    const kill = tl.frames[2].events[2];
+    kill.killerId = 0;
+    expect(analyze(match(), 'private7', tl)!.deaths[1]).toMatchObject({ killer: null, uncredited: true });
+    delete kill.killerId;
+    expect(analyze(match(), 'private7', tl)!.deaths[1]).toMatchObject({ killer: null, uncredited: false });
+  });
+
+  it('runs the chart to the end of the game, or to a later sample or death', () => {
+    const g = match();
+    expect(analyze(g, 'private7', timeline())!.end).toBe(120020);
+    const tl = timeline();
+    tl.frames[2].events[2].timestamp = 125000;
+    expect(analyze(g, 'private7', tl)!.end).toBe(125000);
+    g.gameDuration = 170;
+    expect(analyze(g, 'private7', tl)!.end).toBe(170000);
+  });
+
   it('names the chosen runes, the final slots without the trinket, and the damage split', () => {
     const game = match();
     const me = game.participants[1];

@@ -3,7 +3,8 @@ import type { FullGame, GameRow, StaticData } from './types';
 type Event = {
   type: 'CHAMPION_KILL' | 'ELITE_MONSTER_KILL';
   timestamp: number;
-  killerId: number;
+  /** 0 when no champion got the kill. Left out when the client's value could not be read. */
+  killerId?: number;
   victimId?: number;
   assistingParticipantIds?: number[] | null;
   monsterType?: string;
@@ -14,7 +15,7 @@ export type Timeline = {
     participantFrames: Record<string, { totalGold: number }>;
     events: Event[];
   }[];
-  /** A frame could not be read and was left out. */
+  /** A frame, or a kill or objective in one, could not be read in full. */
   skipped?: boolean;
 };
 type Player = FullGame['participants'][number];
@@ -111,7 +112,7 @@ export function analyze(game: FullGame, puuid: string, timeline: Timeline | null
     const alliesDeadInPrior15s = kills.filter((k) => k.timestamp < e.timestamp && e.timestamp - k.timestamp <= 15000
       && k.victimId !== pid && allies.some((p) => p.participantId === k.victimId)).length;
     return {
-      timestamp: e.timestamp, killer: killer?.championId ?? null, assists: assists.map((p) => p.championId),
+      timestamp: e.timestamp, killer: killer?.championId ?? null, uncredited: e.killerId === 0, assists: assists.map((p) => p.championId),
       alliesDeadInPrior15s, objective,
     };
   });
@@ -120,8 +121,10 @@ export function analyze(game: FullGame, puuid: string, timeline: Timeline | null
     || samples.length < 2 || samples.length !== frames.length
     || samples.some((s, i) => i > 0 && s.timestamp - samples[i - 1].timestamp > 65000)
     || samples[0].timestamp > 65000 || samples[samples.length - 1].timestamp < game.gameDuration * 1000 - 65000;
+  // The last sample can be missing, so the chart runs to the end of the game and never cuts off a death.
+  const end = Math.max(game.gameDuration * 1000, samples.at(-1)?.timestamp ?? 0, deaths.at(-1)?.timestamp ?? 0);
   return {
-    me, allies, enemies, rival, stats, samples, deaths, solo, frequent, partial,
+    me, allies, enemies, rival, stats, samples, deaths, solo, frequent, partial, end,
     damageTakenPct: damageMix(me.stats),
   };
 }

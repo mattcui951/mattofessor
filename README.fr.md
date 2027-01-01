@@ -19,7 +19,7 @@ Un assistant local pour League of Legends sous Windows et macOS qui remplace Por
 
 Votre rang en solo/duo et en flexible (ou celui de n'importe quel Riot ID), vos rangs passés, vos étiquettes, champions les plus joués, rôles, maîtrise et historique des parties, avec le détail complet des 10 joueurs de chaque partie (objets et or, ou dégâts infligés, subis, atténués et soins).
 
-Ouvrez **Analyse** sur vos parties normales ou classées de la Faille pour consulter les écarts d’or, les morts, les runes et les objets finaux. Seules les données de votre client League sont utilisées.
+Ouvrez **Analyse** sur vos parties normales (Partie accélérée et Partie rapide comprises) ou classées de la Faille pour consulter les écarts d’or, les morts, les runes et les objets finaux. Seules les données de votre client League sont utilisées.
 
 <p align="center"><img src="docs/screenshots/profile.png" alt="Profil et historique" width="900"></p>
 

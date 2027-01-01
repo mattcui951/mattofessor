@@ -17,6 +17,7 @@
   let error = $state<string | null>(null);
   let opponent = $state<number>();
   let index = $state(0);
+  let panel = $state<HTMLElement>();
   const review = $derived(analyze(game, puuid, timeline, opponent));
   const runes = $derived(review && runeNames(review.me, dd.data));
   const mix = $derived(review?.damageTakenPct);
@@ -27,7 +28,11 @@
     loading = true;
     error = null;
     const key = `timeline:${game.gameId}`;
-    if (retry) forget(key);
+    if (retry) {
+      forget(key);
+      // The retry button goes away while loading: keep the keyboard focus in the panel.
+      panel?.focus({ preventScroll: true });
+    }
     try {
       timeline = await cached(key, FOREVER, () => api.gameTimeline(game.gameId));
       index = 0;
@@ -45,7 +50,7 @@
 {#if !review || !runes}
   <p>{t('match.loadFailed')}</p>
 {:else}
-  <section class="review" aria-label={t('review.open')}>
+  <section class="review" tabindex="-1" bind:this={panel} aria-label={t('review.open')}>
     <div class="stats">
       <div class="who">
         <Img src={champIcon(review.me.championId)} size={34} />
@@ -84,7 +89,7 @@
                 <Img src={champIcon(death.killer)} size={22} />
                 <b>{t('review.killer', champName(death.killer))}</b>
               {:else}
-                {t('review.execute')}
+                {t(death.uncredited ? 'review.execute' : 'review.killerUnknown')}
               {/if}
               {#if death.assists.length}
                 <span>{t('review.assists', death.assists.map(champName).join(' · '))}</span>

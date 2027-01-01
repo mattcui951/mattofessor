@@ -389,7 +389,34 @@ async function review(browser) {
   await patchy.waitForFunction((was) => { const n = document.querySelector('section.review .notice'); return n && n.textContent !== was; }, incomplete);
   assert.equal(asked.filter((c) => c === 'timeline').length, 2, 'retry did not ask for the timeline again');
   assert.ok(await patchy.locator('section.review .plot').isVisible(), 'a failed retry took the chart away');
+  assert.ok(await patchy.evaluate(() => !!document.activeElement.closest('section.review')), 'retry lost the keyboard focus');
   await patchy.close();
+
+  // Deaths after the last gold sample keep their own place, and the cursor follows the pointer to the sample under it.
+  const late = [2_341_000, 2_395_000].map((timestamp) => ({ type: 'CHAMPION_KILL', timestamp, killerId: 7, victimId: 1, assistingParticipantIds: [] }));
+  const cut = { frames: timeline.frames.slice(0, 40).map((f, m) => (m === 39 ? { ...f, events: late } : f)) };
+  const ending = await open(browser, {}, 0, false, { data: { timeline: cut } });
+  await ending.locator('.review-btn').first().click();
+  await ending.locator('section.review .plot').waitFor();
+  const lines = await ending.locator('section.review .plot line[stroke="var(--death)"]').evaluateAll((all) => all.map((l) => Number(l.getAttribute('x1'))));
+  assert.deepEqual(lines.slice(-2).map(Math.round), late.map((e) => Math.round(e.timestamp / 2_399_000 * 600)), 'a late death is at the wrong time');
+  await ending.close();
+
+  // A real game's last sample comes at its end, not a full minute after the one before. The pointer, a click and the keys agree.
+  const short = { frames: [...timeline.frames.slice(0, 31), { ...timeline.frames[31], timestamp: 1_805_000 }] };
+  const clicked = await open(browser, {}, 0, false, { data: { timeline: short } });
+  await clicked.locator('.review-btn').first().click();
+  const range = clicked.locator('section.review .plot input');
+  const box = await range.boundingBox();
+  const time = async () => (await range.getAttribute('aria-valuetext')).slice(0, 5);
+  await clicked.mouse.move(box.x + box.width * 1200 / 1805, box.y + 20);
+  assert.equal(await time(), '20:00');
+  await clicked.mouse.down();
+  await clicked.mouse.up();
+  assert.equal(await time(), '20:00', 'a click shows another minute than the one under the pointer');
+  await clicked.keyboard.press('ArrowRight');
+  assert.equal(await time(), '21:00', 'the arrow key does not go on from the clicked minute');
+  await clicked.close();
 
   // The game itself cannot be loaded: the opened row says so.
   const lost = await open(browser, {}, 0, false, { data: { game: null } });
