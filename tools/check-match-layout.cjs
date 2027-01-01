@@ -2,6 +2,7 @@
 // The Appearance page's preview follows the two controls and draws its sample as the real pages do.
 // History rows, the opened match and the live rows at every text size and density: nothing may leave its cell
 // or overlap a neighbour, a mixed Rift / Mayhem list keeps its columns, no text under 12px from medium up.
+// The post-game review: only on the player's own Rift games, one timeline request and only after a click, retry works.
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
@@ -346,7 +347,10 @@ async function review(browser) {
   assert.equal(await page.locator('.detail .pl').count(), 0, 'the scoreboard shows under the review');
   await panel.locator('.times button').nth(1).click();
   assert.equal(await panel.locator('.times button').nth(1).getAttribute('aria-pressed'), 'true');
+  const gold = panel.locator('.value strong');
+  const team = await gold.textContent();
   await panel.locator('select').selectOption({ index: 2 });
+  assert.notEqual(await gold.textContent(), team, 'comparing with an enemy left the team gold');
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     const spill = await panel.evaluate((el) => [...el.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).length);
@@ -371,6 +375,27 @@ async function review(browser) {
   await offline.locator('section.review .notice button').waitFor();
   assert.ok(await offline.locator('section.review .setup').isVisible());
   await offline.close();
+
+  // Retry asks again (a finished game is otherwise kept for the session) and a failed retry keeps the chart.
+  const data = { timeline: { ...timeline, skipped: true } };
+  const asked = [];
+  const patchy = await open(browser, {}, 0, false, { data, calls: asked });
+  await patchy.locator('.review-btn').first().click();
+  const notice = patchy.locator('section.review .notice');
+  await notice.waitFor();
+  const incomplete = await notice.textContent();
+  data.timeline = null;
+  await notice.locator('button').click();
+  await patchy.waitForFunction((was) => { const n = document.querySelector('section.review .notice'); return n && n.textContent !== was; }, incomplete);
+  assert.equal(asked.filter((c) => c === 'timeline').length, 2, 'retry did not ask for the timeline again');
+  assert.ok(await patchy.locator('section.review .plot').isVisible(), 'a failed retry took the chart away');
+  await patchy.close();
+
+  // The game itself cannot be loaded: the opened row says so.
+  const lost = await open(browser, {}, 0, false, { data: { game: null } });
+  await lost.locator('.review-btn').first().click();
+  await lost.locator('.detail .err').waitFor();
+  await lost.close();
   console.log('review passed');
 }
 

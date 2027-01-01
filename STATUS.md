@@ -275,9 +275,9 @@ Version: 1.0.49
 
 - Post-game review (2027-01-01). The player's own normal and ranked Rift games have a Review button:
   gold differences, deaths with the events around them, both line-ups, runes, final items and a
-  practice goal, from the League client only. AI coaching was split off for a later pull request.
+  practice goal, from the League client only.
   Checked by unit tests and `tools/check-match-layout.cjs` (browser preview, made-up games). Not
-  verified since the split: a real game's timeline in the installed app, and macOS.
+  verified: a real game's timeline in the installed app, and macOS.
 
 - Ready checks (2026-12-31, released in 1.0.49) are left to the player in every queue. Older settings
   files keep the other preferences. After a debug build, run `python tools/check_ready_check.py`

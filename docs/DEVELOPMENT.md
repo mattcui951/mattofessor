@@ -78,14 +78,17 @@ the ref files from the index and `?tftrefoff` sets the kill switch. The pinned c
 
 ### Test the post-game review
 
-On your own profile, choose **Review** beside a completed Summoner's Rift normal or ranked game.
-The League client supplies the full match and `/lol-match-history/v1/game-timelines/{gameId}`. Only
-the minute gold samples, kills, dragons and Barons are kept, for this session. A frame that cannot
-be read is skipped; an incomplete timeline is labelled and has a retry button. Gold markers show
-the nearest sample. The lead change is the largest change of sign of at least 500 gold over about
-two minutes. Lane labels can be ambiguous, so the player can compare with any enemy. The damage
-split covers all sources over the full game and needs all three damage categories. Item slots are
-the final inventory, not a purchase history.
+On your own profile, choose **Review** beside a completed Summoner's Rift normal or ranked game. The
+League client supplies the full match and `/lol-match-history/v1/game-timelines/{gameId}`. Only the
+minute gold samples, kills, dragons and Barons are kept, for this session. A frame that cannot be
+read is skipped; an incomplete timeline is labelled and has a retry button, and a failed request is
+in the log. The chart opens on team gold, and any enemy can be picked to compare with. The cursor
+and the gold value snap to the nearest sample; the dashed lines are at the exact time of each death.
+A death lists allied deaths in the 15 s before it and the nearest enemy dragon or Baron within 30 s.
+The lead change is the largest change of sign of at least 500 gold over about two minutes. The
+damage split covers all sources over the full game and needs all three damage categories. Item slots
+are the final inventory, not a purchase history. `tools/check-match-layout.cjs` covers the button
+and the panel with made-up games.
 
 ### Test a game without playing
 

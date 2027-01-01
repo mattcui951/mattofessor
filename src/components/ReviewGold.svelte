@@ -47,7 +47,7 @@
         <line x1="0" x2="600" y1={row} y2={row} stroke="var(--seam)" />
       {/each}
       <line x1="0" x2="600" y1={y(0)} y2={y(0)} stroke="var(--text-3)" stroke-dasharray="4 4" />
-      <polygon points="0,{y(0)} {path} 600,{y(0)}" fill="var(--objective)" opacity=".10" />
+      <polygon points="{x(points[0].time)},{y(0)} {path} 600,{y(0)}" fill="var(--objective)" opacity=".10" />
       <polyline points={path} fill="none" stroke="var(--objective)" stroke-width="2" vector-effect="non-scaling-stroke" />
       {#each review.deaths as d}
         <line x1={x(d.timestamp)} x2={x(d.timestamp)} y1="0" y2="118" stroke="var(--death)" stroke-dasharray="2 4" opacity=".6" />
@@ -60,10 +60,10 @@
       oninput={(e) => cursor = points[e.currentTarget.valueAsNumber].time}
       onpointermove={(e) => cursor = (e.offsetX / e.currentTarget.clientWidth) * end}
       onblur={() => cursor = null}
-      onpointerleave={() => cursor = null} />
+      onpointerleave={(e) => { if (e.currentTarget !== document.activeElement) cursor = null; }} />
   </div>
   <div class="axis num">
-    <span>{clock(points[0].time)}</span>
+    <span>{clock(0)}</span>
     <span>{clock(end / 2)}</span>
     <span>{clock(end)}</span>
   </div>

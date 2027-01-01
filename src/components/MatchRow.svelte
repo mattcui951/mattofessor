@@ -18,6 +18,8 @@
   let reviewing = $state(false);
   let reviewed = $state(false);
   const canReview = $derived(canReviewMatch(g, own));
+  /** The row can stop being the player's own (another account signs in): then the scoreboard shows. */
+  const showReview = $derived(reviewing && canReview);
   let full = $state<FullGame | null>(null);
   let error = $state<string | null>(null);
   let scores = $state<PlayerScore[]>([]);
@@ -33,7 +35,7 @@
   });
 
   async function toggle(review = false) {
-    open = !open || reviewing !== review;
+    open = !open || showReview !== review;
     reviewing = review;
     if (review) reviewed = true;
     if (open && !full) {
@@ -103,7 +105,7 @@
 <div class="match {tone}" class:open class:own>
   <div class="summary">
     <div class="line-wrap">
-      <button class="line" onclick={() => toggle()} aria-expanded={open && !reviewing}>
+      <button class="line" onclick={() => toggle()} aria-expanded={open && !showReview}>
         <i class="bar"></i>
         <div class="res" title={`${result} · ${ago(g.created)} · ${duration(g.duration)}\n${queueName(g.queueId)}`}>
           <b>{result}</b>
@@ -144,7 +146,7 @@
       </button>
     </div>
     {#if canReview}
-      <button class="review-btn" onclick={() => toggle(true)} aria-expanded={open && reviewing} title={t('review.open')} aria-label={t('review.open')}>
+      <button class="review-btn" onclick={() => toggle(true)} aria-expanded={open && showReview} title={t('review.open')} aria-label={t('review.open')}>
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
           <path d="M2 2v12h12M4 10l3-4 3 2 4-6" />
         </svg>
@@ -154,7 +156,7 @@
   </div>
 
   {#if reviewed && full && canReview}
-    <div hidden={!open || !reviewing}>
+    <div hidden={!open || !showReview}>
       <div class="detail">
         {#key puuid}
           <MatchReview game={full} {puuid} />
@@ -162,7 +164,7 @@
       </div>
     </div>
   {/if}
-  {#if open && (!reviewing || !full)}
+  {#if open && (!showReview || !full)}
     <div class="detail">
       {#if error}
         <p class="err">{t('match.loadFailed')} <span>{error}</span></p>

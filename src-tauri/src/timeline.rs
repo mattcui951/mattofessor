@@ -4,12 +4,22 @@ use serde_json::{json, Value};
 
 #[tauri::command]
 pub async fn game_timeline(game_id: u64) -> Result<Value, String> {
-    let client = crate::lcu::require().map_err(|_| "offline")?;
+    let client = crate::lcu::require().map_err(|e| format!("{e:#}"))?;
     let value = client
         .get_value(&format!("/lol-match-history/v1/game-timelines/{game_id}"))
         .await
-        .map_err(|_| "unavailable")?;
-    compact(value).ok_or_else(|| "unavailable".into())
+        .map_err(|e| failed(game_id, &format!("{e:#}")))?;
+    let timeline = compact(value).ok_or_else(|| failed(game_id, "fewer than two readable frames"))?;
+    if timeline["skipped"] == true {
+        log::warn!("timeline {game_id}: unreadable frames left out");
+    }
+    Ok(timeline)
+}
+
+/// Logs why a timeline did not load. The player reads a coded reason (`err.*`), not the raw answer.
+fn failed(game_id: u64, why: &str) -> String {
+    log::warn!("timeline {game_id}: {why}");
+    if why.starts_with("[client-") { why.into() } else { format!("[no-timeline] {why}") }
 }
 
 /// Keeps only the minute samples and events the panel uses. A frame that cannot be read is left
@@ -81,16 +91,25 @@ mod tests {
                 {"type": "CHAMPION_KILL", "timestamp": 3, "victimId": 5, "assistingParticipantIds": []},
                 {"type": "ELITE_MONSTER_KILL", "timestamp": 4, "monsterType": "DRAGON", "killerId": 5},
                 {"type": "ELITE_MONSTER_KILL", "timestamp": 5, "monsterType": "OTHER"},
-                {"type": "CHAMPION_KILL", "timestamp": 6}
+                {"type": "CHAMPION_KILL", "timestamp": 6},
+                {"type": "CHAMPION_KILL", "timestamp": "7", "victimId": 3},
+                {"type": "ELITE_MONSTER_KILL", "timestamp": 8, "monsterType": "BARON_NASHOR", "killerId": "x"}
             ]
         });
         let compacted = compact(json!({"frames": [frame, frame]})).unwrap();
         let first = &compacted["frames"][0];
         assert_eq!(first["participantFrames"], json!({"1": {"totalGold": 400}}));
-        assert_eq!(first["events"].as_array().unwrap().len(), 3);
+        assert_eq!(first["events"].as_array().unwrap().len(), 4);
         assert!(first["events"][0].get("assistingParticipantIds").is_none());
         assert_eq!(first["events"][1]["assistingParticipantIds"], json!([]));
         assert_eq!(first["events"][2]["monsterType"], "DRAGON");
+        assert_eq!(first["events"][3], json!({"type": "ELITE_MONSTER_KILL", "timestamp": 8, "monsterType": "BARON_NASHOR"}));
+    }
+
+    #[test]
+    fn a_failed_request_keeps_the_client_codes_and_names_the_rest() {
+        assert_eq!(failed(1, "[client-unreachable] timed out"), "[client-unreachable] timed out");
+        assert_eq!(failed(1, "404 Not Found"), "[no-timeline] 404 Not Found");
     }
 
     #[test]

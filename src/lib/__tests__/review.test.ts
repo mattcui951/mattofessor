@@ -8,7 +8,7 @@ function catalog(): StaticData {
     id, { key: 'C' + id, name: 'Champ' + id, alias: '', tags: [] },
   ]));
   const item = (name: string) => ({
-    name, gold: 100, boots: false, legendary: false, aram: false, aramLegendary: false, classes: [], desc: 'private',
+    name, gold: 100, boots: false, legendary: false, aram: false, aramLegendary: false, classes: [], desc: '',
   });
   return {
     version: '16.24.1', locale: 'en_US', champions, spells: {},
@@ -26,7 +26,6 @@ function match(): FullGame {
   // Red side, shuffled participant order.
   const participants = [5, 7, 3, 9].map((id) => ({
     participantId: id, championId: id * 10, teamId: id > 5 ? 200 : 100, spell1Id: 4, spell2Id: 12,
-    timeline: { lane: id === 3 || id === 7 ? 'MIDDLE' : 'TOP', role: 'SOLO' },
     stats: {
       win: id < 6, kills: id === 7 ? 1 : 3, deaths: 2, assists: 1, totalMinionsKilled: 10,
       neutralMinionsKilled: 2, totalDamageDealtToChampions: id === 7 ? 400 : 600,
@@ -35,7 +34,7 @@ function match(): FullGame {
   return {
     gameId: 999, gameDuration: 120, queueId: 420, gameMode: 'CLASSIC', participants, teams: [],
     participantIdentities: participants.map(({ participantId }) => ({
-      participantId, player: { puuid: 'private' + participantId, gameName: 'SECRET', tagLine: 'PRIVATE' },
+      participantId, player: { puuid: 'private' + participantId, gameName: 'Player', tagLine: 'EUW' },
     })),
   };
 }
@@ -61,20 +60,22 @@ function timeline(): Timeline {
 
 describe('post-game review', () => {
   it('only offers reviews for personal, non-remake Rift normal and ranked games', () => {
-    const row = { queueId: 420, mode: 'CLASSIC', mapId: 11, remake: false };
-    expect(canReviewMatch(row, true)).toBe(true);
+    const row = { queueId: 420, mapId: 11, remake: false };
+    for (const queueId of [400, 420, 430, 440, 480, 490]) expect(canReviewMatch({ ...row, queueId }, true)).toBe(true);
     expect(canReviewMatch(row, false)).toBe(false);
     expect(canReviewMatch({ ...row, remake: true }, true)).toBe(false);
     expect(canReviewMatch({ ...row, queueId: 0 }, true)).toBe(false);
-    expect(canReviewMatch({ ...row, mode: 'ARAM', mapId: 12 }, true)).toBe(false);
+    expect(canReviewMatch({ ...row, queueId: 450 }, true)).toBe(false);
+    expect(canReviewMatch({ ...row, mapId: 12 }, true)).toBe(false);
   });
 
   it('uses participant identities, own team and minute timestamps for gold and statistics', () => {
     const r = analyze(match(), 'private7', timeline())!;
     expect(r.partial).toBe(false);
     expect(r.stats).toMatchObject({ kills: 1, deaths: 2, assists: 1, csPerMin: 6, killParticipationPct: 50, damageSharePct: 40 });
-    expect(r.rival?.championId).toBe(30);
-    expect(r.samples.map((s) => [s.team, s.vsOpponent])).toEqual([[-200, -300], [200, 100], [400, 300]]);
+    expect(r.rival).toBeUndefined();
+    expect(r.samples.map((s) => [s.team, s.vsOpponent])).toEqual([[-200, null], [200, null], [400, null]]);
+    expect(analyze(match(), 'private7', timeline(), 3)!.samples.map((s) => s.vsOpponent)).toEqual([-300, 100, 300]);
     expect(analyze(match(), 'private7', timeline(), 5)!.samples[1].vsOpponent).toBe(0);
     expect(analyze(match(), 'private7', timeline(), 9)!.rival).toBeUndefined();
     expect(analyze(match(), 'missing', timeline())).toBeNull();
@@ -114,10 +115,9 @@ describe('post-game review', () => {
     expect(analyze(g, 'private7', tl)!.deaths).toHaveLength(1);
   });
 
-  it('does not invent a matchup, a death or a percentage for a scoreless team', () => {
+  it('does not invent a death or a percentage for a scoreless team', () => {
     const g = match();
     for (const p of g.participants) {
-      p.timeline = undefined;
       p.stats = { deaths: 0, kills: 0 };
     }
     const tl = timeline();
@@ -139,6 +139,40 @@ describe('post-game review', () => {
     expect(r.deaths).toHaveLength(1);
     // The first or last frame leaves no gap between the others.
     expect(analyze(match(), 'private7', { ...timeline(), skipped: true })!.partial).toBe(true);
+  });
+
+  it('calls a timeline partial for each thing that can be missing', () => {
+    const partial = (edit: (g: FullGame, tl: Timeline) => void) => {
+      const g = match();
+      for (const p of g.participants) Object.assign(p.stats, { kills: 0, deaths: 0 });
+      const tl = timeline();
+      tl.frames.forEach((f) => f.events = []);
+      edit(g, tl);
+      return analyze(g, 'private7', tl)!.partial;
+    };
+    expect(partial(() => {})).toBe(false);
+    expect(partial((g) => g.participants[1].stats.deaths = 1)).toBe(true);
+    expect(partial((g) => g.participants[1].stats.kills = 1)).toBe(true);
+    expect(partial((_, tl) => tl.frames.splice(1, 1))).toBe(true); // a gap
+    expect(partial((g) => g.gameDuration = 300)).toBe(true); // ends early
+    expect(partial((_, tl) => tl.frames.forEach((f) => f.timestamp += 70000))).toBe(true); // starts late
+    expect(partial((_, tl) => tl.frames.push({ timestamp: 121000, participantFrames: {}, events: [] }))).toBe(true);
+  });
+
+  it('keeps to the time windows around a death, and the nearest enemy objective', () => {
+    const kill = (timestamp: number, killerId: number, victimId: number, assistingParticipantIds: number[] = []) =>
+      ({ type: 'CHAMPION_KILL' as const, timestamp, killerId, victimId, assistingParticipantIds });
+    const dragon = (timestamp: number) => ({ type: 'ELITE_MONSTER_KILL' as const, timestamp, killerId: 5, monsterType: 'DRAGON' });
+    const tl = timeline();
+    // Of the other deaths only the ally's at 35000 counts: not one too early, one after, or an enemy's.
+    tl.frames[1].events = [kill(50000, 3, 7), kill(50100, 5, 9), kill(49000, 9, 5), kill(35000, 5, 9), kill(34999, 5, 9),
+      dragon(20000), dragon(60000)];
+    tl.frames[2].events = [kill(100000, 0, 7, [5]), dragon(70000)];
+    const r = analyze(match(), 'private7', tl)!;
+    expect(r.deaths[0]).toMatchObject({ killer: 30, alliesDeadInPrior15s: 1, objective: { timestamp: 60000 } });
+    expect(r.deaths[1]).toMatchObject({ killer: null, assists: [50], objective: { timestamp: 70000 } });
+    expect(r.solo).toEqual([]); // the others' unassisted kills are not yours
+    expect(r.frequent).toBeUndefined();
   });
 
   it('names the chosen runes, the final slots without the trinket, and the damage split', () => {
@@ -167,5 +201,10 @@ describe('post-game review', () => {
     expect(leadChange([points[1], { ...points[2], time: points[1].time + 1 }, points[3]])).toBeUndefined();
     expect(leadChange([points[1], points[2], points[4]])).toBeUndefined();
     expect(leadChange(points.slice(2))).toBeUndefined();
+    const at = (...values: number[]) => values.map((value, i) => ({ time: i * 60000, value }));
+    expect(leadChange(at(-249, 0, 250))).toBeUndefined();
+    expect(leadChange(at(-250, 0, 250))).toBeDefined();
+    const big = at(-2000, 0, 2000, 100, -100);
+    expect(leadChange(big)).toEqual({ from: big[0], to: big[2] });
   });
 });

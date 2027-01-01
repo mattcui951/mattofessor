@@ -341,7 +341,6 @@ export type FullGame = {
     teamId: number;
     spell1Id: number;
     spell2Id: number;
-    timeline?: { lane?: string; role?: string };
     stats: Record<string, number | boolean>;
   }[];
   teams: { teamId: number; win: string | boolean }[];

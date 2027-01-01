@@ -7,12 +7,14 @@
   import { champIcon, champName, dd, itemIcon, itemName } from '../lib/dd.svelte';
   import { dec } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
+  import { errorText } from '../lib/state.svelte';
   import { analyze, clock, finalItemIds, runeNames, type Timeline } from '../lib/review';
   import type { FullGame } from '../lib/types';
 
   let { game, puuid }: { game: FullGame; puuid: string } = $props();
   let timeline = $state.raw<Timeline | null>(null);
   let loading = $state(true);
+  let error = $state<string | null>(null);
   let opponent = $state<number>();
   let index = $state(0);
   const review = $derived(analyze(game, puuid, timeline, opponent));
@@ -23,13 +25,15 @@
 
   async function load(retry = false) {
     loading = true;
+    error = null;
     const key = `timeline:${game.gameId}`;
     if (retry) forget(key);
     try {
       timeline = await cached(key, FOREVER, () => api.gameTimeline(game.gameId));
       index = 0;
-    } catch {
+    } catch (e) {
       // Keep any partial data and the final scoreboard available.
+      error = errorText(e);
     } finally {
       loading = false;
     }
@@ -47,7 +51,6 @@
         <Img src={champIcon(review.me.championId)} size={34} />
         <div>
           <h3>{champName(review.me.championId)}</h3>
-          <span>{t('review.local')}</span>
         </div>
       </div>
       <div>{t('profile.kda')}<strong class="num">{review.stats.kills} / {review.stats.deaths} / {review.stats.assists}</strong></div>
@@ -59,7 +62,7 @@
       <p role="status">{t('common.loading')}</p>
     {:else if review.partial}
       <div class="notice">
-        {t('review.partial')}
+        {error ?? t('review.partial')}
         <button class="btn" onclick={() => load(true)}>{t('common.retry')}</button>
       </div>
     {/if}
@@ -183,7 +186,7 @@
   .stats, .notice { justify-content: space-between; }
   .stats { padding-inline: 4px; font-size: calc(12px * var(--mt, 1)); gap: 10px 18px; }
   .stats strong { display: block; font-size: calc(17px * var(--mt, 1)); }
-  .who span, .focus h3 { color: var(--you); }
+  .focus h3 { color: var(--you); }
   .split, .setup {
     padding: calc(var(--h-pad, 8px) + 6px);
     border: 1px solid var(--seam);

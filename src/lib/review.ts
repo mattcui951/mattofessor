@@ -19,20 +19,10 @@ export type Timeline = {
 };
 type Player = FullGame['participants'][number];
 
-export function canReviewMatch(game: Pick<GameRow, 'queueId' | 'mapId' | 'mode' | 'remake'>, own: boolean) {
-  return own && !game.remake && game.mapId === 11 && game.mode === 'CLASSIC'
+/** Your own finished normal and ranked Rift games. The queue decides, not the mode: Swiftplay (480) has its own. */
+export function canReviewMatch(game: Pick<GameRow, 'queueId' | 'mapId' | 'remake'>, own: boolean) {
+  return own && !game.remake && game.mapId === 11
     && [400, 420, 430, 440, 480, 490].includes(game.queueId);
-}
-
-function comparison(me: Player, enemies: Player[]) {
-  // Only preselect an unambiguous comparison. The client can label several people as jungle.
-  const smite = (p: Player) => p.spell1Id === 11 || p.spell2Id === 11;
-  const candidates = enemies.filter((p) => {
-    if (smite(me) || smite(p)) return smite(me) && smite(p);
-    const lane = me.timeline?.lane;
-    return lane && lane !== 'NONE' && lane === p.timeline?.lane && me.timeline?.role === p.timeline?.role;
-  });
-  return candidates.length === 1 ? candidates[0] : undefined;
 }
 
 function percent(part: number, whole: number) {
@@ -77,7 +67,7 @@ export function analyze(game: FullGame, puuid: string, timeline: Timeline | null
   if (!me || !game.gameDuration) return null;
   const allies = game.participants.filter((p) => p.teamId === me.teamId);
   const enemies = game.participants.filter((p) => p.teamId !== me.teamId);
-  const rival = compareId === undefined ? comparison(me, enemies) : enemies.find((p) => p.participantId === compareId);
+  const rival = enemies.find((p) => p.participantId === compareId);
   const enemy = (id?: number) => enemies.find((p) => p.participantId === id);
   const teamSum = (key: string) => allies.reduce((sum, p) => sum + Number(p.stats[key] ?? 0), 0);
   const stat = (key: string) => Number(me.stats[key] ?? 0);
