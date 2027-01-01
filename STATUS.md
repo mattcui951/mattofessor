@@ -1,7 +1,7 @@
 # Status
 
 Updated: 2027-01-01
-Version: 1.0.49
+Version: 1.0.50
 
 ## In progress
 
@@ -273,7 +273,7 @@ Version: 1.0.49
 
 ## Recently done
 
-- Post-game review (2027-01-01). The player's own normal (Swiftplay and Quickplay too) and ranked Rift games have a Review button:
+- Post-game review (2027-01-01, released in 1.0.50). The player's own normal (Swiftplay and Quickplay too) and ranked Rift games have a Review button:
   gold differences, deaths with the events around them, both line-ups, runes, final items and a
   practice goal, from the League client only.
   Checked by unit tests and `tools/check-match-layout.cjs` (browser preview, made-up games). Ten real
