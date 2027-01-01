@@ -17,7 +17,7 @@
   import Icon from '../components/Icon.svelte';
   import ThemeCard from '../components/ThemeCard.svelte';
   import FullscreenNotice from '../components/FullscreenNotice.svelte';
-  import type { AutoAccept, OverlaySize, Settings } from '../lib/types';
+  import type { OverlaySize, Settings } from '../lib/types';
   import { MAX_SCALE, MIN_OVERLAY_OPACITY, MIN_SCALE, OVERLAY_SIZES, overlayOpacity } from '../lib/appearance.svelte';
   import { content, loadContent } from '../lib/content.svelte';
 
@@ -242,18 +242,6 @@
         <div class="panel">
           <div class="item">
             {@render toggleRow(t('settings.openInChampSelect'), 'openInChampSelect')}
-          </div>
-          <div class="item">
-            <div class="row">
-              <span>{t('settings.autoAccept')}</span>
-              <Segmented
-                label={t('settings.autoAccept')}
-                value={s.autoAccept ?? 'off'}
-                options={(['off', 'hextech', 'all'] as const).map((v) => ({ value: v, label: t(`settings.autoAccept.${v}`) }))}
-                onchange={(v) => updateSettings({ autoAccept: v as AutoAccept })}
-              />
-            </div>
-            <p class="note">{t('settings.autoAcceptNote')}</p>
           </div>
           <h4>{t('settings.imports')}</h4>
           <div class="item">

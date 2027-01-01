@@ -37,14 +37,14 @@ pub fn pin_get(store: &Store) -> Option<Value> {
 
 /// Stores a pin, or removes it (an empty value). Does not touch a running game's snapshot.
 pub fn pin_set(store: &Store, pin: Option<&Value>) -> Result<(), String> {
-    match pin {
+    let text = match pin {
         Some(p) => {
             validate_pin(p)?;
-            store.kv_set(PIN_KEY, &p.to_string());
+            p.to_string()
         }
-        None => store.kv_set(PIN_KEY, ""),
-    }
-    Ok(())
+        None => String::new(),
+    };
+    store.kv_set(PIN_KEY, &text).map_err(|e| format!("{e:#}"))
 }
 
 /// A TFT game started: the game's snapshot is a copy of the pin at this moment (later changes of

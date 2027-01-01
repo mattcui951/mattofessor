@@ -76,15 +76,15 @@ Chaque joueur de chaque partie reçoit un score de performance de 0,0 à 10,0 et
 
 Faites passer le rail de League à TFT pour voir les compos du patch actuel, tirées de millions de parties classées de TFT sur les serveurs chinois : lettres de rang, place moyenne, taux de top 4 et de victoire, et le nombre de parties derrière chaque chiffre. Ouvrez une compo pour voir ses plateaux à chaque niveau, où se place chaque unité, les objets et les étoiles de ses unités, ses résultats dans chaque tranche de rang et ces derniers jours, et ses augments par choix (place moyenne seulement). Choisissez une tranche de rang, cherchez une unité, une synergie, un objet ou un augment, et ajoutez aux favorites les compos qui vous plaisent. Les compos avec trop peu de parties sont masquées, sauf si vous les demandez.
 
-Unités, Objets, Synergies et Augments ont leurs propres pages : les meilleurs objets et les builds complets de chaque unité, avec un assistant d'objets qui les restreint aux composants que vous avez, les compos où elle apparaît et ses résultats jour par jour ; les meilleurs porteurs et la recette de chaque objet ; chaque synergie par palier. Tendances montre quelles compos et quelles unités montent ou baissent. Chaque compo a un guide : quand monter de niveau et rouler, plateaux de début d'exemple, difficulté et conseils, écrit par nous et séparé des chiffres.
+Unités, Objets, Synergies et Augments ont leurs propres pages : les meilleurs objets et les builds complets de chaque unité, avec un assistant d'objets qui les restreint aux composants que vous avez, les compos où elle apparaît et ses résultats jour par jour ; les meilleurs porteurs et la recette de chaque objet ; chaque synergie par palier. Tendances montre quelles compos et quelles unités montent ou baissent. Quelques compos ont un guide écrit : quand monter de niveau et rouler, plateaux de début d'exemple, difficulté et conseils, écrit par nous et séparé des chiffres. Les autres ont un plan standard.
 
 Les outils fonctionnent sans compte : un créateur d'équipe avec synergies, objets et augments qui enregistre les plateaux et les partage sous forme de code, vos propres tier lists de compos (enregistrées ici, partagées sous forme de code ou d'image), les tableaux du set avec les probabilités de la boutique, le pool, l'XP, l'or et les augments et leurs sources, et la grille des recettes d'objets.
 
-Pendant une partie de TFT, Mattofessor n'affiche rien : le règlement de Riot pour TFT interdit le repérage et l'aide en direct.
+Pendant une partie de TFT, la carte de référence de la compo que vous avez épinglée peut s'ouvrir ; à part cela, Mattofessor n'affiche rien : le règlement de Riot pour TFT interdit le repérage et l'aide en direct.
 
 ### Petits plus
 
-Accepte la partie trouvée tout seul si vous le voulez (désactivé, ARAM du chaos seulement ou toutes les files). Maintenez Tab en partie pour voir la valeur des objets de chaque équipe et l'écart. Réglez l'opacité des fenêtres en jeu et verrouillez la place des minuteurs de sorts.
+Maintenez Tab en partie pour voir la valeur des objets de chaque équipe et l'écart. Réglez l'opacité des fenêtres en jeu et verrouillez la place des minuteurs de sorts.
 
 ## Installation
 

@@ -104,7 +104,7 @@ async function open(browser, settings, augs, phase, { hash = '', data = {}, call
   await page.route('http://127.0.0.1:17431/**', (route) => {
     const path = new URL(route.request().url()).pathname.slice(1);
     calls?.push(path);
-    const all = { language: process.env.UI_LANG ?? 'en', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', autoAccept: 'off', overlayOpacity: 0, ...settings };
+    const all = { language: process.env.UI_LANG ?? 'en', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', overlayOpacity: 0, ...settings };
     const state = phase ? live : { phase: 'None', connected: true, queueId: 0, mode: '', mapId: 0, teams: [], bench: [] };
     const profile = { card, history, rankHistory: [], masteries: [], isMe: true, updatedAt: Date.now(), historySaved: false };
     const body = {
@@ -299,7 +299,7 @@ async function samePages(browser) {
       const look = await open(browser, settings, 0, false, { hash: '#/appearance' });
       const history = await open(browser, settings, 0, false, { data: { profile, profile_saved: profile, profile_quick: profile, player_scores: games.map((gameId) => ({ ...samplePerf, gameId })) } });
       // The page's bootstrap carries the live state.
-      const boot = { version: '0.0.0', connected: true, me: summoner, language: 'en', riotStatus: 'ok', update: { phase: 'idle' }, updatedFrom: null, ingame: null, live: state, settings: { language: 'en', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', autoAccept: 'off', overlayOpacity: 0, ...settings } };
+      const boot = { version: '0.0.0', connected: true, me: summoner, language: 'en', riotStatus: 'ok', update: { phase: 'idle' }, updatedFrom: null, ingame: null, live: state, settings: { language: 'en', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: '', theme: 'graphite', customThemes: [], uiScale: 1, overlaySize: 'regular', aramBracket: 'all', matchView: 'overview', overlayOpacity: 0, ...settings } };
       const game = await open(browser, settings, 0, true, { data: { bootstrap: boot, live_state: { live: state, ingame: null } } });
       await game.locator('nav button:has(.dot)').click();
       await history.locator('.match .score').first().waitFor();

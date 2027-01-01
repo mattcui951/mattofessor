@@ -8,7 +8,7 @@
   import TftUnit from './TftUnit.svelte';
   import { api } from '../../lib/api';
   import { t } from '../../lib/i18n.svelte';
-  import { app, errorText, toast } from '../../lib/state.svelte';
+  import { app, toast } from '../../lib/state.svelte';
   import { loadNames } from '../../lib/tft.svelte';
   import { pinned, refreshCard, setPin } from '../../lib/tft-pin.svelte';
 
@@ -31,8 +31,8 @@
   async function unpin() {
     try {
       await setPin(null);
-    } catch (e) {
-      toast(errorText(e), 'error');
+    } catch {
+      toast(t('tft.pin.unpinFailed'), 'error');
     }
   }
 </script>

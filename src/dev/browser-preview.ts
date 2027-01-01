@@ -222,7 +222,7 @@ function stubBootstrap() {
     updatedFrom: null,
     ingame: null,
     live: { phase: tftGame ? 'InProgress' : '', connected: tftGame, queueId: 1100, mode: tftGame ? 'TFT' : '', mapId: 22, teams: [], bench: [] },
-    settings: { language: 'auto', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: 'Ctrl+Shift+S', openInChampSelect: true, showDuringLoading: true, spellsOnStart: false, autoImportRunes: false, autoImportItems: false, startWithWindows: false, checkUpdates: false, spellsPos: null, theme: 'graphite', customThemes: [], uiScale: 1, aramBracket: 'all', captureAugments: false, cardReader: false, matchView: 'overview', matchText: 'medium', matchDensity: 'detailed', overlaySize: 'regular', admin: !new URLSearchParams(location.search).has('noadmin'), autoAccept: 'off', overlayOpacity: 0, lockSpells: false, goldDiff: false },
+    settings: { language: 'auto', hotkeyOverlay: 'Ctrl+Shift+M', hotkeySpells: 'Ctrl+Shift+S', openInChampSelect: true, showDuringLoading: true, spellsOnStart: false, autoImportRunes: false, autoImportItems: false, startWithWindows: false, checkUpdates: false, spellsPos: null, theme: 'graphite', customThemes: [], uiScale: 1, aramBracket: 'all', captureAugments: false, cardReader: false, matchView: 'overview', matchText: 'medium', matchDensity: 'detailed', overlaySize: 'regular', admin: !new URLSearchParams(location.search).has('noadmin'), overlayOpacity: 0, lockSpells: false, goldDiff: false },
   };
 }
 

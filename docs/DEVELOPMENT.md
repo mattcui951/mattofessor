@@ -65,6 +65,9 @@ search and pins. No League client or API token is needed.
 `node tools/check-live-ui.cjs` (same setup, debug app not needed) checks that live-game rows stay inside their team
 at every window width. `UI_LANG=zh` picks the language, `SHOTS=<folder>` saves screenshots.
 
+`node tools/check-save-ui.cjs` (same setup) checks that a board, comp list or pin that could not be stored is not reported or
+shown as stored.
+
 TFT reference texts (hover cards, "Ability and stats", "What it does", trait steps; format in `docs/tft-ref-format.md`):
 `loadRef` in `src/lib/tft.svelte.ts` reads `<patch>/ref/<lang>.json` for the UI language (English when that file is missing),
 lookups are in `src/lib/tft-ref.ts`, the card is `src/components/tft/TftRefCard.svelte` drawn by `HoverLayer`, and

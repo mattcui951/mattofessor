@@ -194,8 +194,8 @@ async fn latest_version() -> Result<String> {
     .await;
     match fetched {
         Ok(v) => {
-            st.kv_set("dd_version", &v);
-            st.kv_set("dd_version_at", &now.to_string());
+            let _ = st.kv_set("dd_version", &v);
+            let _ = st.kv_set("dd_version_at", &now.to_string());
             Ok(v)
         }
         // Offline: keep using the last patch we know.
