@@ -1,7 +1,7 @@
 # Status
 
-Updated: 2026-12-31
-Version: 1.0.48
+Updated: 2027-01-01
+Version: 1.0.49
 
 ## In progress
 
@@ -273,11 +273,11 @@ Version: 1.0.48
 
 ## Recently done
 
-- Ready checks (2026-12-31, unreleased) are left to the player in every queue. Older settings
+- Ready checks (2026-12-31, released in 1.0.49) are left to the player in every queue. Older settings
   files keep the other preferences. After a debug build, run `python tools/check_ready_check.py`
   to replay repeated checks against a local stand-in with both old options enabled in turn.
 
-- Honest save and pin results (2026-12-31, not released): "Board saved" shows only after the board is
+- Honest save and pin results (2026-12-31, released in 1.0.49): "Board saved" shows only after the board is
   stored; a failed write leaves boards and comp lists as they were, saved boards or lists that cannot
   be read say so and are read again before the next save, and stored text that is no board or list
   collection, or has damaged entries, is kept under the key's `.bak`. Failed renames,
