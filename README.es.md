@@ -19,7 +19,7 @@ Un asistente local para League of Legends en Windows y macOS que sustituye a Por
 
 La clasificación en solo/dúo y flexible (tuya o de cualquier Riot ID), clasificaciones anteriores, etiquetas, campeones más jugados, roles, maestría e historial de partidas, con los datos completos de los 10 jugadores de cada partida (objetos y oro, o daño infligido, recibido, mitigado y curación).
 
-Abre **Análisis IA** en tus partidas normales o clasificatorias de la Grieta para ver en tu equipo la diferencia de oro, las muertes, las runas y los objetos. El [entrenador opcional](docs/DEVELOPMENT.md#test-the-post-game-review) solo envía el resumen y la conversación reciente a Ollama u OpenAI al generar un análisis o hacer una pregunta. OpenAI puede cobrar por las solicitudes.
+Abre **Análisis** en tus partidas normales o clasificatorias de la Grieta para ver la diferencia de oro, las muertes, las runas y los objetos finales. Solo usa los datos de tu cliente de League.
 
 <p align="center"><img src="docs/screenshots/profile.png" alt="Perfil e historial" width="900"></p>
 

@@ -331,7 +331,6 @@ export type ImportResult = { runePage: string | null; itemSet: string | null };
 /** Full game from the client (`/lol-match-history/v1/games/{id}`), the parts we read. */
 export type FullGame = {
   gameId: number;
-  gameVersion?: string;
   gameDuration: number;
   queueId: number;
   gameMode: string;

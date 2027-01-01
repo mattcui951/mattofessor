@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import CoachGold from './CoachGold.svelte';
   import Img from './Img.svelte';
+  import ReviewGold from './ReviewGold.svelte';
   import { api } from '../lib/api';
   import { cached, FOREVER, forget } from '../lib/cache';
-  import { analyze, clock, coachFacts, finalItemIds, type Provider, type Timeline, type Turn } from '../lib/coach';
-  import { champIcon, champName, dd, itemIcon } from '../lib/dd.svelte';
+  import { champIcon, champName, dd, itemIcon, itemName } from '../lib/dd.svelte';
   import { dec } from '../lib/format';
-  import { i18n, t } from '../lib/i18n.svelte';
+  import { t } from '../lib/i18n.svelte';
+  import { analyze, clock, finalItemIds, runeNames, type Timeline } from '../lib/review';
   import type { FullGame } from '../lib/types';
 
   let { game, puuid }: { game: FullGame; puuid: string } = $props();
@@ -16,9 +16,8 @@
   let opponent = $state<number>();
   let index = $state(0);
   const review = $derived(analyze(game, puuid, timeline, opponent));
-  const facts = $derived(review && coachFacts(review, dd.data, index));
-  const runes = $derived(facts?.runes);
-  const mix = $derived(facts?.damageTakenPct);
+  const runes = $derived(review && runeNames(review.me, dd.data));
+  const mix = $derived(review?.damageTakenPct);
   const death = $derived(review?.deaths[index]);
   const percent = (n: number | null) => n === null ? '—' : dec(n) + '%';
 
@@ -36,65 +35,41 @@
     }
   }
 
-  let provider = $state<Provider | null>(null);
-  let busy = $state(false);
-  let question = $state('');
-  let turns = $state.raw<Turn[]>([]);
-  let error = $state('');
-  onMount(() => {
-    void load();
-    api.coachProvider().then((v) => provider = v).catch(() => provider = null);
-  });
-
-  async function ask() {
-    const q = question.trim();
-    if (!provider || !facts || busy || loading || (turns.length && !q)) return;
-    busy = true;
-    error = '';
-    try {
-      const answer = await api.coachReview(provider, i18n.lang, facts, turns.slice(-3), q);
-      turns = [...turns, { question: q, answer }];
-      question = '';
-    } catch (e) {
-      error = e === 'incomplete' ? 'incomplete' : /^\d{3}$/.test(String(e)) ? String(e) : '—';
-    } finally {
-      busy = false;
-    }
-  }
+  onMount(() => void load());
 </script>
 
-{#if !review || !facts}
+{#if !review || !runes}
   <p>{t('match.loadFailed')}</p>
 {:else}
-  <section class="coach" aria-label={t('coach.open')}>
+  <section class="review" aria-label={t('review.open')}>
     <div class="stats">
       <div class="who">
         <Img src={champIcon(review.me.championId)} size={34} />
         <div>
           <h3>{champName(review.me.championId)}</h3>
-          <span>{t('coach.local')}</span>
+          <span>{t('review.local')}</span>
         </div>
       </div>
       <div>{t('profile.kda')}<strong class="num">{review.stats.kills} / {review.stats.deaths} / {review.stats.assists}</strong></div>
       <div>{t('match.csm', '').trim()}<strong class="num">{dec(review.stats.csPerMin)}</strong></div>
-      <div>{t('coach.kp')}<strong class="num">{percent(review.stats.killParticipationPct)}</strong></div>
-      <div>{t('coach.damage')}<strong class="num">{percent(review.stats.damageSharePct)}</strong></div>
+      <div>{t('review.kp')}<strong class="num">{percent(review.stats.killParticipationPct)}</strong></div>
+      <div>{t('review.damage')}<strong class="num">{percent(review.stats.damageSharePct)}</strong></div>
     </div>
     {#if loading}
       <p role="status">{t('common.loading')}</p>
     {:else if review.partial}
       <div class="notice">
-        {t('coach.partial')}
-        <button class="btn" onclick={() => load(true)} disabled={busy}>{t('common.retry')}</button>
+        {t('review.partial')}
+        <button class="btn" onclick={() => load(true)}>{t('common.retry')}</button>
       </div>
     {/if}
     {#if timeline}
       <div class="split" class:single={review.samples.length < 2}>
         {#if review.samples.length >= 2}
-          <CoachGold {review} selected={death?.timestamp} compare={(id) => opponent = id} />
+          <ReviewGold {review} selected={death?.timestamp} compare={(id) => opponent = id} />
         {/if}
         <div class="moments">
-          <h3>{t('coach.deaths')} <span class="num">{review.deaths.length} / {review.stats.deaths}</span></h3>
+          <h3>{t('review.deaths')} <span class="num">{review.deaths.length} / {review.stats.deaths}</span></h3>
           {#if death}
             <div class="times">
               {#each review.deaths as d, i}
@@ -104,127 +79,90 @@
             <div class="killer">
               {#if death.killer}
                 <Img src={champIcon(death.killer)} size={22} />
-                <b>{t('coach.killer', champName(death.killer))}</b>
+                <b>{t('review.killer', champName(death.killer))}</b>
               {:else}
-                {t('coach.execute')}
+                {t('review.execute')}
               {/if}
               {#if death.assists.length}
-                <span>{t('coach.assists', death.assists.map(champName).join(' · '))}</span>
+                <span>{t('review.assists', death.assists.map(champName).join(' · '))}</span>
               {/if}
             </div>
             {#if death.alliesDeadInPrior15s}
-              <p>{t('coach.allies', death.alliesDeadInPrior15s)}</p>
+              <p>{t('review.allies', death.alliesDeadInPrior15s)}</p>
             {/if}
             {#if death.objective}
-              <p>{t(death.objective.monsterType === 'DRAGON' ? 'coach.dragon' : 'coach.baron', clock(death.objective.timestamp))}</p>
+              <p>{t(death.objective.monsterType === 'DRAGON' ? 'review.dragon' : 'review.baron', clock(death.objective.timestamp))}</p>
             {/if}
-            <p class="tip">{t(death.objective ? 'coach.tipObjective' : death.alliesDeadInPrior15s ? 'coach.tipAllies' : death.assists.length ? 'coach.tipGroup' : 'coach.tipSolo')}</p>
+            <p class="tip">{t(death.objective ? 'review.tipObjective' : death.alliesDeadInPrior15s ? 'review.tipAllies' : death.assists.length ? 'review.tipGroup' : 'review.tipSolo')}</p>
           {:else if !review.stats.deaths}
-            <p class="good">{t('coach.clean')}</p>
+            <p class="good">{t('review.clean')}</p>
           {/if}
           {#if review.solo.length}
-            <p class="good">{t('coach.solo', clock(review.solo[0].timestamp), champName(review.solo[0].champion))}</p>
+            <p class="good">{t('review.solo', clock(review.solo[0].timestamp), champName(review.solo[0].champion))}</p>
           {/if}
         </div>
       </div>
     {/if}
     {#if !loading}
       <div class="focus">
-        <h3>{t('coach.drill')}</h3>
+        <h3>{t('review.drill')}</h3>
         <p>
           {#if review.frequent}
-            {t('coach.track', champName(review.frequent[0]), review.frequent[1], review.stats.deaths)}
+            {t('review.track', champName(review.frequent[0]), review.frequent[1], review.stats.deaths)}
           {:else if review.stats.deaths}
-            {t('coach.drillDeaths')}
+            {t('review.drillDeaths')}
           {:else}
-            {t('coach.drillClean')}
+            {t('review.drillClean')}
           {/if}
         </p>
       </div>
     {/if}
-    <div class="model">
-      <div class="setup">
-        <div class="lineups">
-          <div class="team">
-            <b>{t('live.yourTeam')}</b>
-            {#each review.allies as p}
-              <Img src={champIcon(p.championId)} size={24} title={champName(p.championId)} alt={champName(p.championId)} />
-            {/each}
-          </div>
-          <div class="team enemy">
-            <b>{t('live.enemyTeam')}</b>
-            {#each review.enemies as p}
-              <Img src={champIcon(p.championId)} size={24} title={champName(p.championId)} alt={champName(p.championId)} />
-            {/each}
-          </div>
-          {#if mix}
-            <span class="num">{t('coach.takenMix', percent(mix.physical), percent(mix.magic), percent(mix.trueDamage))}</span>
-          {/if}
-        </div>
-        <div class="choices">
-          <b>{t('builds.runes')}</b>
-          {#if runes && (runes.keystone || runes.primaryRunes.length || runes.secondaryRunes.length || runes.shards.length)}
-            {#if runes.primary || runes.keystone || runes.primaryRunes.length}
-              <span><strong>{runes.primary ?? ''}</strong> {[runes.keystone, ...runes.primaryRunes].filter(Boolean).join(' · ')}</span>
-            {/if}
-            {#if runes.secondary || runes.secondaryRunes.length}
-              <span><strong>{runes.secondary ?? ''}</strong> {runes.secondaryRunes.join(' · ')}</span>
-            {/if}
-            {#if runes.shards.length}<span>{runes.shards.join(' · ')}</span>{/if}
-          {:else}
-            <span>—</span>
-          {/if}
-        </div>
-        <div class="choices">
-          <b>{t('coach.finalItems')}</b>
-          {#each finalItemIds(review.me) as id, i}
-            <span class="gear"><Img src={itemIcon(id)} size={20} />{facts.finalItems[i]}</span>
-          {:else}
-            <span>—</span>
+    <div class="setup">
+      <div class="lineups">
+        <div class="team">
+          <b>{t('live.yourTeam')}</b>
+          {#each review.allies as p}
+            <Img src={champIcon(p.championId)} size={24} title={champName(p.championId)} alt={champName(p.championId)} />
           {/each}
         </div>
-      </div>
-      {#if provider}
-        <div class="action">
-          <div>
-            <h3>{provider === 'ollama' ? 'Ollama' : 'OpenAI'} · {t('coach.scope')}</h3>
-            <p>{t(provider === 'ollama' ? 'coach.ollama' : 'coach.cloud')}</p>
-          </div>
-          {#if !turns.length}
-            <button class="btn primary" disabled={busy || loading} onclick={ask}>{t(busy ? 'common.loading' : 'coach.generate')}</button>
-          {/if}
-        </div>
-        <div aria-live="polite">
-          {#each turns as turn}
-            {#if turn.question}<p class="question">{turn.question}</p>{/if}
-            {#if typeof turn.answer === 'string'}
-              <p class="answer">{turn.answer}</p>
-            {:else}
-              <div class="answer report">
-                <div><h3>{t('coach.composition')}</h3><p>{turn.answer.composition}</p></div>
-                <div><h3>{t('coach.runeAdvice')}</h3><p>{turn.answer.runes}</p></div>
-                <div><h3>{t('coach.itemAdvice')}</h3><p>{turn.answer.items}</p></div>
-                <div><h3>{t('coach.drill')}</h3><p>{turn.answer.practice}</p></div>
-              </div>
-            {/if}
+        <div class="team enemy">
+          <b>{t('live.enemyTeam')}</b>
+          {#each review.enemies as p}
+            <Img src={champIcon(p.championId)} size={24} title={champName(p.championId)} alt={champName(p.championId)} />
           {/each}
         </div>
-        {#if turns.length}
-          <form onsubmit={(e) => { e.preventDefault(); void ask(); }}>
-            <input aria-label={t('coach.follow')} placeholder={t('coach.follow')} maxlength="500" bind:value={question} disabled={busy} />
-            <button class="btn primary" disabled={busy || !question.trim() || loading}>{t(busy ? 'common.loading' : 'coach.ask')}</button>
-          </form>
+        {#if mix}
+          <span class="num">{t('review.takenMix', percent(mix.physical), percent(mix.magic), percent(mix.trueDamage))}</span>
         {/if}
-        {#if error}<p class="err" role="alert">{error === 'incomplete' ? t('coach.incomplete') : t('coach.failed') + ' ' + error}</p>{/if}
-      {:else}
-        <p>{t('coach.configure', 'MATTOFESSOR_OLLAMA_MODEL', 'OPENAI_API_KEY')}</p>
-      {/if}
+      </div>
+      <div class="choices">
+        <b>{t('builds.runes')}</b>
+        {#if runes.primaryRunes.length || runes.secondaryRunes.length || runes.shards.length}
+          {#if runes.primaryRunes.length}
+            <span><strong>{runes.primary ?? ''}</strong> {runes.primaryRunes.join(' · ')}</span>
+          {/if}
+          {#if runes.secondaryRunes.length}
+            <span><strong>{runes.secondary ?? ''}</strong> {runes.secondaryRunes.join(' · ')}</span>
+          {/if}
+          {#if runes.shards.length}<span>{runes.shards.join(' · ')}</span>{/if}
+        {:else}
+          <span>—</span>
+        {/if}
+      </div>
+      <div class="choices">
+        <b>{t('review.finalItems')}</b>
+        {#each finalItemIds(review.me) as id}
+          <span class="gear"><Img src={itemIcon(id)} size={20} />{itemName(id) || `#${id}`}</span>
+        {:else}
+          <span>—</span>
+        {/each}
+      </div>
     </div>
   </section>
 {/if}
 
 <style>
-  .coach {
+  .review {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--h-gap, 6px) + 6px);
@@ -236,17 +174,17 @@
   }
   h3, b, strong { color: var(--text); }
   h3 { font-size: calc(14px * var(--mt, 1)); }
-  .stats, .who, .times, .killer, .notice, .action, form {
+  .stats, .who, .times, .killer, .notice {
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  .stats, .times, .killer, .notice, .action { flex-wrap: wrap; }
-  .stats, .notice, .action { justify-content: space-between; }
+  .stats, .times, .killer, .notice { flex-wrap: wrap; }
+  .stats, .notice { justify-content: space-between; }
   .stats { padding-inline: 4px; font-size: calc(12px * var(--mt, 1)); gap: 10px 18px; }
   .stats strong { display: block; font-size: calc(17px * var(--mt, 1)); }
-  .who span, .focus h3, .question { color: var(--you); }
-  .split, .model {
+  .who span, .focus h3 { color: var(--you); }
+  .split, .setup {
     padding: calc(var(--h-pad, 8px) + 6px);
     border: 1px solid var(--seam);
     border-radius: var(--r-md);
@@ -281,9 +219,6 @@
   .setup {
     display: grid;
     gap: 9px;
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--seam);
   }
   .lineups, .team, .choices, .gear { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
   .lineups { gap: 8px 20px; }
@@ -292,22 +227,6 @@
   .choices { gap: 5px 14px; }
   .choices strong { color: var(--you); margin-right: 3px; }
   .gear { flex-wrap: nowrap; min-width: 0; }
-  .action > div { flex: 1 1 270px; }
-  .model p { user-select: text; }
-  .question, .answer, form, .err { margin-top: 10px; }
-  .answer { white-space: pre-wrap; font-size: calc(13.5px * var(--mt, 1)); color: var(--text); }
-  .report { display: grid; gap: 12px; border-top: 1px solid var(--seam); padding-top: 12px; }
-  .report h3 { color: var(--you); margin-bottom: 3px; }
-  .err { color: var(--death); }
-  input {
-    flex: 1;
-    min-width: 0;
-    border: 1px solid var(--seam-strong);
-    border-radius: var(--r-sm);
-    background: var(--bg-sunk);
-    height: 32px;
-    padding: 0 10px;
-  }
   @container (max-width: 58.3333em) {
     .split { grid-template-columns: minmax(0, 1fr); }
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyze, canReviewMatch, clock, coachFacts, leadChange, type Timeline } from '../coach';
+import { analyze, canReviewMatch, clock, finalItemIds, leadChange, runeNames, type Timeline } from '../review';
 import type { FullGame, StaticData } from '../types';
 
 function catalog(): StaticData {
@@ -23,7 +23,7 @@ function catalog(): StaticData {
 }
 
 function match(): FullGame {
-  // Red side, shuffled participant order. Summoner names must never become model input.
+  // Red side, shuffled participant order.
   const participants = [5, 7, 3, 9].map((id) => ({
     participantId: id, championId: id * 10, teamId: id > 5 ? 200 : 100, spell1Id: 4, spell2Id: 12,
     timeline: { lane: id === 3 || id === 7 ? 'MIDDLE' : 'TOP', role: 'SOLO' },
@@ -76,9 +76,6 @@ describe('post-game review', () => {
     expect(r.rival?.championId).toBe(30);
     expect(r.samples.map((s) => [s.team, s.vsOpponent])).toEqual([[-200, -300], [200, 100], [400, 300]]);
     expect(analyze(match(), 'private7', timeline(), 5)!.samples[1].vsOpponent).toBe(0);
-    const team = coachFacts(analyze(match(), 'private7', timeline(), 0)!, catalog());
-    expect(team.comparedTo).toBeNull();
-    expect(team.goldDiffs.every((s) => s.vsOpponent === null)).toBe(true);
     expect(analyze(match(), 'private7', timeline(), 9)!.rival).toBeUndefined();
     expect(analyze(match(), 'missing', timeline())).toBeNull();
     expect(clock(59999)).toBe('00:59');
@@ -108,7 +105,6 @@ describe('post-game review', () => {
     const r = analyze(g, 'private7', null)!;
     expect(r.stats.deaths).toBe(2);
     expect(r.partial).toBe(true);
-    expect(coachFacts(r, null, 0)).toMatchObject({ partialTimeline: true, selectedDeath: null });
     expect(r.deaths).toEqual([]);
     const tl = timeline();
     delete tl.frames[1].participantFrames['3'];
@@ -134,75 +130,35 @@ describe('post-game review', () => {
     expect(r.samples[0].vsOpponent).toBeNull();
   });
 
-  it('only sends champion names, summary statistics and selected evidence', () => {
-    const facts = coachFacts(analyze(match(), 'private7', timeline())!, catalog(), 0);
-    expect(facts.selectedDeath).toBe('00:49');
-    expect(facts.deathEvents[0]).toEqual({
-      time: '00:49', killer: 'Champ30', assists: ['Champ50'], alliesDeadInPrior15s: 1, enemyObjectiveWithin30s: ['01:03', 'DRAGON'],
-    });
-    expect(facts.soloKills).toEqual([['00:12', 'Champ30']]);
-    expect(JSON.stringify(facts)).not.toMatch(/private|secret|gameId|puuid|participant|tagLine|gameName/i);
+  it('marks a timeline with a skipped minute as partial and keeps the rest', () => {
+    const tl = timeline();
+    tl.frames.splice(1, 1);
+    const r = analyze(match(), 'private7', tl)!;
+    expect(r.partial).toBe(true);
+    expect(r.samples).toHaveLength(2);
+    expect(r.deaths).toHaveLength(1);
+    // The first or last frame leaves no gap between the others.
+    expect(analyze(match(), 'private7', { ...timeline(), skipped: true })!.partial).toBe(true);
   });
 
-  it('grounds build advice in both teams, selected runes, final slots and all-source damage taken', () => {
+  it('names the chosen runes, the final slots without the trinket, and the damage split', () => {
     const game = match();
-    game.gameVersion = '16.24.846.9498';
     const me = game.participants[1];
     Object.assign(me.stats, {
       perkPrimaryStyle: 8200, perkSubStyle: 8400, perk0: 8992, perk1: 8226, perk2: 8210, perk3: 8237,
-      perk4: 8473, perk5: 8401, statPerk0: 5008, statPerk1: 5008, perk0Var1: 1234567,
+      perk4: 8473, perk5: 9999, statPerk0: 5008, statPerk1: 5008,
       item0: 3100, item1: 0, item4: 1058, item6: 3340,
       physicalDamageTaken: 15581, magicalDamageTaken: 4476, trueDamageTaken: 1062,
     });
-    game.participants[0].stats.item2 = 1058;
-    const facts = coachFacts(analyze(game, 'private7', timeline(), 5)!, catalog());
-    expect(facts).toMatchObject({
-      matchPatch: '16.24', dataPatch: '16.24', comparedTo: 'Champ50',
-      alliedChampions: ['Champ70', 'Champ90'],
-      enemies: [
-        { champion: 'Champ50', finalItems: ['Needlessly Large Rod'], damageToChampions: 600, involvedInRecordedDeaths: 2 },
-        { champion: 'Champ30', finalItems: [], involvedInRecordedDeaths: 1 },
-      ],
-      runes: {
-        primary: 'Sorcery', keystone: 'Deathfire Touch', primaryRunes: ['Manaflow Band', 'Transcendence', 'Scorch'],
-        secondary: 'Resolve', secondaryRunes: ['Bone Plating', 'Shield Bash'], shards: ['Adaptive Force', 'Adaptive Force'],
-        otherKeystonesInPath: ['Arcane Comet'],
-      },
-      finalItems: ['Lich Bane', 'Needlessly Large Rod'],
-      damageTakenPct: { physical: 73.8, magic: 21.2, trueDamage: 5 },
+    expect(runeNames(me, catalog())).toEqual({
+      primary: 'Sorcery', primaryRunes: ['Deathfire Touch', 'Manaflow Band', 'Transcendence', 'Scorch'],
+      secondary: 'Resolve', secondaryRunes: ['Bone Plating'], shards: ['Adaptive Force', 'Adaptive Force'],
     });
-    expect(JSON.stringify(facts)).not.toMatch(/private|secret|trinket|1234567|gameId|puuid|participant|tagLine|gameName/i);
-  });
-
-  it('skips unavailable choices and patch-dependent alternatives without losing final stats', () => {
-    const game = match();
-    game.gameVersion = '16.23.1';
-    const s = game.participants[1].stats;
-    Object.assign(s, { perkPrimaryStyle: 8200, perk0: 8992, perkSubStyle: 8400, perk4: 9999, item1: 3100, physicalDamageTaken: 200 });
-    const review = analyze(game, 'private7', null)!;
-    expect(coachFacts(review, catalog())).toMatchObject({
-      partialTimeline: true, finalItems: ['Lich Bane'], damageTakenPct: null,
-      runes: { keystone: 'Deathfire Touch', otherKeystonesInPath: [], secondaryRunes: [], secondarySwaps: [], shards: [] },
-    });
-    expect(coachFacts(review, null)).toMatchObject({
-      dataPatch: null, finalItems: ['#3100'], runes: { keystone: null, primary: null, otherKeystonesInPath: [] },
-    });
-  });
-
-  it('keeps build evidence and same-row rune swaps when there are no deaths to inspect', () => {
-    const g = match();
-    g.gameVersion = '16.24.846.9498';
-    Object.assign(g.participants[1].stats, { win: true, deaths: 0, perkSubStyle: 8400, perk4: 8429, item2: 3100 });
-    const tl = timeline();
-    tl.frames.forEach((f) => f.events = []);
-    const facts = coachFacts(analyze(g, 'private7', tl)!, catalog(), 0);
-    expect(facts).toMatchObject({
-      win: true, deaths: 0, selectedDeath: null, deathEvents: [], finalItems: ['Lich Bane'],
-      runes: { secondaryRunes: ['Conditioning'], secondarySwaps: [{ selected: 'Conditioning', alternatives: ['Bone Plating'] }] },
-    });
-    expect(facts.enemies.every((e) => e.involvedInRecordedDeaths === 0)).toBe(true);
-    g.gameVersion = '16.23.1';
-    expect(coachFacts(analyze(g, 'private7', tl)!, catalog()).runes.secondarySwaps).toEqual([]);
+    expect(runeNames(me, null)).toEqual({ primary: null, primaryRunes: [], secondary: null, secondaryRunes: [], shards: [] });
+    expect(finalItemIds(me)).toEqual([3100, 1058]);
+    expect(analyze(game, 'private7', null)!.damageTakenPct).toEqual({ physical: 73.8, magic: 21.2, trueDamage: 5 });
+    delete me.stats.trueDamageTaken;
+    expect(analyze(game, 'private7', null)!.damageTakenPct).toBeNull();
   });
 
   it('only flags substantial changes of lead across two minute samples', () => {

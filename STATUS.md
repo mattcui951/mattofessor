@@ -273,10 +273,11 @@ Version: 1.0.49
 
 ## Recently done
 
-- Post-game review (2026-12-30). Personal Rift history now shows gold differences, death events,
-  runes, builds and a practice goal. Optional Ollama and OpenAI reviews support follow-up questions.
-  See `docs/DEVELOPMENT.md` for setup. Checked on Windows with the mock client, eight UI languages
-  and an OpenAI review of a de-identified match. Still to check with a local Ollama model and on macOS.
+- Post-game review (2027-01-01). The player's own normal and ranked Rift games have a Review button:
+  gold differences, deaths with the events around them, both line-ups, runes, final items and a
+  practice goal, from the League client only. AI coaching was split off for a later pull request.
+  Checked by unit tests and `tools/check-match-layout.cjs` (browser preview, made-up games). Not
+  verified since the split: a real game's timeline in the installed app, and macOS.
 
 - Ready checks (2026-12-31, released in 1.0.49) are left to the player in every queue. Older settings
   files keep the other preferences. After a debug build, run `python tools/check_ready_check.py`

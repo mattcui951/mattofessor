@@ -1,8 +1,5 @@
 import type { FullGame, GameRow, StaticData } from './types';
 
-export type Provider = 'ollama' | 'openai';
-export type Report = { composition: string; runes: string; items: string; practice: string };
-export type Turn = { question: string; answer: Report | string };
 type Event = {
   type: 'CHAMPION_KILL' | 'ELITE_MONSTER_KILL';
   timestamp: number;
@@ -17,6 +14,8 @@ export type Timeline = {
     participantFrames: Record<string, { totalGold: number }>;
     events: Event[];
   }[];
+  /** A frame could not be read and was left out. */
+  skipped?: boolean;
 };
 type Player = FullGame['participants'][number];
 
@@ -38,10 +37,6 @@ function comparison(me: Player, enemies: Player[]) {
 
 function percent(part: number, whole: number) {
   return whole > 0 ? Math.round((part * 1000) / whole) / 10 : null;
-}
-
-function patch(version?: string) {
-  return version?.match(/^\d{1,2}\.\d{1,2}(?=\.|$)/)?.[0] ?? null;
 }
 
 // Whole-game damage from all sources. Missing categories must not become zeroes.
@@ -87,8 +82,6 @@ export function analyze(game: FullGame, puuid: string, timeline: Timeline | null
   const teamSum = (key: string) => allies.reduce((sum, p) => sum + Number(p.stats[key] ?? 0), 0);
   const stat = (key: string) => Number(me.stats[key] ?? 0);
   const stats = {
-    win: Boolean(me.stats.win),
-    duration: clock(game.gameDuration * 1000),
     kills: stat('kills'),
     deaths: stat('deaths'),
     assists: stat('assists'),
@@ -133,13 +126,13 @@ export function analyze(game: FullGame, puuid: string, timeline: Timeline | null
     };
   });
   const frequent = [...participation].filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1])[0];
-  const partial = !timeline || deaths.length !== stats.deaths || kills.filter((e) => e.killerId === pid).length !== stats.kills
+  const partial = !timeline || timeline.skipped || deaths.length !== stats.deaths || kills.filter((e) => e.killerId === pid).length !== stats.kills
     || samples.length < 2 || samples.length !== frames.length
     || samples.some((s, i) => i > 0 && s.timestamp - samples[i - 1].timestamp > 65000)
     || samples[0].timestamp > 65000 || samples[samples.length - 1].timestamp < game.gameDuration * 1000 - 65000;
   return {
-    me, allies, enemies, rival, stats, samples, deaths, solo, frequent, partial, participation,
-    matchPatch: patch(game.gameVersion), damageTakenPct: damageMix(me.stats),
+    me, allies, enemies, rival, stats, samples, deaths, solo, frequent, partial,
+    damageTakenPct: damageMix(me.stats),
   };
 }
 
@@ -150,58 +143,19 @@ export function finalItemIds(p: Player) {
   return Array.from({ length: 6 }, (_, i) => Number(p.stats[`item${i}`])).filter((id) => id > 0);
 }
 
-/** This is the only projection sent to the coach. Never pass a participant object or raw timeline. */
-export function coachFacts(r: Review, data: StaticData | null, selectedIndex?: number) {
-  const selected = selectedIndex === undefined ? null : r.deaths[selectedIndex];
-  const name = (id: number) => data?.champions[id]?.name || `#${id}`;
-  const items = (p: Player) => finalItemIds(p).map((id) => data?.items[id]?.name || `#${id}`);
-  const s = r.me.stats;
+/** The names of the chosen runes. Unknown ones are left out. */
+export function runeNames(p: Player, data: StaticData | null) {
+  const s = p.stats;
   const trees = data?.trees ?? [];
   const primary = trees.find((t) => t.id === s.perkPrimaryStyle);
   const secondary = trees.find((t) => t.id === s.perkSubStyle);
   const perks = trees.flatMap((t) => t.slots.flat());
   const perk = (slot: number) => perks.find((p) => p.id === s[`perk${slot}`])?.name;
-  const dataPatch = patch(data?.version);
-  const samePatch = dataPatch !== null && dataPatch === r.matchPatch;
-  const keystones = primary?.slots[0] ?? [];
   return {
-    champion: name(r.me.championId),
-    ...r.stats,
-    matchPatch: r.matchPatch,
-    dataPatch,
-    alliedChampions: r.allies.map((p) => name(p.championId)),
-    enemies: r.enemies.map((p) => ({
-      champion: name(p.championId), finalItems: items(p),
-      damageToChampions: typeof p.stats.totalDamageDealtToChampions === 'number' ? p.stats.totalDamageDealtToChampions : null,
-      involvedInRecordedDeaths: r.participation.get(p.championId) ?? 0,
-    })),
-    runes: {
-      primary: primary?.name ?? null,
-      keystone: perk(0) ?? null,
-      primaryRunes: [1, 2, 3].map(perk).filter(Boolean),
-      secondary: secondary?.name ?? null,
-      secondaryRunes: [4, 5].map(perk).filter(Boolean),
-      shards: [0, 1, 2].map((i) => data?.shards?.[Number(s[`statPerk${i}`])]).filter(Boolean),
-      otherKeystonesInPath: samePatch && keystones.some((k) => k.id === s.perk0)
-        ? keystones.filter((k) => k.id !== s.perk0).map((k) => k.name) : [],
-      secondarySwaps: samePatch && secondary ? secondary.slots.slice(1).flatMap((slot) => {
-        const selected = slot.find((k) => k.id === s.perk4 || k.id === s.perk5);
-        return selected ? [{ selected: selected.name, alternatives: slot.filter((k) => k !== selected).map((k) => k.name) }] : [];
-      }) : [],
-    },
-    finalItems: items(r.me),
-    damageTakenPct: r.damageTakenPct,
-    partialTimeline: r.partial,
-    selectedDeath: selected ? clock(selected.timestamp) : null,
-    comparedTo: r.rival ? name(r.rival.championId) : null,
-    goldDiffs: r.samples.map((s) => ({ time: clock(s.timestamp), team: s.team, vsOpponent: s.vsOpponent })),
-    deathEvents: r.deaths.map((d) => ({
-      time: clock(d.timestamp),
-      killer: d.killer ? name(d.killer) : null,
-      assists: d.assists.map(name),
-      alliesDeadInPrior15s: d.alliesDeadInPrior15s,
-      enemyObjectiveWithin30s: d.objective ? [clock(d.objective.timestamp), d.objective.monsterType] : null,
-    })),
-    soloKills: r.solo.map((k) => [clock(k.timestamp), name(k.champion)]),
+    primary: primary?.name ?? null,
+    primaryRunes: [0, 1, 2, 3].map(perk).filter(Boolean),
+    secondary: secondary?.name ?? null,
+    secondaryRunes: [4, 5].map(perk).filter(Boolean),
+    shards: [0, 1, 2].map((i) => data?.shards?.[Number(s[`statPerk${i}`])]).filter(Boolean),
   };
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clock, leadChange, type Review } from '../lib/coach';
+  import { clock, leadChange, type Review } from '../lib/review';
   import { num } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
   import { champName } from '../lib/dd.svelte';
@@ -22,17 +22,16 @@
   const signed = (v: number) => (v > 0 ? '+' : '') + num(v);
   function pick(id: number) {
     personal = Boolean(id);
-    // Switching back to the team view must also clear the last manual model comparison.
-    compare(id);
+    if (id) compare(id);
   }
 </script>
 
 <div class="chart">
   <div class="tools">
-    <h3>{t('coach.gold')}</h3>
-    <select aria-label={t('coach.gold')} value={personal ? review.rival?.participantId : 0}
+    <h3>{t('review.gold')}</h3>
+    <select aria-label={t('review.gold')} value={personal ? review.rival?.participantId : 0}
       onchange={(e) => pick(Number(e.currentTarget.value))}>
-      <option value={0}>{t('coach.team')}</option>
+      <option value={0}>{t('review.team')}</option>
       {#each review.enemies as p (p.participantId)}
         <option value={p.participantId}>{champName(review.me.championId)} vs {champName(p.championId)}</option>
       {/each}
@@ -56,7 +55,7 @@
       <line x1={x(active.time)} x2={x(active.time)} y1="0" y2="118" stroke="var(--you)" />
     </svg>
     <i style:left={(x(active.time) / 6) + '%'} style:top={(y(active.value) / 1.18) + '%'}></i>
-    <input type="range" min="0" max={points.length - 1} step="1" aria-label={t('coach.gold')}
+    <input type="range" min="0" max={points.length - 1} step="1" aria-label={t('review.gold')}
       aria-valuetext={clock(active.time) + ' ' + signed(active.value)} value={points.indexOf(active)}
       oninput={(e) => cursor = points[e.currentTarget.valueAsNumber].time}
       onpointermove={(e) => cursor = (e.offsetX / e.currentTarget.clientWidth) * end}
@@ -70,7 +69,7 @@
   </div>
   {#if change}
     <div class="turn">
-      {t('coach.swing')}
+      {t('review.swing')}
       <span class="num">{clock(change.from.time)} <b class:behind={change.from.value < 0}>{signed(change.from.value)} G</b></span>
       →
       <span class="num">{clock(change.to.time)} <b class:behind={change.to.value < 0}>{signed(change.to.value)} G</b></span>

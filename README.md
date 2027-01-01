@@ -19,7 +19,7 @@ Russian.
 
 Your (or any Riot ID's) solo and flex rank, past ranks, tags, most played champions, roles, mastery and match history with full 10-player game details (items and gold, or damage dealt, taken, mitigated and healing).
 
-Open **AI review** on your own normal or ranked Rift games to check gold swings, deaths, runes and items locally. [Optional coaching](docs/DEVELOPMENT.md#test-the-post-game-review) sends a match summary and recent conversation to Ollama or OpenAI only when you ask. OpenAI may charge for requests.
+Open **Review** on your own normal or ranked Rift games to check gold swings, deaths, runes and final items. It uses only your League client's data.
 
 <p align="center"><img src="docs/screenshots/profile.png" alt="Profile and match history" width="900"></p>
 

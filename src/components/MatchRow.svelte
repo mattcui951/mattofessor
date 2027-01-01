@@ -5,11 +5,11 @@
   import ScoreBadge from './ScoreBadge.svelte';
   import { api } from '../lib/api';
   import { cached, FOREVER } from '../lib/cache';
-  import { canReviewMatch } from '../lib/coach';
   import { champIcon, champName, itemIcon, itemName, runeIcon, spellIcon } from '../lib/dd.svelte';
   import { ago, compact, dec, duration, kdaRatio, num, queueName } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
   import { augment, loadAugments } from '../lib/meta.svelte';
+  import { canReviewMatch } from '../lib/review';
   import { app, errorText, updateSettings } from '../lib/state.svelte';
   import type { FullGame, GameRow, MyScore, PlayerScore } from '../lib/types';
 
@@ -32,10 +32,10 @@
     if (g.augments.length) loadAugments();
   });
 
-  async function toggle(coach = false) {
-    open = !open || reviewing !== coach;
-    reviewing = coach;
-    if (coach) reviewed = true;
+  async function toggle(review = false) {
+    open = !open || reviewing !== review;
+    reviewing = review;
+    if (review) reviewed = true;
     if (open && !full) {
       error = null;
       try {
@@ -100,7 +100,7 @@
   <span class="dmg {kind}" title={exact(v)}><i style="width:{(v / most) * 100}%"></i><span class="num">{combat ? exact(v) : compact(v)}</span></span>
 {/snippet}
 
-<div class="match {tone}" class:open>
+<div class="match {tone}" class:open class:own>
   <div class="summary">
     <div class="line-wrap">
       <button class="line" onclick={() => toggle()} aria-expanded={open && !reviewing}>
@@ -144,11 +144,11 @@
       </button>
     </div>
     {#if canReview}
-      <button class="review-btn" onclick={() => toggle(true)} aria-expanded={open && reviewing} title={t('coach.open')} aria-label={t('coach.open')}>
+      <button class="review-btn" onclick={() => toggle(true)} aria-expanded={open && reviewing} title={t('review.open')} aria-label={t('review.open')}>
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
           <path d="M2 2v12h12M4 10l3-4 3 2 4-6" />
         </svg>
-        <span>{t('coach.open')}</span><b>AI</b>
+        <span>{t('review.open')}</span>
       </button>
     {/if}
   </div>
@@ -274,9 +274,9 @@
     text-align: left;
     color: var(--text);
   }
-  /* Keep columns aligned across mixed queues. Measure the history row in the space
-     left after the review button, so it uses the same density and wrap rules as the preview. */
-  :global([data-density]:has(.review-btn)) .match {
+  /* The player's own history keeps the button's place in every row, also where a game has no review,
+     so the columns stay aligned in a mixed list and under every queue filter. */
+  .own {
     --review-space: 9em;
   }
   .summary {
@@ -285,7 +285,7 @@
     align-items: center;
   }
   .line-wrap {
-    container-type: inline-size;
+    container-type: inline-size; /* the row wraps by the width left beside the button */
   }
   .review-btn {
     margin-right: 10px;
@@ -301,15 +301,18 @@
     color: var(--you);
     border: 1px solid color-mix(in oklab, var(--you) 32%, transparent);
   }
-  .review-btn b { display: none; }
   .review-btn:hover, .review-btn[aria-expanded="true"] {
     background: var(--you);
     color: var(--you-ink);
   }
-  @container (max-width: 54em) {
-    .summary { grid-template-columns: minmax(0, 1fr) min(3.6em, var(--review-space, 0px)); }
-    .review-btn span, .review-btn svg { display: none; }
-    .review-btn b { display: block; }
+  /* Only the icon until the card has room for the name as well as the CS / damage column. */
+  @container (max-width: 87em) {
+    .summary {
+      grid-template-columns: minmax(0, 1fr) min(3.5em, var(--review-space, 0px));
+    }
+    .review-btn span {
+      display: none;
+    }
   }
   .line:hover {
     background: var(--panel-2);
